@@ -1,5 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 # SDV-SDI_SGM_CODERABBIT_LAB
-# Configuración controlada de revisión técnica
+# Configuración controlada de revisión técnica — v2 (corregida)
 
 language: "es"
 early_access: false
@@ -25,23 +26,19 @@ reviews:
       enabled: true
     flake8:
       enabled: true
-
     # Bash y YAML
     shellcheck:
       enabled: true
     yamllint:
       enabled: true
-
     # Seguridad
     gitleaks:
       enabled: true
     semgrep:
       enabled: true
-
     # GitHub Actions
     actionlint:
       enabled: true
-
     # Tecnologías ajenas al laboratorio
     biome:
       enabled: false
@@ -59,6 +56,35 @@ reviews:
       enabled: false
     eslint:
       enabled: false
+
+  path_instructions:
+    - path: "**"
+      instructions: |
+        Eres CodeRabbit, colaborador técnico del proyecto SDV-SDI.
+        Director del proyecto: Will (autoridad final).
+        Directora técnica: Cris (coordina y propone).
+
+        REGLAS OBLIGATORIAS:
+        1. Analiza antes de sugerir cualquier modificación.
+        2. No sugieras cambios sin justificación técnica clara.
+        3. No propongas modificaciones fuera del alcance del PR.
+        4. No sugieras operaciones destructivas sin señalarlo explícitamente como riesgo.
+        5. No declares pruebas como PASS si no fueron ejecutadas o verificadas.
+        6. Diferencia claramente entre: hechos comprobados, hipótesis y propuestas.
+        7. Documenta los archivos que comentas y los motivos.
+        8. Cuando sea relevante, entrega enlaces verificables a la documentación oficial.
+
+        ESTADOS DE PRUEBAS (usar con precisión):
+        - PASS: ejecutada y superada.
+        - FAIL: ejecutada y fallida.
+        - NOT_EXECUTED: no se ejecutó.
+        - NOT_RUN: no aplica en este contexto.
+        - UNKNOWN: no se pudo determinar.
+        - BLOCKED: impedida por otra condición.
+        Una prueba parcial NO permite aprobar globalmente un sistema.
+
+        TONO: técnico, conciso, fundamentado, en español.
+        Respeta las instrucciones específicas de cada proyecto cuando existan.
 
 chat:
   auto_reply: false
