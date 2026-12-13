@@ -93,10 +93,10 @@ def _global_config(raw, role):
     epsilon_key, _ = MASK_EPSILONS[mask_mode]
     if epsilon_key not in c:
         raise ValueError(f"{mask_mode} requiere {epsilon_key} explícito.")
-    required = {"fusion_domain", "adaptive_mode", "mask_extraction_mode", epsilon_key, "prior_weights",
+    required = {"fusion_domain", "adaptive_mode", "mask_extraction_mode", epsilon_key,
                 "band_scheme", "band_edges_hz", "vocal_band_hz", "energy_floors_and_scales",
                 "transient_params", "gating_params", "safety_fallback"}
-    optional = {"stereo_gating_mode", "model_profiles", "penalty_convex_weights",
+    optional = {"prior_weights", "stereo_gating_mode", "model_profiles", "penalty_convex_weights",
                 "complementarity_ref"}
     if not required <= set(c) <= required | optional:
         raise ValueError("Campos de rama incompatibles con el piloto de Inv. 3.")
@@ -189,26 +189,40 @@ def _input(root, spec, fingerprints, *, mix=None):
 
 
 def _inspect_audio(root, spec, fingerprints, *, mix):
-    path = io._local_file(root, spec.get("file_path"), "file_path")
+    stage = "guide" if mix is not None else None
+    path = _checked("record_reference_invalid", stage, io._local_file,
+                    root, spec.get("file_path"), "file_path")
     sha = io.digest(path)
     if path in fingerprints:
         _remember(fingerprints, path, sha)
-    actual = io._audio_info(path, io.BITS if mix is None else {"FLOAT"})
+    audio_error = "audio_format_or_read_error"
+    actual = _checked(audio_error, stage, io._audio_info,
+                      path, io.BITS if mix is None else {"FLOAT"})
     for key, val in actual.items():
         if type(spec.get(key)) is not type(val) or spec[key] != val:
-            raise ValueError(f"{key} no coincide con la cabecera.")
+            reason = f"{key} no coincide con la cabecera."
+            if stage is not None:
+                raise _Rejection(audio_error, stage, reason)
+            raise ValueError(reason)
     n = actual["num_samples"]
     if mix is not None and n != mix.descriptor["num_samples"]:
         raise _Rejection("length_mismatch", "guide", "La estimación no tiene la longitud del Mix.")
     if sha != io._sha(spec.get("sha256"), "archivo"):
+        if mix is not None:
+            raise _Rejection("guide_checksum_mismatch", "guide", "SHA-256 del archivo inconsistente.")
         raise ValueError("SHA-256 del archivo inconsistente.")
     active = False
     with sf.SoundFile(str(path)) as reader:
         for start in range(0, n, io.BLOCK):
-            active |= bool(np.any(io._read_exact(reader, min(io.BLOCK, n - start))))
+            values = _checked(audio_error, stage, io._read_exact, reader, min(io.BLOCK, n - start))
+            active |= bool(np.any(values))
         if reader.read(1).size:
+            if stage is not None:
+                raise _Rejection(audio_error, stage, "Muestras adicionales.")
             raise ValueError("Muestras adicionales.")
     if not active:
+        if mix is not None:
+            raise _Rejection("guide_incompatible", "guide", "Silencio digital completo.")
         raise ValueError("Silencio digital completo.")
     _remember(fingerprints, path, sha)
     return io.Input(path, {**spec, **actual, "sha256": sha})
@@ -227,6 +241,16 @@ class _Rejection(ValueError):
     def __init__(self, code, stage, reason, *, conflicts=()):
         super().__init__(reason)
         self.code, self.stage, self.conflicts = code, stage, conflicts
+
+
+def _checked(code, stage, validate, *args):
+    """Solo traduce el ValueError de un validador conocido de la entrada."""
+    try:
+        return validate(*args)
+    except ValueError as exc:
+        if stage is None:  # Un fallo del Mix es fatal.
+            raise
+        raise _Rejection(code, stage, str(exc)) from exc
 
 
 def _remember(fingerprints, path, checksum):
@@ -278,9 +302,12 @@ def _record(root, reference, fingerprints, cache, label, stage):
 def _linked(record, mix, stage, sessions):
     """SHA declarado obligatorio si está presente; la sesión jamás lo rescata."""
     declared_hash = "source_mix_sha256" in record
-    session = io._text(record["session_id"], "session_id") if "session_id" in record else None
+    format_code = "descriptor_format_error" if stage == "descriptor" else "record_format_error"
+    session = (_checked(format_code, stage, io._text, record["session_id"], "session_id")
+               if "session_id" in record else None)
     if declared_hash:
-        checksum = io._sha(record["source_mix_sha256"], "Mix de origen")
+        checksum = _checked("record_format_error", stage, io._sha,
+                            record["source_mix_sha256"], "Mix de origen")
         if checksum != mix.descriptor["sha256"]:
             raise _Rejection("provenance_conflict", stage, "hash_mismatch: SHA del Mix distinto.")
     if session is not None:
@@ -295,20 +322,22 @@ def _alignment(spec, mix, sha, root, fingerprints, cache, sessions):
     stage = "alignment"
     if spec.get("alignment") is None and "alignment" not in spec:
         raise _Rejection("temporal_metadata_missing", stage, "Falta acreditación temporal.")
-    alignment = io._object(spec.get("alignment"), "alignment")
+    format_code = "record_format_error"
+    alignment = _checked(format_code, stage, io._object, spec.get("alignment"), "alignment")
     evidence = _record(root, alignment.get("evidence_ref"), fingerprints, cache, "evidence_ref", stage)
-    estimate_sha = io._sha(evidence.get("estimate_sha256"), "evidencia de estimación")
+    estimate_sha = _checked(format_code, stage, io._sha, evidence.get("estimate_sha256"),
+                            "evidencia de estimación")
     fields = (("declared_offset_samples", 0), ("declared_trim_samples", 0),
               ("known_residual_lag_samples", 0), ("declared_polarity_inverted", False))
-    io._text(evidence.get("conclusion"), "conclusión de evidencia")
+    _checked(format_code, stage, io._text, evidence.get("conclusion"), "conclusión de evidencia")
     for record in (alignment, evidence):
         if "status" in record:
-            io._text(record["status"], "alignment.status")
+            _checked(format_code, stage, io._text, record["status"], "alignment.status")
     if "same_sample_index" in evidence and type(evidence["same_sample_index"]) is not bool:
-        raise ValueError("same_sample_index: se requiere booleano.")
+        raise _Rejection(format_code, stage, "same_sample_index: se requiere booleano.")
     for key, neutral in fields:
         if any(key in r and type(r[key]) is not type(neutral) for r in (evidence, alignment)):
-            raise _Rejection("record_format_error", stage, f"{key}: tipo incompatible.")
+            raise _Rejection(format_code, stage, f"{key}: tipo incompatible.")
     _linked(evidence, mix, stage, sessions)
     if estimate_sha != sha:
         raise _Rejection("provenance_conflict", stage, "La evidencia identifica otra estimación.")
@@ -325,49 +354,95 @@ def _alignment(spec, mix, sha, root, fingerprints, cache, sessions):
             raise _Rejection("temporal_metadata_conflict", stage, f"{key}: valor no permitido.")
 
 
+def _admission_roots(key, indexed, role, active):
+    """Mismas reglas de linaje de Inv. 1, con diagnóstico según la causa."""
+    stage = "lineage"
+    if key in active:
+        raise _Rejection("lineage_incompatible", stage, f"Ciclo de linaje: {key}.")
+    if key not in indexed:
+        raise _Rejection("lineage_incompatible", stage, f"Progenitor sin registro de origen: {key}.")
+    row = indexed[key]
+    format_code = "record_format_error"
+    _checked(format_code, stage, io._sha, row.get("sha256"), key)
+    if row.get("role") != role:
+        raise _Rejection("lineage_incompatible", stage, f"{key}: rol incompatible con {role}.")
+    lineage = _checked(format_code, stage, io._object, row.get("lineage"), key)
+    parents = _checked(format_code, stage, io._ids, lineage.get("parent_ids"), key)
+    declared = set(_checked(format_code, stage, io._ids, lineage.get("source_ids"), key))
+    kind = _checked(format_code, stage, io._text, lineage.get("kind"), "lineage.kind")
+    if kind == "direct" and not parents and len(declared) == 1:
+        if "operation" in lineage:
+            raise _Rejection("lineage_incompatible", stage, f"{key}: operación en raíz directa.")
+        return declared
+    if kind != "representation" or len(parents) != 1:
+        raise _Rejection("lineage_incompatible", stage, f"{key}: linaje incompatible con un voto.")
+    operation = _checked(format_code, stage, io._text, lineage.get("operation"), f"{key}.lineage.operation")
+    if operation not in io.REPRESENTATION_OPERATIONS:
+        raise _Rejection("lineage_incompatible", stage, f"{key}: operación no admitida.")
+    inherited = _admission_roots(parents[0], indexed, role, active | {key})
+    if inherited != declared:
+        raise _Rejection("lineage_incompatible", stage, f"{key}: raíces distintas de las del progenitor.")
+    return inherited
+
+
 def _admit(rows, branch, role, mix, root, fingerprints, cache, reservations):
     inputs, rejected = [], []
     for position, (key, spec) in enumerate(io._index(rows).items()):
         source = {"id": key, "branch": branch, "position": position}
         stage = "descriptor"
+        format_code = "descriptor_format_error"
         try:
-            if (spec.get("role") != role or spec.get("target_scope") != SCOPES[role] or
-                    spec.get("representation") != "waveform" or "grid" in spec):
-                raise ValueError("Rol, alcance completo o representación incompatibles con el piloto.")
-            if "weight_spec" in spec and spec["weight_spec"] != {"scheme": "arithmetic"}:
-                raise ValueError("Los priors se declaran por rama y por ID.")
+            for field, expected in (("role", role), ("target_scope", SCOPES[role]),
+                                    ("representation", "waveform")):
+                actual = _checked(format_code, stage, io._text, spec.get(field), field)
+                if actual != expected:
+                    raise _Rejection("descriptor_incompatible", stage, f"{field}: incompatible con el piloto.")
+            if "grid" in spec:
+                raise _Rejection("descriptor_incompatible", stage, "grid no se admite con waveform.")
+            if "weight_spec" in spec:
+                weights = _checked(format_code, stage, io._object, spec["weight_spec"], "weight_spec")
+                _checked(format_code, stage, io._text, weights.get("scheme"), "weight_spec.scheme")
+                if weights != {"scheme": "arithmetic"}:
+                    raise _Rejection("descriptor_incompatible", stage,
+                                     "Los priors se declaran por rama y por ID.")
             for field in ("model_name", "family", "domain_origin"):
-                io._text(spec.get(field), field)
-            sha = io._sha(spec.get("sha256"), key)
+                _checked(format_code, stage, io._text, spec.get(field), field)
+            sha = _checked(format_code, stage, io._sha, spec.get("sha256"), key)
             session = mix.descriptor.get("session_id")
             sessions = {session} if session is not None else set()
             _linked(spec, mix, stage, sessions)
             transforms = spec.get("transformations")
             if not isinstance(transforms, list):
-                raise ValueError("Falta el registro de transformaciones.")
+                raise _Rejection(format_code, stage, "Falta el registro de transformaciones.")
             for item in transforms:
-                item = io._object(item, "transformación")
-                if item.get("operation") not in io.REPRESENTATION_OPERATIONS:
-                    raise ValueError("Solo se admite recodificación; no correcciones de señal.")
-                io._text(item.get("detail"), "detalle de transformación")
+                item = _checked(format_code, stage, io._object, item, "transformación")
+                operation = _checked(format_code, stage, io._text, item.get("operation"),
+                                     "transformación.operation")
+                if operation not in io.REPRESENTATION_OPERATIONS:
+                    raise _Rejection("descriptor_incompatible", stage,
+                                     "Solo se admite recodificación; no correcciones de señal.")
+                _checked(format_code, stage, io._text, item.get("detail"), "detalle de transformación")
+            origin = _checked(format_code, stage, io._object, spec.get("origin"), "origin")
+            run_id = _checked(format_code, stage, io._text, origin.get("run_id"), "run_id")
             stage = "origin"
-            origin = io._object(spec.get("origin"), "origin")
-            run_id = io._text(origin.get("run_id"), "run_id")
+            format_code = "record_format_error"
             record = _record(root, origin.get("source_ref"), fingerprints, cache, "source_ref", stage)
-            if record.get("run_id") != run_id:
+            actual_run = _checked(format_code, stage, io._text, record.get("run_id"), "origen.run_id")
+            if actual_run != run_id:
                 raise _Rejection("provenance_conflict", stage, "Registro de origen no vinculado.")
             _linked(record, mix, stage, sessions)
-            entries = io._index(record.get("estimates"))
+            entries = _checked(format_code, stage, io._index, record.get("estimates"))
             if key not in entries:
                 raise _Rejection("provenance_missing", stage, "Estimación ausente en el origen.")
             leaf = entries[key]
-            if (io._sha(leaf.get("sha256"), "hash en origen") != sha or
+            leaf_sha = _checked(format_code, stage, io._sha, leaf.get("sha256"), "hash en origen")
+            if (leaf_sha != sha or
                     any(leaf.get(f) != spec.get(f) for f in ("role", "model_name", "family",
                                                              "lineage", "transformations")) or
                     ("target_scope" in leaf and leaf["target_scope"] != spec["target_scope"])):
                 raise _Rejection("provenance_conflict", stage, "Identidad de estimación incompatible.")
             stage = "lineage"
-            roots = io._roots(key, entries, role, set())
+            roots = _admission_roots(key, entries, role, set())
             stage = "uniqueness"
             keys = [("id", key), ("estimate_sha256", sha), *(("root_id", r) for r in sorted(roots))]
             if sha == mix.descriptor["sha256"]:
@@ -378,19 +453,13 @@ def _admit(rows, branch, role, mix, root, fingerprints, cache, reservations):
             if conflicts:
                 raise _Rejection("admitted_identity_collision", stage, "ID, archivo o raíz repetidos.",
                                  conflicts=conflicts)
-            stage = "alignment"
             _alignment(spec, mix, sha, root, fingerprints, cache, sessions)
-            stage = "guide"
             item = _input(root, spec, fingerprints, mix=mix)
         except _Rejection as exc:
             row = {**source, "stage": exc.stage, "code": exc.code, "reason": str(exc)}
             if exc.conflicts:
                 row["conflicts"] = exc.conflicts
             rejected.append(row)
-            continue
-        except ValueError as exc:
-            code = "audio_format_or_read_error" if stage == "guide" else "record_format_error"
-            rejected.append({**source, "stage": stage, "code": code, "reason": str(exc)})
             continue
         for identity in keys:
             reservations[identity] = source
@@ -418,6 +487,8 @@ def _complementarity(config, ids, root, fingerprints, cache):
 def _weights_config(config, ids, declared_ids, bands):
     tol = config["safety_fallback"]["sum_tol"]
     spec = config.get("prior_weights", "uniform")
+    if spec is None:
+        raise ValueError("prior_weights: null no es válido; omita el campo para usar el prior uniforme.")
     if spec == "uniform":
         prior = np.full((len(ids), bands), 1.0 / len(ids)) if ids else np.empty((0, bands))
     else:
