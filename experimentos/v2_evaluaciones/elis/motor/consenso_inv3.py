@@ -364,7 +364,8 @@ def _admission_roots(key, indexed, role, active):
     row = indexed[key]
     format_code = "record_format_error"
     _checked(format_code, stage, io._sha, row.get("sha256"), key)
-    if row.get("role") != role:
+    row_role = _checked(format_code, stage, io._text, row.get("role"), f"{key}.role")
+    if row_role != role:
         raise _Rejection("lineage_incompatible", stage, f"{key}: rol incompatible con {role}.")
     lineage = _checked(format_code, stage, io._object, row.get("lineage"), key)
     parents = _checked(format_code, stage, io._ids, lineage.get("parent_ids"), key)
@@ -436,10 +437,26 @@ def _admit(rows, branch, role, mix, root, fingerprints, cache, reservations):
                 raise _Rejection("provenance_missing", stage, "Estimación ausente en el origen.")
             leaf = entries[key]
             leaf_sha = _checked(format_code, stage, io._sha, leaf.get("sha256"), "hash en origen")
+            fields = ("role", "model_name", "family", "target_scope")
+            for field in fields:
+                _checked(format_code, stage, io._text, leaf.get(field), f"origen.{field}")
+            lineage = _checked(format_code, stage, io._object, leaf.get("lineage"), "origen.lineage")
+            kind = _checked(format_code, stage, io._text, lineage.get("kind"), "origen.lineage.kind")
+            for field in ("parent_ids", "source_ids"):
+                _checked(format_code, stage, io._ids, lineage.get(field), f"origen.lineage.{field}")
+            if kind == "representation" or "operation" in lineage:
+                _checked(format_code, stage, io._text, lineage.get("operation"),
+                         "origen.lineage.operation")
+            leaf_transforms = leaf.get("transformations")
+            if not isinstance(leaf_transforms, list):
+                raise _Rejection(format_code, stage, "origen.transformations: se requiere una lista.")
+            for item in leaf_transforms:
+                item = _checked(format_code, stage, io._object, item, "origen.transformations")
+                for field in ("operation", "detail"):
+                    _checked(format_code, stage, io._text, item.get(field),
+                             f"origen.transformations.{field}")
             if (leaf_sha != sha or
-                    any(leaf.get(f) != spec.get(f) for f in ("role", "model_name", "family",
-                                                             "lineage", "transformations")) or
-                    ("target_scope" in leaf and leaf["target_scope"] != spec["target_scope"])):
+                    any(leaf[f] != spec.get(f) for f in (*fields, "lineage", "transformations"))):
                 raise _Rejection("provenance_conflict", stage, "Identidad de estimación incompatible.")
             stage = "lineage"
             roots = _admission_roots(key, entries, role, set())
