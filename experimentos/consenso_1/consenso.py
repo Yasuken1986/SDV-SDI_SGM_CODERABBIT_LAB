@@ -122,6 +122,59 @@ def audio(root, descriptor):
     return path, samples, info
 
 
+def config_identity(config):
+    """Compare JSON values including types (true, 1 and 1.0 differ)."""
+    try:
+        return json.dumps(config, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except ValueError as exc:
+        raise Blocked("configuración MVSEP contiene un valor JSON no finito") from exc
+
+
+def observed_value(document, locator):
+    require(isinstance(locator, list) and bool(locator), "localizador temporal vacío")
+    value = document
+    for part in locator:
+        if isinstance(value, dict) and isinstance(part, str) and part in value:
+            value = value[part]
+        elif isinstance(value, list) and type(part) is int and 0 <= part < len(value):
+            value = value[part]
+        else:
+            raise Blocked("el localizador temporal no existe en su artefacto")
+    return value
+
+
+def temporal_evidence(root, record, binding, info):
+    temporal = mapping(record.get("temporal"), "evidencia temporal")
+    require(set(temporal) == TEMPORAL and all(temporal[key] is False for key in TEMPORAL),
+            "falta acreditar ausencia de alteraciones temporales")
+    descriptor = mapping(record.get("temporal_support"), "respaldo temporal")
+    _, raw = local_bytes(root, descriptor)
+    support = parse(raw, "respaldo temporal")
+    require(all(field(support, key) == value for key, value in binding.items()),
+            "respaldo temporal no identifica el mismo Mix, trabajo y stem")
+    require(all(positive_int(support.get(key), key) == info[key]
+                for key in ("sample_rate", "frames"))
+            and number(support.get("duration_seconds"), "duration_seconds")
+            == info["duration_seconds"], "geometría incompatible en el respaldo temporal")
+    findings = mapping(support.get("temporal"), "hallazgos del respaldo temporal")
+    require(set(findings) == TEMPORAL and all(findings[key] is temporal[key] for key in TEMPORAL),
+            "el respaldo no confirma cada ausencia de alteración temporal")
+    source = mapping(support.get("source"), "fuente del respaldo temporal")
+    _, source_raw = local_bytes(root, source)
+    document = parse(source_raw, "fuente del respaldo temporal")
+    require(digest(source_raw) != digest(raw), "el respaldo temporal no puede citarse a sí mismo")
+    locators = mapping(support.get("locators"), "localizadores temporales")
+    require(set(locators) == TEMPORAL, "cada hallazgo temporal requiere un localizador")
+    for key in sorted(TEMPORAL):
+        require(observed_value(document, locators[key]) is False,
+                f"la fuente documental no confirma la ausencia de {key}")
+    return {"file_path": descriptor["file_path"], "sha256": digest(raw),
+            "record_id": field(support, "record_id"), "issued_by": field(support, "issued_by"),
+            "method": field(support, "method"),
+            "source": {"file_path": source["file_path"], "sha256": digest(source_raw)},
+            "locators": locators}
+
+
 def evidence(root, row, info, mix, role):
     """Read an explicit equivalent record, not an assumed MVSEP schema."""
     _, raw = local_bytes(root, mapping(row.get("evidence"), "evidence"))
@@ -139,29 +192,28 @@ def evidence(root, row, info, mix, role):
     require(field(request, "mix_sha256").lower() == mix["sha256"],
             "la solicitud no está vinculada al Mix Original")
     model = {key: field(row, key) for key in ("model_id", "model_name", "model_family")}
-    require(request.get("model") == model, "modelo no coincide con la solicitud")
+    require(request.get("model") == response.get("model") == model,
+            "modelo no coincide con solicitud y respuesta")
     config = mapping(row.get("mvsep_config"), "mvsep_config")
     require(set(config) <= {"mvsep_sep_type", "add_opt1", "add_opt2", "add_opt3"},
             "opciones MVSEP no reconocidas por el esquema local")
     positive_int(config.get("mvsep_sep_type"), "mvsep_sep_type")
-    require(all(type(v) is int and v >= 0 for v in config.values()),
-            "opciones MVSEP deben registrarse como enteros no negativos")
     linked_config = mapping(request.get("mvsep_config"), "configuración de la solicitud")
-    require(linked_config == config and all(type(v) is int for v in linked_config.values()),
-            "configuración no coincide con la solicitud")
+    response_config = mapping(response.get("mvsep_config"), "configuración de la respuesta")
+    require(config_identity(linked_config) == config_identity(response_config)
+            == config_identity(config), "tipos o valores no coinciden entre solicitud y respuesta")
     output = mapping(response.get("output"), "salida de la respuesta")
     require(field(output, "name") == field(row, "source_output_name")
             and field(output, "role") == role
             and field(output, "download_sha256").lower() == info["sha256"],
             "respuesta no vincula inequívocamente etiqueta, rol y SHA descargado")
-    temporal = mapping(record.get("temporal"), "evidencia temporal")
-    require(set(temporal) == TEMPORAL and all(temporal[k] is False for k in TEMPORAL),
-            "falta acreditar ausencia de alteraciones temporales")
-    require(field(record, "temporal_basis"), "falta fundamento de alineación")
+    binding = {"mix_sha256": mix["sha256"], "job_id": job, "source_output_name": output["name"],
+               "download_sha256": info["sha256"], "role": role}
+    support = temporal_evidence(root, record, binding, info)
     return {"record_sha256": digest(raw), "artifacts_sha256": packet_hashes,
             "mix_sha256": mix["sha256"], "role": role,
-            "attested_by": record["attested_by"], "temporal_basis": record["temporal_basis"],
-            "temporal": temporal, "model": model, "mvsep_config": config,
+            "attested_by": record["attested_by"], "temporal_support": support,
+            "temporal": record["temporal"], "model": model, "mvsep_config": linked_config,
             "job_id": job, "source_output_name": output["name"]}
 
 
@@ -353,9 +405,10 @@ def encode(path, values, info):
 
 
 def paired_jobs(entries):
+    # Artifact hashes are verified per entry; responses can be specific to a stem.
     return {item["provenance"]["model"]["model_id"]: (
-        item["provenance"]["job_id"], item["provenance"]["mvsep_config"],
-        item["provenance"]["artifacts_sha256"],
+        item["provenance"]["job_id"], item["provenance"]["model"],
+        config_identity(item["provenance"]["mvsep_config"]),
     ) for item in entries}
 
 
