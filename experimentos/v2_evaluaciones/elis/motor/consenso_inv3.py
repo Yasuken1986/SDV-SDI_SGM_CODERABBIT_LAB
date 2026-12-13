@@ -9,7 +9,7 @@ no invertida en la evidencia o en alignment. VERIFIED es documental.
 Cada rama declara fusion_domain, adaptive_mode, mask_extraction_mode,
 custom_hz_edges mediante band_scheme y band_edges_hz, vocal_band_hz,
 energy_floors_and_scales, transient_params, gating_params y safety_fallback.
-Se exige prior_weights por ID (vectores por banda) o el literal "uniform".
+prior_weights acepta un mapa por ID (vectores por banda) o "uniform"; si se omite, es uniforme.
 Cada máscara requiere solo su piso: projected_epsilon_power para
 |X|², magnitude_epsilon_amplitude para |X|; ambos en la escala de la
 STFT del piloto y sin defaults calibrados. Opcionales: model_profiles por ID
@@ -25,10 +25,12 @@ from __future__ import annotations
 
 from collections import Counter
 from contextlib import ExitStack
+import errno
 import hashlib
 import math
 from pathlib import Path
 import shutil
+import stat
 import sys
 import tempfile
 
@@ -39,6 +41,7 @@ import consenso_inv1 as io
 from motor_base import OLA, stft
 
 VERSION = "0.1.0-pilot"
+CONFIG_CONVEXITY_TOL = 1e-12
 SCOPES = {"instrumental": "instrumental_full", "vocal": "full_vocal_with_reverb"}
 ROLES = (("sdv", "instrumental", "inst_estimates"), ("sdi", "vocal", "voc_estimates"))
 MASK_EPSILONS = {
@@ -48,11 +51,17 @@ MASK_EPSILONS = {
 
 
 def _number(value, label, *, low=0.0, high=math.inf, strict=False):
-    if type(value) not in (int, float) or not math.isfinite(value):
-        raise ValueError(f"{label}: se requiere un número finito.")
+    if type(value) not in (int, float):
+        raise ValueError(f"{label}: se requiere un número real.")
     if (value <= low if strict else value < low) or value > high:
         raise ValueError(f"{label}: fuera de rango.")
-    return float(value)
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label}: fuera del rango representable.") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label}: se requiere un número finito.")
+    return result
 
 
 def _integer(value, label, *, low=0):
@@ -68,14 +77,20 @@ def _entries(raw, fields, label):
     return obj
 
 
+def _config_mass(values, label):
+    """Convexidad declarada: |Σ−1| ≤ τ_config; normalizar solo tras admitir."""
+    total = math.fsum(values)
+    if not math.isfinite(total) or total <= 0 or abs(total - 1.0) > CONFIG_CONVEXITY_TOL:
+        raise ValueError(f"{label}: suma no convexa.")
+    return total
+
+
 def _global_config(raw, role):
     c = io._object(raw, "rama")
     mask_mode = c.get("mask_extraction_mode")
     if mask_mode not in ("projected_real", "magnitude_ratio"):
         raise ValueError("Se requiere un modo de máscara admitido por Inv. 3.")
     epsilon_key, _ = MASK_EPSILONS[mask_mode]
-    if "prior_weights" not in c:
-        raise ValueError("Se requiere prior_weights por ID o el literal 'uniform'.")
     if epsilon_key not in c:
         raise ValueError(f"{mask_mode} requiere {epsilon_key} explícito.")
     required = {"fusion_domain", "adaptive_mode", "mask_extraction_mode", epsilon_key, "prior_weights",
@@ -147,12 +162,11 @@ def _global_config(raw, role):
     penalties = io._object(c.get("penalty_convex_weights", {}), "pesos de riesgo")
     if set(penalties) - set(risk_keys):
         raise ValueError("Riesgo incompatible con la rama.")
-    penalties = {k: _number(v, k, high=1.0) for k,v in penalties.items()}
-    if penalties and abs(math.fsum(penalties.values()) - 1.0) > safety["sum_tol"]:
-        raise ValueError("Los pesos de riesgo deben sumar uno.")
+    penalties = {k: _number(penalties[k], f"penalty_convex_weights.{k}", high=1.0)
+                 for k in sorted(penalties)}
     if penalties:
-        total = math.fsum(penalties.values())
-        penalties = {k: v / total for k,v in penalties.items()}
+        total = _config_mass(penalties.values(), "penalty_convex_weights")
+        penalties = {k: v / total for k, v in penalties.items()}
     effective = {**c, "stereo_gating_mode": "independent_lr_gating", "band_edges_hz": edges,
                  "vocal_band_hz": [lo, hi], epsilon_key: _number(c[epsilon_key], epsilon_key, strict=True),
                  "energy_floors_and_scales": scales, "transient_params": transient,
@@ -162,17 +176,32 @@ def _global_config(raw, role):
 
 def _input(root, spec, fingerprints, *, mix=None):
     """Inv. 3 amplía Mix y restringe estimaciones, al contrario del piloto Inv. 1."""
+    try:
+        return _inspect_audio(root, spec, fingerprints, mix=mix)
+    except OSError as exc:
+        if mix is None or exc.errno not in _LOCAL_READ_ERRORS:
+            raise
+        raise _Rejection("audio_format_or_read_error", "guide", str(exc)) from exc
+    except sf.LibsndfileError as exc:
+        if mix is None or exc.code not in (1, 3, 4):  # Formato no reconocido, malformado o no admitido.
+            raise
+        raise _Rejection("audio_format_or_read_error", "guide", str(exc)) from exc
+
+
+def _inspect_audio(root, spec, fingerprints, *, mix):
     path = io._local_file(root, spec.get("file_path"), "file_path")
+    sha = io.digest(path)
+    if path in fingerprints:
+        _remember(fingerprints, path, sha)
     actual = io._audio_info(path, io.BITS if mix is None else {"FLOAT"})
     for key, val in actual.items():
         if type(spec.get(key)) is not type(val) or spec[key] != val:
             raise ValueError(f"{key} no coincide con la cabecera.")
     n = actual["num_samples"]
     if mix is not None and n != mix.descriptor["num_samples"]:
-        raise ValueError("La estimación no tiene la longitud del Mix.")
-    sha = io.digest(path)
-    if sha != io._sha(spec.get("sha256"), "archivo") or fingerprints.setdefault(path, sha) != sha:
-        raise ValueError("SHA-256 ausente, inconsistente o cambiado.")
+        raise _Rejection("length_mismatch", "guide", "La estimación no tiene la longitud del Mix.")
+    if sha != io._sha(spec.get("sha256"), "archivo"):
+        raise ValueError("SHA-256 del archivo inconsistente.")
     active = False
     with sf.SoundFile(str(path)) as reader:
         for start in range(0, n, io.BLOCK):
@@ -181,36 +210,126 @@ def _input(root, spec, fingerprints, *, mix=None):
             raise ValueError("Muestras adicionales.")
     if not active:
         raise ValueError("Silencio digital completo.")
+    _remember(fingerprints, path, sha)
     return io.Input(path, {**spec, **actual, "sha256": sha})
 
 
-def _linked(record, mix):
-    """El vínculo es hash exacto o sesión explícita y trazable, sin contradicción."""
-    if "source_mix_sha256" in record:
-        return io._sha(record["source_mix_sha256"], "Mix de origen") == mix.descriptor["sha256"]
-    session = mix.descriptor.get("session_id")
-    return isinstance(session, str) and bool(session.strip()) and record.get("session_id") == session
+_UNALIGNED = frozenset({"provenance_missing", "provenance_conflict", "length_mismatch",
+                         "temporal_metadata_missing", "temporal_metadata_conflict"})
+_LOCAL_READ_ERRORS = frozenset({errno.ENOENT, errno.ENOTDIR, errno.EACCES, errno.EPERM})
 
 
-def _alignment(spec, mix, sha, root, fingerprints, cache):
+class _IntegrityError(RuntimeError):
+    """Una huella conocida cambió; la operación no puede continuar."""
+
+
+class _Rejection(ValueError):
+    def __init__(self, code, stage, reason, *, conflicts=()):
+        super().__init__(reason)
+        self.code, self.stage, self.conflicts = code, stage, conflicts
+
+
+def _remember(fingerprints, path, checksum):
+    if fingerprints.setdefault(path, checksum) != checksum:
+        raise _IntegrityError(f"Integridad: cambió {path}.")
+
+
+def _record_path(root, reference, label, stage):
+    try:
+        value = io._text(reference, label)
+        path = (root / value).resolve(strict=False)
+    except (ValueError, RuntimeError) as exc:
+        raise _Rejection("record_reference_invalid", stage, str(exc)) from exc
+    if not path.is_relative_to(root):
+        raise _Rejection("record_reference_invalid", stage, f"{label}: ruta fuera del manifiesto.")
+    return path
+
+
+def _record(root, reference, fingerprints, cache, label, stage):
+    try:
+        path = _record_path(root, reference, label, stage)
+    except OSError as exc:
+        if exc.errno not in _LOCAL_READ_ERRORS:
+            raise
+        raise _Rejection("record_read_error", stage, str(exc)) from exc
+    try:
+        # Comprobar antes de decodificar: un archivo antes válido que ahora
+        # contiene JSON roto también puede ser un fallo de integridad.
+        mode = path.stat().st_mode
+        if not stat.S_ISREG(mode):
+            raise _Rejection("record_reference_invalid", stage, f"{label}: no es archivo regular.")
+        digest = io.digest(path)
+        _remember(fingerprints, path, digest)
+        if path not in cache:
+            try:
+                obj, parsed = io._read_json(path)
+            except ValueError as exc:
+                _remember(fingerprints, path, io.digest(path))
+                raise _Rejection("record_format_error", stage, str(exc)) from exc
+            _remember(fingerprints, path, parsed)
+            cache[path] = obj
+        return cache[path]
+    except OSError as exc:
+        if path in fingerprints or exc.errno not in _LOCAL_READ_ERRORS:
+            raise
+        raise _Rejection("record_read_error", stage, str(exc)) from exc
+
+
+def _linked(record, mix, stage, sessions):
+    """SHA declarado obligatorio si está presente; la sesión jamás lo rescata."""
+    declared_hash = "source_mix_sha256" in record
+    session = io._text(record["session_id"], "session_id") if "session_id" in record else None
+    if declared_hash:
+        checksum = io._sha(record["source_mix_sha256"], "Mix de origen")
+        if checksum != mix.descriptor["sha256"]:
+            raise _Rejection("provenance_conflict", stage, "hash_mismatch: SHA del Mix distinto.")
+    if session is not None:
+        if sessions and session not in sessions:
+            raise _Rejection("provenance_conflict", stage, "session_conflict: sesiones contradictorias.")
+        sessions.add(session)
+    if not declared_hash and (session is None or session != mix.descriptor.get("session_id")):
+        raise _Rejection("provenance_missing", stage, "Sin SHA ni sesión común acreditable.")
+
+
+def _alignment(spec, mix, sha, root, fingerprints, cache, sessions):
+    stage = "alignment"
+    if spec.get("alignment") is None and "alignment" not in spec:
+        raise _Rejection("temporal_metadata_missing", stage, "Falta acreditación temporal.")
     alignment = io._object(spec.get("alignment"), "alignment")
-    evidence = io._record(root, alignment.get("evidence_ref"), fingerprints, cache, "evidence_ref")
-    if (alignment.get("status") != "VERIFIED" or evidence.get("status") != "VERIFIED" or
-            evidence.get("same_sample_index") is not True or not _linked(evidence, mix) or
-            io._sha(evidence.get("estimate_sha256"), "evidencia de estimación") != sha):
-        raise ValueError("Falta acreditación documental vinculada al mismo Mix y estimación.")
+    evidence = _record(root, alignment.get("evidence_ref"), fingerprints, cache, "evidence_ref", stage)
+    estimate_sha = io._sha(evidence.get("estimate_sha256"), "evidencia de estimación")
+    fields = (("declared_offset_samples", 0), ("declared_trim_samples", 0),
+              ("known_residual_lag_samples", 0), ("declared_polarity_inverted", False))
     io._text(evidence.get("conclusion"), "conclusión de evidencia")
-    for key, neutral in (("declared_offset_samples", 0), ("declared_trim_samples", 0),
-                         ("known_residual_lag_samples", 0), ("declared_polarity_inverted", False)):
+    for record in (alignment, evidence):
+        if "status" in record:
+            io._text(record["status"], "alignment.status")
+    if "same_sample_index" in evidence and type(evidence["same_sample_index"]) is not bool:
+        raise ValueError("same_sample_index: se requiere booleano.")
+    for key, neutral in fields:
+        if any(key in r and type(r[key]) is not type(neutral) for r in (evidence, alignment)):
+            raise _Rejection("record_format_error", stage, f"{key}: tipo incompatible.")
+    _linked(evidence, mix, stage, sessions)
+    if estimate_sha != sha:
+        raise _Rejection("provenance_conflict", stage, "La evidencia identifica otra estimación.")
+    if (alignment.get("status") != "VERIFIED" or evidence.get("status") != "VERIFIED" or
+            evidence.get("same_sample_index") is not True):
+        code = ("temporal_metadata_conflict" if evidence.get("same_sample_index") is False
+                else "temporal_metadata_missing")
+        raise _Rejection(code, stage, "Falta verificación de coincidencia temporal.")
+    for key, neutral in fields:
         values = [r[key] for r in (evidence, alignment) if key in r]
-        if not values or any(type(v) is not type(neutral) or v != neutral for v in values):
-            raise ValueError(f"{key}: falta acreditación o contradice el estado VERIFIED.")
-    return alignment
+        if not values:
+            raise _Rejection("temporal_metadata_missing", stage, f"Falta {key}.")
+        if any(v != neutral for v in values):
+            raise _Rejection("temporal_metadata_conflict", stage, f"{key}: valor no permitido.")
 
 
-def _admit(rows, role, mix, root, fingerprints, cache, seen_ids, seen_hashes, seen_roots):
+def _admit(rows, branch, role, mix, root, fingerprints, cache, reservations):
     inputs, rejected = [], []
-    for key, spec in io._index(rows).items():
+    for position, (key, spec) in enumerate(io._index(rows).items()):
+        source = {"id": key, "branch": branch, "position": position}
+        stage = "descriptor"
         try:
             if (spec.get("role") != role or spec.get("target_scope") != SCOPES[role] or
                     spec.get("representation") != "waveform" or "grid" in spec):
@@ -220,8 +339,9 @@ def _admit(rows, role, mix, root, fingerprints, cache, seen_ids, seen_hashes, se
             for field in ("model_name", "family", "domain_origin"):
                 io._text(spec.get(field), field)
             sha = io._sha(spec.get("sha256"), key)
-            if not _linked(spec, mix):
-                raise ValueError("No se acredita el Mix de origen.")
+            session = mix.descriptor.get("session_id")
+            sessions = {session} if session is not None else set()
+            _linked(spec, mix, stage, sessions)
             transforms = spec.get("transformations")
             if not isinstance(transforms, list):
                 raise ValueError("Falta el registro de transformaciones.")
@@ -230,39 +350,57 @@ def _admit(rows, role, mix, root, fingerprints, cache, seen_ids, seen_hashes, se
                 if item.get("operation") not in io.REPRESENTATION_OPERATIONS:
                     raise ValueError("Solo se admite recodificación; no correcciones de señal.")
                 io._text(item.get("detail"), "detalle de transformación")
+            stage = "origin"
             origin = io._object(spec.get("origin"), "origin")
             run_id = io._text(origin.get("run_id"), "run_id")
-            record = io._record(root, origin.get("source_ref"), fingerprints, cache, "source_ref")
-            if record.get("run_id") != run_id or not _linked(record, mix):
-                raise ValueError("Registro de origen no vinculado.")
+            record = _record(root, origin.get("source_ref"), fingerprints, cache, "source_ref", stage)
+            if record.get("run_id") != run_id:
+                raise _Rejection("provenance_conflict", stage, "Registro de origen no vinculado.")
+            _linked(record, mix, stage, sessions)
             entries = io._index(record.get("estimates"))
-            leaf = entries.get(key, {})
+            if key not in entries:
+                raise _Rejection("provenance_missing", stage, "Estimación ausente en el origen.")
+            leaf = entries[key]
             if (io._sha(leaf.get("sha256"), "hash en origen") != sha or
                     any(leaf.get(f) != spec.get(f) for f in ("role", "model_name", "family",
                                                              "lineage", "transformations")) or
                     ("target_scope" in leaf and leaf["target_scope"] != spec["target_scope"])):
-                raise ValueError("Identidad de estimación incompatible con el registro de origen.")
+                raise _Rejection("provenance_conflict", stage, "Identidad de estimación incompatible.")
+            stage = "lineage"
             roots = io._roots(key, entries, role, set())
-            if key in seen_ids or sha in seen_hashes or roots & seen_roots:
-                raise ValueError("Duplicado de ID, archivo o raíz.")
-            try:
-                _alignment(spec, mix, sha, root, fingerprints, cache)
-            except (ValueError, OSError) as exc:
-                rejected.append({"id": key, "kind": "alignment", "reason": str(exc)})
-                continue
+            stage = "uniqueness"
+            keys = [("id", key), ("estimate_sha256", sha), *(("root_id", r) for r in sorted(roots))]
+            if sha == mix.descriptor["sha256"]:
+                raise _Rejection("mix_hash_reserved", stage, "SHA-256 reservado del Mix.",
+                                 conflicts=[{"type": "mix_sha256", "value": sha}])
+            conflicts = [{"type": k[0], "value": k[1], "admitted": reservations[k]}
+                         for k in keys if k in reservations]
+            if conflicts:
+                raise _Rejection("admitted_identity_collision", stage, "ID, archivo o raíz repetidos.",
+                                 conflicts=conflicts)
+            stage = "alignment"
+            _alignment(spec, mix, sha, root, fingerprints, cache, sessions)
+            stage = "guide"
             item = _input(root, spec, fingerprints, mix=mix)
-        except (ValueError, OSError) as exc:
-            rejected.append({"id": key, "kind": "input", "reason": str(exc)})
+        except _Rejection as exc:
+            row = {**source, "stage": exc.stage, "code": exc.code, "reason": str(exc)}
+            if exc.conflicts:
+                row["conflicts"] = exc.conflicts
+            rejected.append(row)
             continue
-        seen_ids.add(key)
-        seen_hashes.add(sha)
-        seen_roots.update(roots)
+        except ValueError as exc:
+            code = "audio_format_or_read_error" if stage == "guide" else "record_format_error"
+            rejected.append({**source, "stage": stage, "code": code, "reason": str(exc)})
+            continue
+        for identity in keys:
+            reservations[identity] = source
         inputs.append(item)
     return inputs, rejected
 
 
 def _complementarity(config, ids, root, fingerprints, cache):
-    obj = io._record(root, config.get("complementarity_ref"), fingerprints, cache, "complementariedad")
+    obj = _record(root, config.get("complementarity_ref"), fingerprints, cache,
+                  "complementariedad", "complementarity")
     participants = io._ids(obj.get("estimate_ids"), "estimate_ids")
     if set(participants) != set(ids):
         raise ValueError("La justificación de complementariedad no corresponde al par admitido.")
@@ -274,13 +412,12 @@ def _complementarity(config, ids, root, fingerprints, cache):
     io._text(obj.get("regime"), "banda o régimen")
     ref = io._local_file(root, obj.get("source_ref"), "respaldo de complementariedad")
     sha = io.digest(ref)
-    if fingerprints.setdefault(ref, sha) != sha:
-        raise ValueError("Cambió el respaldo de complementariedad.")
+    _remember(fingerprints, ref, sha)
 
 
 def _weights_config(config, ids, declared_ids, bands):
     tol = config["safety_fallback"]["sum_tol"]
-    spec = config.get("prior_weights")
+    spec = config.get("prior_weights", "uniform")
     if spec == "uniform":
         prior = np.full((len(ids), bands), 1.0 / len(ids)) if ids else np.empty((0, bands))
     else:
@@ -311,11 +448,16 @@ def _weights_config(config, ids, declared_ids, bands):
         raise ValueError("Perfil de modelo sin ID declarado.")
     for i, key in enumerate(ids):
         if key in source:
-            profile = np.asarray([[_number(v, "afinidad", high=1.0) for v in row]
-                                  for row in source[key]])
-            if profile.shape != (bands, 3) or np.any(np.abs(profile.sum(axis=1) - 1) > tol):
-                raise ValueError("Cada perfil necesita tres pesos convexos por banda.")
-            profiles[i] = profile / profile.sum(axis=1, keepdims=True)
+            rows = source[key]
+            if not isinstance(rows, list) or len(rows) != bands:
+                raise ValueError(f"model_profiles.{key}: se requiere una fila por banda.")
+            for b, row in enumerate(rows):
+                label = f"model_profiles.{key}[{b}]"
+                if not isinstance(row, list) or len(row) != 3:
+                    raise ValueError(f"{label}: se requieren tres afinidades.")
+                values = [_number(v, f"{label}[{d}]", high=1.0) for d, v in enumerate(row)]
+                total = _config_mass(values, label)
+                profiles[i, b] = [value / total for value in values]
     return prior, profiles
 
 
@@ -340,7 +482,8 @@ class _State:
             self.switches += winners != self.winners
         self.sum_weights += weights
         logw = np.log(weights, out=np.zeros_like(weights), where=weights > 0)
-        self.entropy -= (weights * logw).sum(axis=0) / math.log(len(weights))
+        if len(weights) > 1:
+            self.entropy -= (weights * logw).sum(axis=0) / math.log(len(weights))
         self.weights, self.winners = weights, winners
         self.frames += 1
         for reason, band in reasons:
@@ -348,11 +491,14 @@ class _State:
             self.counts["adaptive_fallback_to_prior"] += 1
 
     def report(self):
+        # Las métricas históricas miden bandas suavizadas, no bins efectivos.
+        # T=1: variación y cambios son cero; T=0: medias no definidas.
         seconds = self.frames * io.HOP / io.RATE
-        return {"mean_weight_by_model_band": (self.sum_weights / self.frames).tolist(),
-                "mean_entropy_by_band": (self.entropy / self.frames).tolist(),
-                "mean_temporal_l1_by_band": (self.variation / self.frames).tolist(),
-                "dominant_weight_changes_per_second_by_band": (self.switches / seconds).tolist(),
+        return {"mean_weight_by_model_band": (self.sum_weights / self.frames).tolist() if self.frames else None,
+                "mean_entropy_by_band": ((self.entropy / self.frames).tolist()
+                                         if self.frames and len(self.prior) > 1 else None),
+                "mean_temporal_l1_by_band": (self.variation / self.frames).tolist() if self.frames else None,
+                "dominant_weight_changes_per_second_by_band": (self.switches / seconds).tolist() if seconds else None,
                 "adaptive_fallback_to_prior": self.counts["adaptive_fallback_to_prior"],
                 "fallbacks_by_stage_band": dict(self.fallbacks)}
 
@@ -452,8 +598,8 @@ def _gating(features, risks, profiles, state, config, hz, centers, prior_bins):
     den_eps, tol = safe["den_eps"], safe["sum_tol"]
     prior = state.prior
     affinities = np.einsum("kbd,bd->kb", profiles, features)
-    penalty = sum((w * risks[key] for key, w in config["penalty_convex_weights"].items()),
-                  np.zeros_like(prior))
+    penalties = config["penalty_convex_weights"]
+    penalty = sum((penalties[key] * risks[key] for key in sorted(penalties)), np.zeros_like(prior))
     score = gates["alpha_reg"] * affinities - gates["alpha_pen"] * penalty
     logits = np.log(prior) + gates["softmax_temperature"] * score
     # Si cualquier indicador de la celda es inválido, preservar el prior incluso
@@ -511,7 +657,52 @@ def _gating(features, risks, profiles, state, config, hz, centers, prior_bins):
         reasons.append(("invalid_interpolated_weights", -1))
         bins[:, invalid] = prior_bins[:, invalid]
     state.measure(weights, reasons)
-    return bins, failed
+    return bins, reasons, invalid
+
+
+class _FallbackTrace:
+    """Solo incidencias, con referencias a vectores exactos en orden de admitidos."""
+
+    def __init__(self, branch, ids, config):
+        self.branch, self.ids = branch, ids
+        self.config_sha256 = hashlib.sha256(io._json_bytes(config)).hexdigest()
+        self.indices, self.vectors, self.events = {}, [], []
+        self.bin_count = self.band_events = 0
+
+    def _vector(self, weights, b):
+        values = tuple(float(x) for x in weights[:, b])
+        if values not in self.indices:
+            self.indices[values] = len(self.vectors)
+            self.vectors.append(list(values))
+        return self.indices[values]
+
+    def record(self, frame, channel, weights, reasons, invalid, cuts):
+        affected = invalid.copy()
+        for reason, band in reasons:
+            if band >= 0:
+                stage = "smoothing" if reason == "invalid_smoothed_weights" else "decision"
+                start, stop = int(cuts[band]), int(cuts[band + 1])
+                affected[start:stop] = True
+                bins = range(start, stop)
+                self.band_events += 1
+            else:
+                stage = "interpolation"
+                bins = np.flatnonzero(invalid)
+            for b in bins:
+                index = int(b)
+                self.events.append({
+                    "branch": self.branch, "channel": channel, "frame": frame,
+                    "band": band if band >= 0 else int(np.searchsorted(cuts, index, side="right") - 1),
+                    "bin": index, "stage": stage, "cause": reason, "weight_type": "interpolated_prior",
+                    "effective_vector": self._vector(weights, index),
+                    "config_sha256": self.config_sha256,
+                })
+        self.bin_count += int(np.count_nonzero(affected))
+
+    def report(self):
+        return {"branch": self.branch, "admitted_ids": self.ids, "config_sha256": self.config_sha256,
+                "coordinate_base": 0, "vectors": self.vectors, "events": self.events,
+                "unique_replaced_bins": self.bin_count, "band_events": self.band_events}
 
 
 def _mask(x, guides, config):
@@ -527,6 +718,7 @@ def _synthesize(directory, name, role, mix, branch):
     frames = mix.descriptor["num_samples"]
     config, inputs, cuts, vocal_bins, prior, profiles = branch
     states = [_State(prior), _State(prior)]
+    trace = _FallbackTrace(name, [item.descriptor["id"] for item in inputs], config)
     win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(io.FFT) / io.FFT)
     half = io.FFT // 2
     n_frames = (frames - 1 + half) // io.HOP + 1
@@ -534,8 +726,13 @@ def _synthesize(directory, name, role, mix, branch):
     edges = np.asarray(config["band_edges_hz"])
     centers = (edges[1:] + edges[:-1]) * 0.5
     prior_bins = np.stack([np.interp(hz, centers, row) for row in prior])
-    prior_bins /= prior_bins.sum(axis=0)
-    tol = config["safety_fallback"]["sum_tol"]
+    mass = prior_bins.sum(axis=0)
+    safe = config["safety_fallback"]
+    tol = safe["sum_tol"]
+    if (not np.isfinite(mass).all() or np.any(mass <= safe["den_eps"]) or
+            np.any(np.abs(mass - 1) > tol)):
+        raise ValueError("Masa del prior interpolado fuera de la guarda operativa.")
+    prior_bins /= mass
     if (not np.isfinite(prior_bins).all() or np.any(prior_bins < 0) or
             np.any(prior_bins > 1) or np.any(np.abs(prior_bins.sum(axis=0) - 1) > tol)):
         raise ValueError("El prior interpolado no satisface la guarda del simplex.")
@@ -576,9 +773,13 @@ def _synthesize(directory, name, role, mix, branch):
                         f, risks = _indicators(mix_frame, estimates, mags[c, :, t],
                                               harmonics[c, :, t], percussion[c, :, t],
                                               cuts, vocal_bins, state, config, role)
-                        weights, failed = _gating(f, risks, profiles, state, config, hz, centers, prior_bins)
-                    for b in failed:
-                        weights[:, cuts[b]:cuts[b+1]] = prior_bins[:, cuts[b]:cuts[b+1]]
+                        weights, reasons, invalid = _gating(
+                            f, risks, profiles, state, config, hz, centers, prior_bins)
+                    for _, b in reasons:
+                        if b >= 0:
+                            weights[:, cuts[b]:cuts[b+1]] = prior_bins[:, cuts[b]:cuts[b+1]]
+                    if reasons:
+                        trace.record(first + t, ("L", "R")[c], weights, reasons, invalid, cuts)
                     masks = _mask(np.broadcast_to(mix_frame, estimates.shape), estimates, config)
                     removal = np.sum(weights * masks, axis=0)
                     retained[c, :, t] = mix_frame * (1 - removal)
@@ -593,6 +794,7 @@ def _synthesize(directory, name, role, mix, branch):
         "roundtrip_rms_error_lr": np.sqrt(identity_sink.sum_error_sq / frames).tolist(),
         "roundtrip_limit_lr": limit.tolist(),
         "min_ola_denominator": identity.min_weight,
+        "effective_weight_fallbacks": trace.report(),
         "weights_and_fallbacks": {channel: state.report() for channel, state in zip(("L", "R"), states)},
     }
 
@@ -607,15 +809,17 @@ def _prepare(manifest, root, fingerprints):
         _weights_config(config, declared, set(declared), len(cuts)-1)
         prepared[name] = (config, cuts, vocal_bins, set(declared))
     mix = _input(root, io._object(manifest["mix_original"], "Mix"), fingerprints)
-    cache, ids, hashes, roots = {}, set(), {mix.descriptor["sha256"]}, set()
+    if "session_id" in mix.descriptor:
+        io._text(mix.descriptor["session_id"], "Mix.session_id")
+    cache, reservations = {}, {}
     branches, summaries = {}, {}
     for name, role, key in ROLES:
         config, cuts, vocal_bins, declared_ids = prepared[name]
-        items, rejected = _admit(manifest[key], role, mix, root, fingerprints, cache, ids, hashes, roots)
+        items, rejected = _admit(manifest[key], name, role, mix, root, fingerprints, cache, reservations)
         admitted = [item.descriptor["id"] for item in items]
         summary = {"role": role, "config": config, "admitted": [item.descriptor for item in items],
                    "rejected": rejected, "rejected_unaligned_inputs": [
-                       row for row in rejected if row["kind"] == "alignment"],
+                       row for row in rejected if row["code"] in _UNALIGNED],
                    "warnings": []}
         summaries[name] = summary
         mode = config["mask_extraction_mode"]
@@ -629,7 +833,7 @@ def _prepare(manifest, root, fingerprints):
         if len(items) == 2:
             try:
                 _complementarity(config, admitted, root, fingerprints, cache)
-            except (ValueError, OSError) as exc:
+            except ValueError as exc:
                 summary["consensus_suspended_reason"] = f"K=2 sin complementariedad documentada: {exc}"
                 continue
         prior, profiles = _weights_config(config, admitted, declared_ids, len(cuts)-1)
@@ -669,6 +873,41 @@ def render_consensus(manifest_path, out_dir):
         "alignment_limitation": io.ALIGNMENT_LIMITATION,
         "alignment_ncc_diagnostic": {"value": None, "reason": "not_in_increment"},
         "interpretation": "Pesos y riesgos heurísticos no validan calidad perceptual.",
+        "metric_definitions": {
+            "mean_weight_by_model_band": ["band_smoothed", "dimensionless", "[0,1]", "T"],
+            "mean_entropy_by_band": ["band_smoothed", "dimensionless", "[0,1]", "T*log(K)"],
+            "mean_temporal_l1_by_band": ["band_smoothed", "dimensionless", "[0,2]", "T"],
+            "dominant_weight_changes_per_second_by_band": [
+                "band_smoothed", "changes/s", "[0,(T-1)/(T*hop/SR)]", "T*hop/SR"],
+            "adaptive_fallback_to_prior": ["gating", "events", ">=0", None],
+            "fallbacks_by_stage_band": ["gating", "events", ">=0", None],
+            "unique_replaced_bins": ["effective_after_fallback", "bins", ">=0", None],
+            "band_events": ["gating", "events", ">=0", None],
+            "roundtrip_max_error_lr": ["reconstruction", "amplitude", ">=0", None],
+            "roundtrip_rms_error_lr": ["reconstruction", "amplitude", ">=0", "N"],
+            "roundtrip_limit_lr": ["reconstruction", "amplitude", ">0", None],
+            "min_ola_denominator": ["reconstruction", "window_weight", ">0", None],
+            "residual.peak_lr": ["export", "amplitude", ">=0", None],
+            "residual.rms_lr": ["export", "amplitude", ">=0", "N"],
+            "correlation_lr.*.value": ["export", "dimensionless", "[-1,1]", "sqrt(E_L)*sqrt(E_R)"],
+            "correlation_lr.*.peak_lr": ["export", "amplitude", ">=0", None],
+            "alignment_ncc_diagnostic": ["admission", "dimensionless", "[-1,1]", None],
+            "columns": ["stage", "unit", "range", "denominator"],
+            "symbols": {"T": "tramas medidas", "K": "estimaciones admitidas", "N": "muestras por canal"},
+            "undefined": "null para media sin tramas, entropía sin K>=2 o correlación con varianza cero; "
+                         "etapa suspendida sin métricas de ejecución.",
+            "eligibility": "Solo entradas admitidas. Indicadores o pesos inválidos activan prior; "
+                           "el vector efectivo se registra tras interpolar y sustituir. "
+                           "T=1 sin cambios da cero válido; NCC no se calcula.",
+            "den_eps": {"hpss": "piso aditivo en escala magnitud espectral elevada a gamma",
+                        "gating": "piso adimensional del denominador; no tolerancia de suma"},
+            "tolerances": {
+                "tau_config": CONFIG_CONVEXITY_TOL,
+                "config_rule": "perfiles y penalizaciones: suma finita positiva, abs(suma-1)<=tau_config",
+                "prior_rule": "abs(suma-1)<=min(sum_tol,1e-12); cada prior estrictamente positivo",
+                "operational_rule": "sum_tol: abs(suma-1)<=sum_tol y pesos finitos en [0,1]",
+            },
+        },
     }
     with tempfile.TemporaryDirectory(prefix=".consenso_inv3-", dir=out.parent) as temporary:
         staging = Path(temporary)
