@@ -21,6 +21,9 @@ CORE4 = {
 SUBTYPES = {"PCM_16", "PCM_24", "FLOAT"}
 ROLES = {"sdv": "instrumental", "sdi": "vocal"}
 TEMPORAL = {"cuts", "shifts", "silence_removal", "other_temporal_changes"}
+# Only independently authenticated provider artifacts reviewed out of band belong
+# here. A case manifest cannot add trust. No MVSEP evidence has been verified.
+APPROVED_TEMPORAL_SOURCES = {}
 RMS_LIMIT = 1e-6
 PEAK_LIMIT = 1e-5
 
@@ -143,78 +146,88 @@ def observed_value(document, locator):
     return value
 
 
-def temporal_evidence(root, record, binding, info):
-    temporal = mapping(record.get("temporal"), "evidencia temporal")
-    require(set(temporal) == TEMPORAL and all(temporal[key] is False for key in TEMPORAL),
-            "falta acreditar ausencia de alteraciones temporales")
-    descriptor = mapping(record.get("temporal_support"), "respaldo temporal")
+def select_fields(document, locators, fields, label):
+    locators = mapping(locators, label)
+    require(set(locators) == set(fields), f"{label}: campos de origen incompletos")
+    return {key: observed_value(document, locators[key]) for key in fields}
+
+
+def artifact_fields(root, record, fields, label):
+    descriptor = mapping(record.get("artifact"), f"artefacto {label}")
+    _, packet = local_bytes(root, descriptor)
+    document = parse(packet, f"original {label}")
+    observed = select_fields(document, record.get("locators"), fields, label)
+    return observed, digest(packet), record["locators"]
+
+
+def temporal_evidence(root, record, binding, info, packet_hashes, artifact_locators):
+    descriptor = mapping(record.get("temporal_source"), "fuente temporal del proveedor")
     _, raw = local_bytes(root, descriptor)
-    support = parse(raw, "respaldo temporal")
-    require(all(field(support, key) == value for key, value in binding.items()),
-            "respaldo temporal no identifica el mismo Mix, trabajo y stem")
-    require(all(positive_int(support.get(key), key) == info[key]
-                for key in ("sample_rate", "frames"))
-            and number(support.get("duration_seconds"), "duration_seconds")
-            == info["duration_seconds"], "geometría incompatible en el respaldo temporal")
-    findings = mapping(support.get("temporal"), "hallazgos del respaldo temporal")
-    require(set(findings) == TEMPORAL and all(findings[key] is temporal[key] for key in TEMPORAL),
-            "el respaldo no confirma cada ausencia de alteración temporal")
-    source = mapping(support.get("source"), "fuente del respaldo temporal")
-    _, source_raw = local_bytes(root, source)
-    document = parse(source_raw, "fuente del respaldo temporal")
-    require(digest(source_raw) != digest(raw), "el respaldo temporal no puede citarse a sí mismo")
-    locators = mapping(support.get("locators"), "localizadores temporales")
-    require(set(locators) == TEMPORAL, "cada hallazgo temporal requiere un localizador")
-    for key in sorted(TEMPORAL):
-        require(observed_value(document, locators[key]) is False,
-                f"la fuente documental no confirma la ausencia de {key}")
-    return {"file_path": descriptor["file_path"], "sha256": digest(raw),
-            "record_id": field(support, "record_id"), "issued_by": field(support, "issued_by"),
-            "method": field(support, "method"),
-            "source": {"file_path": source["file_path"], "sha256": digest(source_raw)},
-            "locators": locators}
+    sha = digest(raw)
+    approval = APPROVED_TEMPORAL_SOURCES.get(
+        (packet_hashes["request"], packet_hashes["response"], sha)
+    )
+    require(approval is not None, "sin evidencia temporal del proveedor acreditada independientemente")
+    require(config_identity(artifact_locators) == config_identity(approval["artifact_locators"]),
+            "los localizadores de procedencia no coinciden con los revisados")
+    document = parse(raw, "original temporal del proveedor")
+    geometry = {key: info[key] for key in ("sample_rate", "frames", "duration_seconds")}
+    fields = {**binding, **geometry, **dict.fromkeys(TEMPORAL, False)}
+    observed = select_fields(document, approval["locators"], fields, "fuente temporal")
+    for key in ("mix_sha256", "download_sha256"):
+        observed[key] = field(observed, key).lower()
+    observed["duration_seconds"] = number(observed["duration_seconds"], "duration_seconds")
+    require(config_identity(observed) == config_identity(fields),
+            "la fuente del proveedor no acredita identidad, geometría y ausencia de alteraciones")
+    return {"file_path": descriptor["file_path"], "sha256": sha,
+            "approval_reference": approval["approval_reference"],
+            "locators": approval["locators"],
+            "observed": {key: observed[key] for key in sorted(TEMPORAL)}}
 
 
 def evidence(root, row, info, mix, role):
-    """Read an explicit equivalent record, not an assumed MVSEP schema."""
+    """Extract claims from the checked artifact bytes, never from copied values."""
     _, raw = local_bytes(root, mapping(row.get("evidence"), "evidence"))
-    record = parse(raw, "registro equivalente")
-    field(record, "attested_by")
-    request, response = (mapping(record.get(key), key) for key in ("request", "response"))
-    packet_hashes = {}
-    for key, link in (("request", request), ("response", response)):
-        _, packet = local_bytes(root, mapping(link.get("artifact"), key))
-        require(bool(packet), f"{key}: artefacto vacío")
-        packet_hashes[key] = digest(packet)
+    record = parse(raw, "registro de referencias")
     job = field(row, "mvsep_job_id")
-    require(field(request, "job_id") == field(response, "job_id") == job,
-            "solicitud, respuesta y entrada no identifican el mismo trabajo")
-    require(field(request, "mix_sha256").lower() == mix["sha256"],
-            "la solicitud no está vinculada al Mix Original")
     model = {key: field(row, key) for key in ("model_id", "model_name", "model_family")}
-    require(request.get("model") == response.get("model") == model,
-            "modelo no coincide con solicitud y respuesta")
     config = mapping(row.get("mvsep_config"), "mvsep_config")
     require(set(config) <= {"mvsep_sep_type", "add_opt1", "add_opt2", "add_opt3"},
             "opciones MVSEP no reconocidas por el esquema local")
     positive_int(config.get("mvsep_sep_type"), "mvsep_sep_type")
-    linked_config = mapping(request.get("mvsep_config"), "configuración de la solicitud")
-    response_config = mapping(response.get("mvsep_config"), "configuración de la respuesta")
-    require(config_identity(linked_config) == config_identity(response_config)
-            == config_identity(config), "tipos o valores no coinciden entre solicitud y respuesta")
-    output = mapping(response.get("output"), "salida de la respuesta")
-    require(field(output, "name") == field(row, "source_output_name")
-            and field(output, "role") == role
-            and field(output, "download_sha256").lower() == info["sha256"],
-            "respuesta no vincula inequívocamente etiqueta, rol y SHA descargado")
-    binding = {"mix_sha256": mix["sha256"], "job_id": job, "source_output_name": output["name"],
+    common = {"job_id": job, "model": model, "mvsep_config": config}
+    expected_request = {**common, "mix_sha256": mix["sha256"]}
+    name = field(row, "source_output_name")
+    out = {"name": name, "role": role, "download_sha256": info["sha256"]}
+    request, request_sha, request_locators = artifact_fields(
+        root, mapping(record.get("request"), "request"), expected_request, "request"
+    )
+    response_fields = {**common, "output": None}
+    response, response_sha, response_locators = artifact_fields(
+        root, mapping(record.get("response"), "response"), response_fields, "response"
+    )
+    # Resolve all output fields relative to one observed output object.
+    output_locators = record["response"].get("output_locators")
+    output = select_fields(mapping(response["output"], "salida observada"), output_locators,
+                           out, "salida de la respuesta")
+    response["output"] = output
+    request["mix_sha256"] = field(request, "mix_sha256").lower()
+    output["download_sha256"] = field(output, "download_sha256").lower()
+    require(config_identity(request) == config_identity(expected_request),
+            "la solicitud original no acredita el Mix, trabajo, modelo y configuración declarados")
+    require(config_identity(response) == config_identity({**common, "output": out}),
+            "la respuesta original no acredita trabajo, modelo, configuración, etiqueta, rol o SHA")
+    packet_hashes = {"request": request_sha, "response": response_sha}
+    binding = {"mix_sha256": mix["sha256"], "job_id": job, "source_output_name": name,
                "download_sha256": info["sha256"], "role": role}
-    support = temporal_evidence(root, record, binding, info)
+    locators = {"request": request_locators, "response": response_locators,
+                "response_output": output_locators}
+    support = temporal_evidence(root, record, binding, info, packet_hashes, locators)
     return {"record_sha256": digest(raw), "artifacts_sha256": packet_hashes,
-            "mix_sha256": mix["sha256"], "role": role,
-            "attested_by": record["attested_by"], "temporal_support": support,
-            "temporal": record["temporal"], "model": model, "mvsep_config": linked_config,
-            "job_id": job, "source_output_name": output["name"]}
+            "artifact_locators": locators,
+            "mix_sha256": mix["sha256"], "role": role, "temporal_support": support,
+            "temporal": support["observed"], "model": model, "mvsep_config": request["mvsep_config"],
+            "job_id": job, "source_output_name": name}
 
 
 def duplicates(manifests):
