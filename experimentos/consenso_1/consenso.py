@@ -1,0 +1,454 @@
+"""C1: two arithmetic references on locally supplied stereo WAV files."""
+
+import hashlib
+import io
+import json
+import math
+import re
+import shutil
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+
+CORE4 = {
+    "M01_BS124": "BS Roformer 124 bands",
+    "M02_MEL": "MelBand Roformer",
+    "M03_POLAR124": "BS PolarFormer 124 bands",
+    "M04_SUB": "Sub Roformer",
+}
+SUBTYPES = {"PCM_16", "PCM_24", "FLOAT"}
+ROLES = {"sdv": "instrumental", "sdi": "vocal"}
+TEMPORAL = {"cuts", "shifts", "silence_removal", "other_temporal_changes"}
+RMS_LIMIT = 1e-6
+PEAK_LIMIT = 1e-5
+
+
+class Blocked(ValueError):
+    """An input, precondition, or output cannot be accepted."""
+
+
+def require(ok, message):
+    if not ok:
+        raise Blocked(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def mapping(value, label):
+    require(isinstance(value, dict), f"{label}: se esperaba un objeto")
+    return value
+
+
+def field(record, key):
+    value = record.get(key)
+    require(isinstance(value, str) and bool(value.strip()), f"{key}: texto obligatorio")
+    return value
+
+
+def positive_int(value, label):
+    require(type(value) is int and value > 0, f"{label}: entero positivo obligatorio")
+    return value
+
+
+def number(value, label):
+    require(type(value) in (int, float), f"{label}: número obligatorio")
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise Blocked(f"{label}: fuera de rango") from exc
+    require(math.isfinite(result), f"{label}: valor no finito")
+    return result
+
+
+def pairs(items):
+    result = {}
+    for key, value in items:
+        require(key not in result, f"JSON: clave duplicada: {key}")
+        result[key] = value
+    return result
+
+
+def invalid_constant(value):
+    raise Blocked(f"JSON: constante no finita: {value}")
+
+
+def parse(data, label):
+    try:
+        return mapping(
+            json.loads(data, object_pairs_hook=pairs, parse_constant=invalid_constant), label
+        )
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise Blocked(f"{label}: JSON ilegible") from exc
+
+
+def local_bytes(root, descriptor):
+    relative = Path(field(descriptor, "file_path"))
+    require(not relative.is_absolute(), "se requiere una ruta relativa")
+    path = (root / relative).resolve(strict=True)
+    require(path.is_relative_to(root) and path.is_file(), "ruta fuera del caso o no regular")
+    expected = field(descriptor, "sha256")
+    require(re.fullmatch(r"[0-9a-fA-F]{64}", expected) is not None, "SHA-256 inválido")
+    data = path.read_bytes()
+    require(digest(data) == expected.lower(), f"{relative}: SHA-256 no coincide")
+    return path, data
+
+
+def audio(root, descriptor):
+    path, data = local_bytes(root, descriptor)
+    with sf.SoundFile(io.BytesIO(data)) as reader:
+        require(reader.format == "WAV" and reader.subtype in SUBTYPES,
+                f"{path.name}: formato o subtipo no admitido")
+        require(reader.channels == 2 and reader.frames > 0 and reader.samplerate > 0,
+                f"{path.name}: geometría WAV inválida")
+        info = {"sha256": digest(data), "format": reader.format, "subtype": reader.subtype,
+                "channels": reader.channels, "frames": reader.frames,
+                "sample_rate": reader.samplerate,
+                "duration_seconds": reader.frames / reader.samplerate}
+        for key in ("channels", "frames", "sample_rate"):
+            require(positive_int(descriptor.get(key), key) == info[key],
+                    f"{path.name}: {key} no coincide con la cabecera")
+        require(field(descriptor, "subtype") == info["subtype"],
+                f"{path.name}: subtipo declarado incorrecto")
+        require(number(descriptor.get("duration_seconds"), "duration_seconds")
+                == info["duration_seconds"], f"{path.name}: duración declarada incorrecta")
+        samples = reader.read(dtype="float64", always_2d=True)
+    require(samples.shape == (info["frames"], 2) and np.isfinite(samples).all(),
+            f"{path.name}: lectura incompleta o muestras no finitas")
+    require(np.any(samples), f"{path.name}: silencio digital completo inesperado")
+    return path, samples, info
+
+
+def evidence(root, row, info, mix, role):
+    """Read an explicit equivalent record, not an assumed MVSEP schema."""
+    _, raw = local_bytes(root, mapping(row.get("evidence"), "evidence"))
+    record = parse(raw, "registro equivalente")
+    field(record, "attested_by")
+    request, response = (mapping(record.get(key), key) for key in ("request", "response"))
+    packet_hashes = {}
+    for key, link in (("request", request), ("response", response)):
+        _, packet = local_bytes(root, mapping(link.get("artifact"), key))
+        require(bool(packet), f"{key}: artefacto vacío")
+        packet_hashes[key] = digest(packet)
+    job = field(row, "mvsep_job_id")
+    require(field(request, "job_id") == field(response, "job_id") == job,
+            "solicitud, respuesta y entrada no identifican el mismo trabajo")
+    require(field(request, "mix_sha256").lower() == mix["sha256"],
+            "la solicitud no está vinculada al Mix Original")
+    model = {key: field(row, key) for key in ("model_id", "model_name", "model_family")}
+    require(request.get("model") == model, "modelo no coincide con la solicitud")
+    config = mapping(row.get("mvsep_config"), "mvsep_config")
+    require(set(config) <= {"mvsep_sep_type", "add_opt1", "add_opt2", "add_opt3"},
+            "opciones MVSEP no reconocidas por el esquema local")
+    positive_int(config.get("mvsep_sep_type"), "mvsep_sep_type")
+    require(all(type(v) is int and v >= 0 for v in config.values()),
+            "opciones MVSEP deben registrarse como enteros no negativos")
+    linked_config = mapping(request.get("mvsep_config"), "configuración de la solicitud")
+    require(linked_config == config and all(type(v) is int for v in linked_config.values()),
+            "configuración no coincide con la solicitud")
+    output = mapping(response.get("output"), "salida de la respuesta")
+    require(field(output, "name") == field(row, "source_output_name")
+            and field(output, "role") == role
+            and field(output, "download_sha256").lower() == info["sha256"],
+            "respuesta no vincula inequívocamente etiqueta, rol y SHA descargado")
+    temporal = mapping(record.get("temporal"), "evidencia temporal")
+    require(set(temporal) == TEMPORAL and all(temporal[k] is False for k in TEMPORAL),
+            "falta acreditar ausencia de alteraciones temporales")
+    require(field(record, "temporal_basis"), "falta fundamento de alineación")
+    return {"record_sha256": digest(raw), "artifacts_sha256": packet_hashes,
+            "mix_sha256": mix["sha256"], "role": role,
+            "attested_by": record["attested_by"], "temporal_basis": record["temporal_basis"],
+            "temporal": temporal, "model": model, "mvsep_config": config,
+            "job_id": job, "source_output_name": output["name"]}
+
+
+def duplicates(manifests):
+    """Block every branch implicated; no order-dependent winner."""
+    keys = {}
+    for branch, rows in manifests.items():
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            for key in ("id", "sha256"):
+                value = row.get(key)
+                if isinstance(value, str):
+                    if key == "sha256":
+                        value = value.lower()
+                    keys.setdefault((key, value), []).append(branch)
+    return {branch for owners in keys.values() if len(owners) > 1 for branch in owners}
+
+
+def load_branch(root, rows, branch, profile, mix):
+    require(len(rows) >= 2, "se requieren al menos dos estimaciones por rama")
+    if profile == "core4":
+        require(len(rows) == 4, "Core-4 exige cuatro estimaciones por rama")
+    entries, guides = [], []
+    for item in rows:
+        row = mapping(item, "entrada")
+        name = field(row, "id")
+        require(row.get("branch") == branch and row.get("role") == ROLES[branch],
+                f"{name}: rama o rol incompatible")
+        require(row.get("domain_origin") == "waveform_file", f"{name}: origen incompatible")
+        _, data, info = audio(root, row)
+        require(info["sha256"] != mix["sha256"], f"{name}: coincide con el Mix Original")
+        require(all(info[key] == mix[key] for key in ("sample_rate", "frames", "duration_seconds")),
+                f"{name}: frecuencia, frames o duración distintos del Mix")
+        link = evidence(root, row, info, mix, ROLES[branch])
+        entries.append({"id": name, "file_path": row["file_path"],
+                        "audio": info, "provenance": link})
+        guides.append(data)
+    if profile == "core4":
+        require({e["provenance"]["model"]["model_id"]: e["provenance"]["model"]["model_name"]
+                 for e in entries} == CORE4, "identidad de modelos Core-4 incompatible")
+        require(len({e["provenance"]["job_id"] for e in entries}) == 4,
+                "Core-4 exige cuatro trabajos distintos")
+    return entries, guides
+
+
+def window(spec, n):
+    require(isinstance(spec, str), "especifique una ventana por nombre")
+    require(spec in ("hann", "sqrt_hann", "hann_periodic", "sqrt_hann_periodic"),
+            "ventana no admitida")
+    base = np.hanning(n + 1)[:-1] if spec.endswith("_periodic") else np.hanning(n)
+    return np.sqrt(base) if spec.startswith("sqrt_") else base
+
+
+class Transform:
+    def __init__(self, config, frames):
+        config = mapping(config, "stft_params")
+        self.n = n = positive_int(config.get("n_fft"), "n_fft")
+        self.hop = hop = positive_int(config.get("hop_length"), "hop_length")
+        require(n % hop == 0, "hop_length debe dividir n_fft")
+        require(config.get("center_padding") == "zero", "declare center_padding=zero")
+        self.analysis = window(config.get("analysis_window"), n)
+        self.synthesis = window(config.get("synthesis_window"), n)
+        self.product = self.analysis * self.synthesis
+        overlaps = self.product.reshape(-1, hop).sum(axis=0)
+        require(np.all(overlaps > 0), "NOLA incumplida en régimen periódico")
+        # Only floating-point roundoff is allowed in the constant overlap sum.
+        guard = np.finfo(float).eps * n * float(np.max(overlaps))
+        require(np.ptp(overlaps) <= guard, "COLA incumplida para el par de ventanas")
+        self.pad = n
+        self.frames = frames
+        self.length = frames + 2 * self.pad
+        self.offsets = range(0, self.length - n + 1, hop)
+        self.mass = np.zeros(self.length)
+        for start in self.offsets:
+            self.mass[start:start+n] += self.product
+        self.keep = slice(self.pad, self.pad + frames)
+        require(np.all(self.mass[self.keep] > 0), "NOLA incumplida en muestras de borde")
+
+    def pad_signal(self, signal):
+        return np.pad(signal, (self.pad, self.pad))
+
+    def analyze(self, padded, start):
+        return np.fft.rfft(padded[start:start+self.n] * self.analysis)
+
+    def accumulate(self, result, start, spectrum):
+        result[start:start+self.n] += np.fft.irfft(spectrum, n=self.n) * self.synthesis
+
+    def crop(self, result):
+        out = result[self.keep] / self.mass[self.keep]
+        require(out.shape == (self.frames,) and np.isfinite(out).all(),
+                "iSTFT no recuperó N muestras finitas")
+        return out
+
+    def roundtrip(self, mix, metrics):
+        for col, name in enumerate(("L", "R")):
+            original = mix[:, col]
+            padded = self.pad_signal(original)
+            result = np.zeros(self.length)
+            for start in self.offsets:
+                self.accumulate(result, start, self.analyze(padded, start))
+            rebuilt = self.crop(result)
+            peak = float(np.max(np.abs(original)))
+            if peak == 0:
+                relative_rms = relative_peak = 0.0 if not np.any(rebuilt) else None
+            else:
+                error = (rebuilt - original) / peak
+                relative_rms = float(np.linalg.norm(error) / np.linalg.norm(original / peak))
+                relative_peak = float(np.max(np.abs(error)))
+            metrics[name] = {"relative_rms": relative_rms, "normalized_max": relative_peak}
+        require(all(m["relative_rms"] is not None and m["relative_rms"] <= RMS_LIMIT
+                    and m["normalized_max"] <= PEAK_LIMIT for m in metrics.values()),
+                "error de reconstrucción STFT/iSTFT supera los límites de Cris")
+
+    def projected(self, mix, guides, epsilon):
+        output = np.empty_like(mix)
+        for col in range(2):
+            x = self.pad_signal(mix[:, col])
+            stems = [self.pad_signal(g[:, col]) for g in guides]
+            result = np.zeros(self.length)
+            for start in self.offsets:
+                spectrum = self.analyze(x, start)
+                den = np.abs(spectrum) ** 2 + epsilon
+                mask = np.zeros_like(den)
+                for stem in stems:
+                    estimate = self.analyze(stem, start)
+                    mask += np.clip((estimate * spectrum.conj()).real / den, 0, 1)
+                self.accumulate(result, start, (1 - mask / len(stems)) * spectrum)
+            output[:, col] = self.crop(result)
+        return output
+
+
+def waveform(mix, guides):
+    removal = np.zeros_like(mix)
+    for guide in guides:
+        removal += guide
+    return mix - removal / len(guides)
+
+
+def render_branch(config, mix, guides, report):
+    config = mapping(config, "configuración de rama")
+    domain = config.get("fusion_domain")
+    require(config.get("weighting_scheme") == "arithmetic", "solo se admite media aritmética")
+    common = {"fusion_domain", "weighting_scheme"}
+    if domain == "waveform":
+        require(set(config) == common, "configuración incompatible con avg_wave")
+        report["variant"] = "avg_wave"
+        return waveform(mix, guides)
+    require(domain == "mask_stft" and config.get("mask_extraction_mode") == "projected_real",
+            "se requiere waveform o mask_stft/projected_real")
+    require(set(config) == common | {"mask_extraction_mode", "stft_params", "epsilon"},
+            "configuración incompatible con projected_real")
+    params = mapping(config["stft_params"], "stft_params")
+    require(set(params) == {"n_fft", "hop_length", "analysis_window", "synthesis_window",
+                           "center_padding"}, "stft_params incompletos o desconocidos")
+    epsilon = number(config["epsilon"], "epsilon")
+    require(epsilon > 0, "epsilon de potencia debe ser positivo")
+    report["variant"] = "projected_real"
+    transform = Transform(params, len(mix))
+    report["stft_geometry"] = {"padding_each_edge": transform.pad,
+                              "crop_frames": transform.frames, "cola": True, "nola": True}
+    report["roundtrip"] = {}
+    transform.roundtrip(mix, report["roundtrip"])
+    return transform.projected(mix, guides, epsilon)
+
+
+def encode(path, values, info):
+    require(values.shape == (info["frames"], 2) and np.isfinite(values).all(),
+            "salida no finita o geometría inesperada")
+    subtype = info["subtype"]
+    if subtype == "FLOAT":
+        require(np.all(np.abs(values) <= np.finfo(np.float32).max),
+                "salida fuera del rango FLOAT; no se limita")
+        encoded = values.astype(np.float32)
+    else:
+        bits = int(subtype.split("_")[1])
+        scale = 1 << (bits - 1)
+        quantized = np.rint(values * scale)
+        require(np.all((quantized >= -scale) & (quantized < scale)),
+                "salida fuera del rango PCM; no se limita")
+        encoded = (quantized.astype(np.int64) * (1 << (32 - bits))).astype(np.int32)
+    sf.write(path, encoded, info["sample_rate"], format="WAV", subtype=subtype)
+    header = sf.info(path)
+    require(all(getattr(header, key) == info[expected] for key, expected in (
+        ("frames", "frames"), ("channels", "channels"), ("samplerate", "sample_rate"),
+        ("subtype", "subtype"), ("format", "format"))), "cabecera de salida inesperada")
+    return digest(path.read_bytes()), (encoded.astype(np.float64) if subtype == "FLOAT"
+                                      else quantized / scale)
+
+
+def paired_jobs(entries):
+    return {item["provenance"]["model"]["model_id"]: (
+        item["provenance"]["job_id"], item["provenance"]["mvsep_config"],
+        item["provenance"]["artifacts_sha256"],
+    ) for item in entries}
+
+
+def diagnostics(mix, outputs):
+    if set(outputs) != set(ROLES):
+        return None
+    residual = mix - (outputs["sdv"] + outputs["sdi"])
+    return {name: {"rms": float(np.sqrt(np.mean(residual[:, i] ** 2))),
+                   "peak": float(np.max(np.abs(residual[:, i])))}
+            for i, name in enumerate(("L", "R"))}
+
+
+def correlate(values):
+    left, right = values.T
+    a, b = left - left.mean(), right - right.mean()
+    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    return float(np.dot(a, b) / denom) if denom else None
+
+
+def render(config_path, output_dir):
+    """Render to a new directory; no network calls or in-place writes."""
+    source = Path(config_path).resolve(strict=True)
+    root = source.parent
+    target = Path(output_dir)
+    config_bytes = source.read_bytes()
+    config = parse(config_bytes, "configuración")
+    require(set(config) == {"profile", "mix_original", "branch_sdv", "branch_sdi"},
+            "claves de configuración inesperadas")
+    profile = config["profile"]
+    require(profile in ("core4", "custom"), "profile debe ser core4 o custom")
+    mix_descriptor = mapping(config["mix_original"], "Mix")
+    _, mix, info = audio(root, mix_descriptor)
+    report = {"profile": profile, "configuration_sha256": digest(config_bytes),
+              "mix_original": {**info, "file_path": mix_descriptor["file_path"]},
+              "branches": {branch: {"status": "NOT_EXECUTED"} for branch in ROLES},
+              "validation": {"synthetic_tests": "NOT_EXECUTED", "real_audio": "NOT_EXECUTED",
+                             "C7": "NOT_EXECUTED"},
+              "alignment_limit": "Acreditación documental, no medición acústica independiente."}
+    loaded, manifests, branch_configs = {}, {}, {}
+    for branch, state in report["branches"].items():
+        try:
+            spec = mapping(config["branch_" + branch], branch)
+            require(set(spec) == {"manifest", "config"}, "rama requiere manifest y config")
+            branch_configs[branch] = mapping(spec["config"], "config")
+            _, raw = local_bytes(root, mapping(spec["manifest"], "manifest"))
+            manifest = parse(raw, "manifest")
+            require(set(manifest) == {"estimates"} and isinstance(manifest["estimates"], list),
+                    "manifiesto requiere lista estimates")
+            manifests[branch] = manifest["estimates"]
+            state["manifest_sha256"] = digest(raw)
+            state["configuration"] = branch_configs[branch]
+        except (Blocked, OSError) as exc:
+            state.update(status="BLOCKED", reason=str(exc))
+    repeated = duplicates(manifests)
+    for branch, rows in manifests.items():
+        state = report["branches"][branch]
+        try:
+            require(branch not in repeated, "ID o SHA-256 repetido dentro o entre manifiestos")
+            entries, guides = load_branch(root, rows, branch, profile, info)
+            state["inputs"] = entries
+            state["weights_shared_lr"] = [1 / len(entries)] * len(entries)
+            loaded[branch] = (entries, guides)
+        except (Blocked, OSError, sf.LibsndfileError) as exc:
+            state.update(status="BLOCKED", reason=str(exc))
+    if profile == "core4" and set(loaded) == set(ROLES):
+        if paired_jobs(loaded["sdv"][0]) != paired_jobs(loaded["sdi"][0]):
+            for branch in loaded:
+                report["branches"][branch].update(
+                    status="BLOCKED", reason="Core-4: las ramas no acreditan los mismos cuatro trabajos"
+                )
+            loaded.clear()
+    target.mkdir(exist_ok=False)
+    try:
+        outputs = {}
+        for branch, (_, guides) in loaded.items():
+            state = report["branches"][branch]
+            path = target / f"{branch.upper()}.wav"
+            try:
+                values = render_branch(branch_configs[branch], mix, guides, state)
+                state["output_sha256"], exported = encode(path, values, info)
+                state["output"] = path.name
+                outputs[branch] = exported
+                state.update(status="PASS_LIMITED", correlation_lr=correlate(exported))
+            except Blocked as exc:
+                path.unlink(missing_ok=True)
+                state.update(status="BLOCKED", reason=str(exc))
+        report["diagnostic_residual"] = diagnostics(mix, outputs)
+        report["mix_correlation_lr"] = correlate(mix)
+        (target / "report.json").write_text(
+            json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    except BaseException:
+        shutil.rmtree(target)
+        raise
+    return report
