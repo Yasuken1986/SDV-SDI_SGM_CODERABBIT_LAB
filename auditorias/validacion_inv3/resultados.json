@@ -1,0 +1,1439 @@
+{
+  "base": "5daa53eb91c7ee3cc91534d7fc48a3336ffa03d9",
+  "runtime": {
+    "python": "3.14.4",
+    "machine": "x86_64",
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0",
+    "libsndfile": "1.2.2"
+  },
+  "results": [
+    {
+      "id": "A01",
+      "requirements": [
+        "I3-01"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "model_profiles=None; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "perfiles: se requiere un objeto.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A02",
+      "requirements": [
+        "I3-01"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "model_profiles={'a': None}; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "model_profiles.a: se requiere una fila por banda.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A03",
+      "requirements": [
+        "I3-01"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "unknown=True; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "Campos de rama incompatibles con el piloto de Inv. 3.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A04",
+      "requirements": [
+        "I3-02"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "projected_epsilon_power=10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "projected_epsilon_power: fuera del rango representable.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A05",
+      "requirements": [
+        "I3-02"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "projected_epsilon_power=nan; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "projected_epsilon_power: se requiere un número finito.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A06",
+      "requirements": [
+        "I3-02"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "projected_epsilon_power=True; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "projected_epsilon_power: se requiere un número real.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A07",
+      "requirements": [
+        "I3-03"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "prior_weights=None; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "prior_weights: null no es válido; omita el campo para usar el prior uniforme.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A08",
+      "requirements": [
+        "I3-03"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "prior_weights=[]; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "prior_weights: objeto por ID o literal 'uniform': se requiere un objeto.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A09",
+      "requirements": [
+        "I3-03"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "prior_weights={'a': [1, 1]}; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "Declarar los priors por ID de la lista original.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A10",
+      "requirements": [
+        "I3-03"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "prior_weights={'a': [1, 0], 'b': [0, 1]}; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "prior: fuera de rango.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A11",
+      "requirements": [
+        "I3-03"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "prior_weights={'a': [0.5, 0.5], 'b': [0.5, inf]}; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "prior: fuera de rango.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A12",
+      "requirements": [
+        "I3-03",
+        "I3-04"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "prior_weights={'a': [0.5, 0.5], 'b': [0.5000000001, 0.5]}; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "Los priors originales deben ser convexos en cada banda.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A13",
+      "requirements": [
+        "I3-04"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "model_profiles={'a': [[0.5, 0.5, 5e-11], [1, 0, 0]]}; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "model_profiles.a[0]: suma no convexa.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A14",
+      "requirements": [
+        "I3-04"
+      ],
+      "scenario": "Rechazo antes de abrir Mix",
+      "input": "penalty_convex_weights={'e_proj': 0.5, 'e_quad': 0.50000000005}; IDs a,b; sum_tol=1e-8",
+      "expected": "ValueError con diagnóstico y cero aperturas del Mix",
+      "observed": {
+        "exception": "penalty_convex_weights: suma no convexa.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: invalid"
+    },
+    {
+      "id": "A15",
+      "requirements": [
+        "I3-03"
+      ],
+      "scenario": "Prior por omisión y explícito",
+      "input": "Bandas A=(.2,.5), B=(.3,.3), C=(.5,.2); admitidos C,A",
+      "expected": "Uniforme .5; subconjunto explícito C=(5/7,2/7), A=(2/7,5/7)",
+      "observed": {
+        "uniform": [
+          [
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        "explicit": [
+          [
+            0.7142857142857143,
+            0.28571428571428575
+          ],
+          [
+            0.28571428571428575,
+            0.7142857142857143
+          ]
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: priors"
+    },
+    {
+      "id": "A16",
+      "requirements": [
+        "I3-04"
+      ],
+      "scenario": "Borde de tolerancia declarada y simplex operativo",
+      "input": "nextafter(1+1e-12,1) frente a su sucesor; masa operativa 1+5e-9",
+      "expected": "Primera masa aceptada, sucesora rechazada; masa operativa aceptada con sum_tol=1e-8",
+      "observed": {
+        "edge": "0x1.0000000001197p+0",
+        "upper": "0x1.0000000001198p+0",
+        "weights": [
+          0.4999999975,
+          0.5000000025
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: tolerance"
+    },
+    {
+      "id": "B01",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "leaf_role",
+      "expected": "sdv0: origin/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "record_format_error",
+            "reason": "origen.role: se requiere texto no vacío."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B02",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "leaf_scope",
+      "expected": "sdv0: origin/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "record_format_error",
+            "reason": "origen.target_scope: se requiere texto no vacío."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B03",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "leaf_transforms",
+      "expected": "sdv0: origin/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "record_format_error",
+            "reason": "origen.transformations.operation: se requiere texto no vacío."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B04",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "leaf_lineage",
+      "expected": "sdv0: origin/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "record_format_error",
+            "reason": "origen.lineage.source_ids: se requiere una lista de IDs."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B05",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "leaf_conflict",
+      "expected": "sdv0: origin/provenance_conflict; vista unitaria; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "provenance_conflict",
+            "reason": "Identidad de estimación incompatible."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "provenance_conflict",
+            "reason": "Identidad de estimación incompatible."
+          }
+        ],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B06",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "parent_missing_role",
+      "expected": "sdv0: lineage/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "lineage",
+            "code": "record_format_error",
+            "reason": "parent.role: se requiere texto no vacío."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B07",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "parent_bad_role",
+      "expected": "sdv0: lineage/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "lineage",
+            "code": "record_format_error",
+            "reason": "parent.role: se requiere texto no vacío."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B08",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "parent_wrong_role",
+      "expected": "sdv0: lineage/lineage_incompatible; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "lineage",
+            "code": "lineage_incompatible",
+            "reason": "parent: rol incompatible con instrumental."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B09",
+      "requirements": [
+        "I3-05",
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "hash_bad",
+      "expected": "sdv0: descriptor/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "descriptor",
+            "code": "record_format_error",
+            "reason": "Mix de origen: SHA-256 inválido."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B10",
+      "requirements": [
+        "I3-05",
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "hash_wrong",
+      "expected": "sdv0: descriptor/provenance_conflict; vista unitaria; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "descriptor",
+            "code": "provenance_conflict",
+            "reason": "hash_mismatch: SHA del Mix distinto."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "descriptor",
+            "code": "provenance_conflict",
+            "reason": "hash_mismatch: SHA del Mix distinto."
+          }
+        ],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B11",
+      "requirements": [
+        "I3-05",
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "session_conflict",
+      "expected": "sdv0: descriptor/provenance_conflict; vista unitaria; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "descriptor",
+            "code": "provenance_conflict",
+            "reason": "session_conflict: sesiones contradictorias."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "descriptor",
+            "code": "provenance_conflict",
+            "reason": "session_conflict: sesiones contradictorias."
+          }
+        ],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B12",
+      "requirements": [
+        "I3-05",
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "no_link",
+      "expected": "sdv0: descriptor/provenance_missing; vista unitaria; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "descriptor",
+            "code": "provenance_missing",
+            "reason": "Sin SHA ni sesión común acreditable."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "descriptor",
+            "code": "provenance_missing",
+            "reason": "Sin SHA ni sesión común acreditable."
+          }
+        ],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B13",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "offset",
+      "expected": "sdv0: alignment/temporal_metadata_conflict; vista unitaria; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B14",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "no_alignment",
+      "expected": "sdv0: alignment/temporal_metadata_missing; vista unitaria; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "temporal_metadata_missing",
+            "reason": "Falta acreditación temporal."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "temporal_metadata_missing",
+            "reason": "Falta acreditación temporal."
+          }
+        ],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B15",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "n",
+      "expected": "sdv0: guide/length_mismatch; vista unitaria; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "guide",
+            "code": "length_mismatch",
+            "reason": "La estimación no tiene la longitud del Mix."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "guide",
+            "code": "length_mismatch",
+            "reason": "La estimación no tiene la longitud del Mix."
+          }
+        ],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B16",
+      "requirements": [
+        "I3-06",
+        "I3-07",
+        "I3-09"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "missing_record",
+      "expected": "sdv0: alignment/record_read_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "record_read_error",
+            "reason": "[Errno 2] No such file or directory: '/tmp/inv3-fixture-ilvp9k83/sdv0-alignment.json'"
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B17",
+      "requirements": [
+        "I3-06",
+        "I3-07",
+        "I3-09"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "bad_record",
+      "expected": "sdv0: alignment/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "record_format_error",
+            "reason": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B18",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "nested_duplicate",
+      "expected": "sdv0: origin/record_format_error; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "record_format_error",
+            "reason": "ID repetido en procedencia: sdv0."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B19",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Clasificación de admisión",
+      "input": "invalid_ref",
+      "expected": "sdv0: alignment/record_reference_invalid; vista vacía; quedan sdv1,sdv2",
+      "observed": {
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "record_reference_invalid",
+            "reason": "evidence_ref: ruta fuera del manifiesto."
+          }
+        ],
+        "view": [],
+        "admitted": [
+          "sdv1",
+          "sdv2"
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: reject"
+    },
+    {
+      "id": "B20",
+      "requirements": [
+        "I3-05",
+        "I3-06"
+      ],
+      "scenario": "Sesión común corroborada",
+      "input": "Sin hash de Mix en descriptor/origen/evidencia; sesión idéntica",
+      "expected": "Tres admitidos SDV, cero rechazos",
+      "observed": {
+        "admitted": 3,
+        "rejected": []
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: session"
+    },
+    {
+      "id": "B21",
+      "requirements": [
+        "I3-07",
+        "I3-09"
+      ],
+      "scenario": "Duplicado principal",
+      "input": "Misma fila añadida a lista SDV",
+      "expected": "ValueError antes de abrir Mix; ningún rechazo individual",
+      "observed": {
+        "error": "ID repetido en procedencia: sdv0.",
+        "mix_calls": 0
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: duplicate"
+    },
+    {
+      "id": "B22",
+      "requirements": [
+        "I3-09"
+      ],
+      "scenario": "Integridad de operación",
+      "input": "Registro de origen con huella previamente conocida distinta",
+      "expected": "Se propaga _IntegrityError",
+      "observed": {
+        "exception": "_IntegrityError",
+        "record": "sdv0-origin.json"
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: integrity"
+    },
+    {
+      "id": "B23",
+      "requirements": [
+        "I3-07",
+        "I3-10"
+      ],
+      "scenario": "Orden de candidatos con raíz en conflicto",
+      "input": "sdv0 y sdv1 con raíz sintética compartida; invertir orden",
+      "expected": "Gana el primer candidato de cada orden; huella de manifiesto distinta",
+      "observed": [
+        {
+          "winner": "sdv0",
+          "rejection": {
+            "id": "sdv1",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "uniqueness",
+            "code": "admitted_identity_collision",
+            "reason": "ID, archivo o raíz repetidos.",
+            "conflicts": [
+              {
+                "type": "root_id",
+                "value": "shared",
+                "admitted": {
+                  "id": "sdv0",
+                  "branch": "sdv",
+                  "position": 0
+                }
+              }
+            ]
+          },
+          "sha256": "39f1a17a5d58c6ec9655fb70bd4c5eefe95cdc7bea4e2990223972e518d8e58b"
+        },
+        {
+          "winner": "sdv1",
+          "rejection": {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "uniqueness",
+            "code": "admitted_identity_collision",
+            "reason": "ID, archivo o raíz repetidos.",
+            "conflicts": [
+              {
+                "type": "root_id",
+                "value": "shared",
+                "admitted": {
+                  "id": "sdv1",
+                  "branch": "sdv",
+                  "position": 0
+                }
+              }
+            ]
+          },
+          "sha256": "947e25e05305497557bc146570dd5bf7223d562368230f375b38a3b9e5b46064"
+        }
+      ],
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: collision"
+    },
+    {
+      "id": "C01",
+      "requirements": [
+        "I3-08",
+        "I3-10"
+      ],
+      "scenario": "Softmax, interpolación, fallback y trazabilidad",
+      "input": "Dos bandas; logits diferenciales ln(3), ln(1/3); después NaN en banda 0",
+      "expected": "Pesos (3/4,1/4), (1/2,1/2), (1/4,3/4); prior registrado en bin afectado",
+      "observed": {
+        "weights": [
+          [
+            0.75,
+            0.5,
+            0.25
+          ],
+          [
+            0.25,
+            0.5,
+            0.75
+          ]
+        ],
+        "trace": {
+          "branch": "sdv",
+          "admitted_ids": [
+            "a",
+            "b"
+          ],
+          "config_sha256": "4c518f2dac4ea65f80f2a61959f25fc0fbfd859aa7d3ad24b368adfb93e077cb",
+          "coordinate_base": 0,
+          "vectors": [
+            [
+              0.5,
+              0.5
+            ]
+          ],
+          "events": [
+            {
+              "branch": "sdv",
+              "channel": "L",
+              "frame": 1,
+              "band": 0,
+              "bin": 0,
+              "stage": "decision",
+              "cause": "nonfinite_indicator_or_score",
+              "weight_type": "interpolated_prior",
+              "effective_vector": 0,
+              "config_sha256": "4c518f2dac4ea65f80f2a61959f25fc0fbfd859aa7d3ad24b368adfb93e077cb"
+            }
+          ],
+          "unique_replaced_bins": 1,
+          "band_events": 1
+        },
+        "weights_report": {
+          "mean_weight_by_model_band": [
+            [
+              0.625,
+              0.25
+            ],
+            [
+              0.375,
+              0.75
+            ]
+          ],
+          "mean_entropy_by_band": [
+            0.9056390622295665,
+            0.8112781244591328
+          ],
+          "mean_temporal_l1_by_band": [
+            0.25,
+            0.0
+          ],
+          "dominant_weight_changes_per_second_by_band": [
+            0.0,
+            0.0
+          ],
+          "adaptive_fallback_to_prior": 1,
+          "fallbacks_by_stage_band": {
+            "nonfinite_indicator_or_score:band_0": 1
+          }
+        }
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: gating"
+    },
+    {
+      "id": "C02",
+      "requirements": [
+        "I3-04",
+        "I3-08",
+        "I3-10"
+      ],
+      "scenario": "Guardas de normalización",
+      "input": "Masa cero, negativa, NaN, infinita y masa exactamente den_eps",
+      "expected": "None para todos los casos inválidos",
+      "observed": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: guards"
+    },
+    {
+      "id": "C03",
+      "requirements": [
+        "I3-10"
+      ],
+      "scenario": "S08: reducción sensible a un ULP",
+      "input": "Riesgos 1,2^-52,2^-52; pesos 1/2,1/4,1/4; JSON invertido; amplificación 2^53",
+      "expected": "Reducción 0x1.0000000000000p-1; inversa sin ordenar +1 ULP; pesos y ruta normal idénticos",
+      "observed": {
+        "permutations": [
+          {
+            "reduction": "0x1.0000000000000p-1",
+            "weights": [
+              [
+                0.5
+              ],
+              [
+                0.5
+              ]
+            ],
+            "fallback": [],
+            "manifest_sha256": "b8a5de2173a165de84702b5992bd85c4142c40d480f17eea829094e52bf221eb",
+            "config_sha256": "2173ad91853930c369711ea2cfd6245cd6deea8aee4c07e562177b6d3f5a2362"
+          },
+          {
+            "reduction": "0x1.0000000000000p-1",
+            "weights": [
+              [
+                0.5
+              ],
+              [
+                0.5
+              ]
+            ],
+            "fallback": [],
+            "manifest_sha256": "756c293166b7e022ba5a8e559d5160fb5c55b6ed14714c01b0457956feb9aa4c",
+            "config_sha256": "2173ad91853930c369711ea2cfd6245cd6deea8aee4c07e562177b6d3f5a2362"
+          }
+        ],
+        "unsorted_reverse": "0x1.0000000000001p-1"
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: order"
+    },
+    {
+      "id": "D01",
+      "requirements": [
+        "I3-03",
+        "I3-06",
+        "I3-12"
+      ],
+      "scenario": "Informe de suspensión, par y contadores",
+      "input": "Tres candidatos SDV, uno rechazado por offset; evidencia de par equivocada",
+      "expected": "2 admitidos, 1 rechazo, C7 no ejecutado; solo report.json sin WAV",
+      "observed": {
+        "status": "SUSPENDED",
+        "processing_status": "NOT_EXECUTED",
+        "c7": "NOT_EXECUTED",
+        "counts": [
+          2,
+          1,
+          1
+        ],
+        "reason": "K=2 sin complementariedad documentada: La justificación de complementariedad no corresponde al par admitido."
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: suspension"
+    },
+    {
+      "id": "D02",
+      "requirements": [
+        "I3-08",
+        "I3-10",
+        "I3-12"
+      ],
+      "scenario": "Extremo a extremo y permutación de claves",
+      "input": "2 ramas, seno/coseno estéreo FLOAT a 44.1kHz por 4096 muestras; dos manifiestos equivalentes",
+      "expected": "Dos WAV finitos; SHA y métricas cotejadas; mismo hash de muestras y config; C7 no ejecutado",
+      "observed": {
+        "outputs": {
+          "sdv": {
+            "file_path": "SDV.wav",
+            "format": "WAV",
+            "subtype": "FLOAT",
+            "bits": 32,
+            "sample_rate": 44100,
+            "channels": 2,
+            "num_samples": 4096,
+            "sha256": "48369c8546114a27efd73550d0c813e5281a8c4f5a492e1a6975c790a01462bc",
+            "sha256_samples_f32le": "6bf8f33c3c72fd3c6e2ae4a42214436d5560cf2c3899932131bcbda938dcf563"
+          },
+          "sdi": {
+            "file_path": "SDI.wav",
+            "format": "WAV",
+            "subtype": "FLOAT",
+            "bits": 32,
+            "sample_rate": 44100,
+            "channels": 2,
+            "num_samples": 4096,
+            "sha256": "d5ead46c938ed068454358988037f02e340fa1e66d23d7fb2b05fba89729f44d",
+            "sha256_samples_f32le": "6e42a1d300ee0f40a48c82d6b44bb57e72665cb9dd2604f6a6f7000b26100453"
+          }
+        },
+        "metrics": {
+          "residual": {
+            "peak_lr": [
+              0.21612548828125,
+              0.1572779417037964
+            ],
+            "rms_lr": [
+              0.1438258649306567,
+              0.09714720942666631
+            ]
+          },
+          "correlation_lr": {
+            "mix": {
+              "value": -3.389034700071676e-17,
+              "reason": null,
+              "peak_lr": [
+                0.21997538208961487,
+                0.1599999964237213
+              ]
+            },
+            "sdv": {
+              "value": 0.0061367248139246825,
+              "reason": null,
+              "peak_lr": [
+                0.2172715812921524,
+                0.15856511890888214
+              ]
+            },
+            "sdi": {
+              "value": 0.0005121754704275165,
+              "reason": null,
+              "peak_lr": [
+                0.22043117880821228,
+                0.16155986487865448
+              ]
+            }
+          }
+        },
+        "manifest_hashes": [
+          "a41429e7a934d7f2e6c39d8c6461b98d5e0e4baa4193dace6ed24266301bb8ba",
+          "f5e9806519eb26e1e2709f8f8cb08580e0e24bf66d21533d1fcefa683fa12f8d"
+        ],
+        "config_sha256": "030452e9bc420fa423a38b823c5d605966b3cab39df89bdf05a6394f0c3c5cda",
+        "C7": "NOT_EXECUTED"
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: outputs"
+    },
+    {
+      "id": "D03",
+      "requirements": [
+        "I3-12"
+      ],
+      "scenario": "Oráculos independientes de denominadores",
+      "input": "T=0,1,2; (.75,.25)→(.25,.75); una transición y diferencia L1=1",
+      "expected": "null cuando T=0; cero válido T=1; T=2 L1=.5 y cambios=1/(2*hop/SR)",
+      "observed": [
+        {
+          "mean_weight_by_model_band": null,
+          "mean_entropy_by_band": null,
+          "mean_temporal_l1_by_band": null,
+          "dominant_weight_changes_per_second_by_band": null,
+          "adaptive_fallback_to_prior": 0,
+          "fallbacks_by_stage_band": {}
+        },
+        {
+          "mean_weight_by_model_band": [
+            [
+              0.75
+            ],
+            [
+              0.25
+            ]
+          ],
+          "mean_entropy_by_band": [
+            0.8112781244591328
+          ],
+          "mean_temporal_l1_by_band": [
+            0.0
+          ],
+          "dominant_weight_changes_per_second_by_band": [
+            0.0
+          ],
+          "adaptive_fallback_to_prior": 0,
+          "fallbacks_by_stage_band": {}
+        },
+        {
+          "mean_weight_by_model_band": [
+            [
+              0.5
+            ],
+            [
+              0.5
+            ]
+          ],
+          "mean_entropy_by_band": [
+            0.8112781244591328
+          ],
+          "mean_temporal_l1_by_band": [
+            0.5
+          ],
+          "dominant_weight_changes_per_second_by_band": [
+            21.533203125
+          ],
+          "adaptive_fallback_to_prior": 0,
+          "fallbacks_by_stage_band": {}
+        }
+      ],
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: metrics"
+    },
+    {
+      "id": "B24",
+      "requirements": [
+        "I3-06",
+        "I3-07"
+      ],
+      "scenario": "Vista mixta y reserva por orden",
+      "input": "SDV: formato inválido, offset, admitido; SDI: raíz ya admitida en SDV, otro candidato válido",
+      "expected": "Vista SDV solo offset; colisión SDI fuera de vista con referencia al ganador SDV",
+      "observed": {
+        "rejected_sdv": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "origin",
+            "code": "record_format_error",
+            "reason": "origen.target_scope: se requiere texto no vacío."
+          },
+          {
+            "id": "sdv1",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ],
+        "view_sdv": [
+          {
+            "id": "sdv1",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ],
+        "rejected_sdi": [
+          {
+            "id": "sdi0",
+            "branch": "sdi",
+            "position": 0,
+            "stage": "uniqueness",
+            "code": "admitted_identity_collision",
+            "reason": "ID, archivo o raíz repetidos.",
+            "conflicts": [
+              {
+                "type": "root_id",
+                "value": "sdv2",
+                "admitted": {
+                  "id": "sdv2",
+                  "branch": "sdv",
+                  "position": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: mixed"
+    },
+    {
+      "id": "B25",
+      "requirements": [
+        "I3-09"
+      ],
+      "scenario": "Mix ausente",
+      "input": "Manifiesto válido; eliminar WAV del Mix sintético",
+      "expected": "FileNotFoundError fatal; no crear destino de salida",
+      "observed": {
+        "exception": "FileNotFoundError",
+        "output_exists": false
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: no_mix"
+    },
+    {
+      "id": "D05",
+      "requirements": [
+        "I3-09"
+      ],
+      "scenario": "Escritura fallida y destino previo",
+      "input": "Inyectar OSError en write_report; segundo intento con directorio y marcador previos",
+      "expected": "Propaga OSError sin salida nueva; FileExistsError conserva marcador del destino anterior",
+      "observed": {
+        "write_error": "fallo sintético de escritura",
+        "previous": "intacto",
+        "new_output": false
+      },
+      "status": "PASS",
+      "evidence": "Oráculo ejecutado: write_failure"
+    },
+    {
+      "id": "D06",
+      "requirements": [
+        "I3-10"
+      ],
+      "scenario": "Identidad binaria WAV (comprobación adicional)",
+      "input": "Mismo manifiesto, ≥1.1 s entre ejecuciones; comparar muestras y bytes del contenedor",
+      "expected": "Igualdad byte a byte (criterio adicional, no exigido por S08)",
+      "status": "FAIL",
+      "observed": "AssertionError: {\"sdi\": {\"diff_offsets\": [60], \"file_hashes\": [\"5fbff763ece4798babb613ff73bac6291e178805e807d2901cc1e672a77c58d6\", \"991b58b987bf3bbc9f01f27a4c1c4c89a840f07a87c3f471203d22e607f74732\"], \"only_peak_time\": true, \"peak_timestamps\": [[60, 1797187199], [60, 1797187200]], \"sample_hash\": \"bcf7e14ccf93c2531f5d6e720e9cf3df2d1aeee2322016b93f4d870948ad68d0\"}, \"sdv\": {\"diff_offsets\": [60], \"file_hashes\": [\"48369c8546114a27efd73550d0c813e5281a8c4f5a492e1a6975c790a01462bc\", \"eb28e2eca9270a1c73fbb3c101be6b6cabb099d71ec875c9c808460bb099c951\"], \"only_peak_time\": true, \"peak_timestamps\": [[60, 1797187199], [60, 1797187200]], \"sample_hash\": \"6bf8f33c3c72fd3c6e2ae4a42214436d5560cf2c3899932131bcbda938dcf563\"}}",
+      "evidence": "Traceback (most recent call last):\n  File \"<repo>/auditorias/validacion_inv3/run.py\", line 540, in main\n    row.update(observed=fn(Path(tmp)),status=\"PASS\",evidence=f\"Oráculo ejecutado: {fn.__name__}\")\n                        ~~^^^^^^^^^^^\n  File \"<repo>/auditorias/validacion_inv3/run.py\", line 530, in wav_bytes\n    raise AssertionError(json.dumps(observations,sort_keys=True))\nAssertionError: {\"sdi\": {\"diff_offsets\": [60], \"file_hashes\": [\"5fbff763ece4798babb613ff73bac6291e178805e807d2901cc1e672a77c58d6\", \"991b58b987bf3bbc9f01f27a4c1c4c89a840f07a87c3f471203d22e607f74732\"], \"only_peak_time\": true, \"peak_timestamps\": [[60, 1797187199], [60, 1797187200]], \"sample_hash\": \"bcf7e14ccf93c2531f5d6e720e9cf3df2d1aeee2322016b93f4d870948ad68d0\"}, \"sdv\": {\"diff_offsets\": [60], \"file_hashes\": [\"48369c8546114a27efd73550d0c813e5281a8c4f5a492e1a6975c790a01462bc\", \"eb28e2eca9270a1c73fbb3c101be6b6cabb099d71ec875c9c808460bb099c951\"], \"only_peak_time\": true, \"peak_timestamps\": [[60, 1797187199], [60, 1797187200]], \"sample_hash\": \"6bf8f33c3c72fd3c6e2ae4a42214436d5560cf2c3899932131bcbda938dcf563\"}}\n"
+    },
+    {
+      "id": "D04",
+      "requirements": [
+        "I3-11"
+      ],
+      "scenario": "Publicación atómica de conjunto",
+      "input": null,
+      "expected": "Mejora opcional implementada",
+      "observed": null,
+      "status": "NOT_EXECUTED",
+      "evidence": "Aplazada: el piloto copia cada archivo por separado."
+    }
+  ]
+}
