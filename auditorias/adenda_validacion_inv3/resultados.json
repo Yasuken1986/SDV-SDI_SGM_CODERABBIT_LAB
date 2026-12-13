@@ -1,0 +1,441 @@
+{
+  "base": "d765452978bd56c08667f7c1bda1b5e7d25b6cd6",
+  "C7": "NOT_EXECUTED",
+  "environment": {
+    "python": "3.14.4",
+    "machine": "x86_64",
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0",
+    "libsndfile": "1.2.2"
+  },
+  "results": [
+    {
+      "id": "AD-A0",
+      "requirements": [
+        "I3-03",
+        "I3-06",
+        "I3-12"
+      ],
+      "scenario": "Suspensión K=0",
+      "input": "3 candidatos SDV; offset inválido en 3; SDI válida",
+      "expected": "SUSPENDED + motivo de cardinalidad, solo report.json; rechazos alineados con vista y posición; sin advertencias numéricas",
+      "observed": {
+        "files": [
+          "report.json"
+        ],
+        "status": "SUSPENDED",
+        "C7": "NOT_EXECUTED",
+        "processing_status": "NOT_EXECUTED",
+        "outputs": {},
+        "reason": "Menos de dos estimaciones acreditadas.",
+        "admitted": [],
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          },
+          {
+            "id": "sdv1",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          },
+          {
+            "id": "sdv2",
+            "branch": "sdv",
+            "position": 2,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          },
+          {
+            "id": "sdv1",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          },
+          {
+            "id": "sdv2",
+            "branch": "sdv",
+            "position": 2,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ]
+      },
+      "status": "PASS",
+      "evidence": "suspend: oráculos ejecutados"
+    },
+    {
+      "id": "AD-A1",
+      "requirements": [
+        "I3-03",
+        "I3-06",
+        "I3-12"
+      ],
+      "scenario": "Suspensión K=1",
+      "input": "3 candidatos SDV; offset inválido en 2; SDI válida",
+      "expected": "SUSPENDED + motivo de cardinalidad, solo report.json; rechazos alineados con vista y posición; sin advertencias numéricas",
+      "observed": {
+        "files": [
+          "report.json"
+        ],
+        "status": "SUSPENDED",
+        "C7": "NOT_EXECUTED",
+        "processing_status": "NOT_EXECUTED",
+        "outputs": {},
+        "reason": "Menos de dos estimaciones acreditadas.",
+        "admitted": [
+          "sdv0"
+        ],
+        "rejected": [
+          {
+            "id": "sdv1",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          },
+          {
+            "id": "sdv2",
+            "branch": "sdv",
+            "position": 2,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ],
+        "view": [
+          {
+            "id": "sdv1",
+            "branch": "sdv",
+            "position": 1,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          },
+          {
+            "id": "sdv2",
+            "branch": "sdv",
+            "position": 2,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ]
+      },
+      "status": "PASS",
+      "evidence": "suspend: oráculos ejecutados"
+    },
+    {
+      "id": "AD-B1",
+      "requirements": [
+        "I3-07"
+      ],
+      "scenario": "Colisión aislada: id",
+      "input": "SDI posición 0 reutiliza exclusivamente la clave indicada; SDV se admite primero",
+      "expected": "Rechazo en uniqueness con lista exacta de colisiones; ganador SDV salvo hash reservado del Mix",
+      "observed": {
+        "admitted_sdv": [
+          "sdv0",
+          "sdv1",
+          "sdv2"
+        ],
+        "admitted_sdi": [
+          "sdi1"
+        ],
+        "rejected": [
+          {
+            "id": "sdv0",
+            "branch": "sdi",
+            "position": 0,
+            "stage": "uniqueness",
+            "code": "admitted_identity_collision",
+            "reason": "ID, archivo o raíz repetidos.",
+            "conflicts": [
+              {
+                "type": "id",
+                "value": "sdv0",
+                "admitted": {
+                  "id": "sdv0",
+                  "branch": "sdv",
+                  "position": 0
+                }
+              }
+            ]
+          }
+        ],
+        "view": []
+      },
+      "status": "PASS",
+      "evidence": "collision: oráculos ejecutados"
+    },
+    {
+      "id": "AD-B2",
+      "requirements": [
+        "I3-07"
+      ],
+      "scenario": "Colisión aislada: estimate_sha256",
+      "input": "SDI posición 0 reutiliza exclusivamente la clave indicada; SDV se admite primero",
+      "expected": "Rechazo en uniqueness con lista exacta de colisiones; ganador SDV salvo hash reservado del Mix",
+      "observed": {
+        "admitted_sdv": [
+          "sdv0",
+          "sdv1",
+          "sdv2"
+        ],
+        "admitted_sdi": [
+          "sdi1"
+        ],
+        "rejected": [
+          {
+            "id": "sdi0",
+            "branch": "sdi",
+            "position": 0,
+            "stage": "uniqueness",
+            "code": "admitted_identity_collision",
+            "reason": "ID, archivo o raíz repetidos.",
+            "conflicts": [
+              {
+                "type": "estimate_sha256",
+                "value": "72830a3812101447f44144cad977973ee9bdf666972771b15a60d30d3b4643c6",
+                "admitted": {
+                  "id": "sdv0",
+                  "branch": "sdv",
+                  "position": 0
+                }
+              }
+            ]
+          }
+        ],
+        "view": []
+      },
+      "status": "PASS",
+      "evidence": "collision: oráculos ejecutados"
+    },
+    {
+      "id": "AD-B3",
+      "requirements": [
+        "I3-07"
+      ],
+      "scenario": "Colisión aislada: mix_sha256",
+      "input": "SDI posición 0 reutiliza exclusivamente la clave indicada; SDV se admite primero",
+      "expected": "Rechazo en uniqueness con lista exacta de colisiones; ganador SDV salvo hash reservado del Mix",
+      "observed": {
+        "admitted_sdv": [
+          "sdv0",
+          "sdv1",
+          "sdv2"
+        ],
+        "admitted_sdi": [
+          "sdi1"
+        ],
+        "rejected": [
+          {
+            "id": "sdi0",
+            "branch": "sdi",
+            "position": 0,
+            "stage": "uniqueness",
+            "code": "mix_hash_reserved",
+            "reason": "SHA-256 reservado del Mix.",
+            "conflicts": [
+              {
+                "type": "mix_sha256",
+                "value": "62421071b5ac470fac61de51ad3fd9b0615dbecc89ebf36c0347b8905623b4df"
+              }
+            ]
+          }
+        ],
+        "view": []
+      },
+      "status": "PASS",
+      "evidence": "collision: oráculos ejecutados"
+    },
+    {
+      "id": "AD-B4",
+      "requirements": [
+        "I3-07"
+      ],
+      "scenario": "Un rechazo independiente no reserva ninguna de las tres claves",
+      "input": "SDV0 rechazado por offset; SDI0 reutiliza su ID, archivo SHA y raíz en expediente válido",
+      "expected": "SDV0 rechazado solo por alineación y SDI0 admitido con las tres claves",
+      "observed": {
+        "admitted_sdv": [
+          "sdv1",
+          "sdv2"
+        ],
+        "admitted_sdi": [
+          "sdv0",
+          "sdi1"
+        ],
+        "rejected_sdv": [
+          {
+            "id": "sdv0",
+            "branch": "sdv",
+            "position": 0,
+            "stage": "alignment",
+            "code": "temporal_metadata_conflict",
+            "reason": "declared_offset_samples: valor no permitido."
+          }
+        ],
+        "rejected_sdi": [],
+        "reused": {
+          "id": "sdv0",
+          "sha256": "72830a3812101447f44144cad977973ee9bdf666972771b15a60d30d3b4643c6",
+          "lineage": {
+            "kind": "direct",
+            "parent_ids": [],
+            "source_ids": [
+              "sdv0"
+            ]
+          }
+        }
+      },
+      "status": "PASS",
+      "evidence": "no_reservation: oráculos ejecutados"
+    },
+    {
+      "id": "AD-C1",
+      "requirements": [
+        "I3-08",
+        "I3-10",
+        "I3-12"
+      ],
+      "scenario": "Independencia L/R de extremo a extremo",
+      "input": "Mismo Mix; solo L de la primera estimación SDV se multiplica por -2",
+      "expected": "R bit a bit igual y su diagnóstico por canal igual en ambas ramas; L de SDV debe cambiar",
+      "observed": {
+        "C7": [
+          "NOT_EXECUTED",
+          "NOT_EXECUTED"
+        ],
+        "input": {
+          "L": {
+            "sha256_f32le": [
+              "a972c8c5e85143fef0d941c1ba6513dafeb98e2f6ebdc8e9deec6295b6738a2e",
+              "87c2c43b23e9575b571a4fcbb9e9c4f9b6b589f810a3d7daa95019fca1eeab9f"
+            ],
+            "changed_samples": 4096,
+            "max_abs": 0.6599999517202377,
+            "rms": 0.4668458229153804
+          },
+          "R": {
+            "sha256_f32le": [
+              "e1a91491bcabbd35ef28f9bfe70aca306c7b4825d7b1a59e462e5afcdb95096a",
+              "e1a91491bcabbd35ef28f9bfe70aca306c7b4825d7b1a59e462e5afcdb95096a"
+            ],
+            "changed_samples": 0,
+            "max_abs": 0.0,
+            "rms": 0.0
+          }
+        },
+        "outputs": {
+          "sdv": {
+            "L": {
+              "sha256_f32le": [
+                "5883013a98cc0b735e5c7bd71403c797c969ff003bf3242c7196493a12c1073f",
+                "98dfd3f894db0634efd409c6d81a8e2aa5a981fe92ff606e6d18e96af3b85df1"
+              ],
+              "changed_samples": 4096,
+              "max_abs": 0.03152623772621155,
+              "rms": 0.013735281546587945
+            },
+            "R": {
+              "sha256_f32le": [
+                "4dde7eabaf6fbcd8af91c8f1bb6e16ac528632d30adf1f03bfc3389e63715ef3",
+                "4dde7eabaf6fbcd8af91c8f1bb6e16ac528632d30adf1f03bfc3389e63715ef3"
+              ],
+              "changed_samples": 0,
+              "max_abs": 0.0,
+              "rms": 0.0
+            },
+            "right_diagnostics_equal": true
+          },
+          "sdi": {
+            "L": {
+              "sha256_f32le": [
+                "2141e340e4c61e31f0bcdb8c4952a56db4a80f0daf98eae7afa011a8b4685807",
+                "2141e340e4c61e31f0bcdb8c4952a56db4a80f0daf98eae7afa011a8b4685807"
+              ],
+              "changed_samples": 0,
+              "max_abs": 0.0,
+              "rms": 0.0
+            },
+            "R": {
+              "sha256_f32le": [
+                "1754d4f07653edb09af775c719e3052126062d94541fde2844295cca8a36c547",
+                "1754d4f07653edb09af775c719e3052126062d94541fde2844295cca8a36c547"
+              ],
+              "changed_samples": 0,
+              "max_abs": 0.0,
+              "rms": 0.0
+            },
+            "right_diagnostics_equal": true
+          }
+        }
+      },
+      "status": "PASS",
+      "evidence": "stereo: oráculos ejecutados"
+    },
+    {
+      "id": "AD-D1",
+      "requirements": [
+        "I3-09"
+      ],
+      "scenario": "Aborto tras primera copia y escritura parcial de la segunda",
+      "input": "Conjunto previo con marcador; nueva publicación SDV/SDI; copiar SDV y 32 bytes de SDI, luego inyectar EIO; comprobar también intento contra destino ocupado",
+      "expected": "EIO en publicación con traza; conjunto previo intacto; nuevo destino y staging eliminados",
+      "observed": {
+        "existing_destination_error": "Se requiere destino nuevo: <fixture>/previous",
+        "errno": 5,
+        "cause": "fallo de E/S inyectado",
+        "pilot_frames": [
+          "render_consensus:1021: shutil.copyfileobj(src, dst, io.BLOCK)"
+        ],
+        "writes": [
+          {
+            "file": "SDV.wav",
+            "bytes": 32856,
+            "complete": true
+          },
+          {
+            "file": "SDI.wav",
+            "bytes": 32,
+            "complete": false
+          }
+        ],
+        "previous_files": [
+          "report.json"
+        ],
+        "previous_sha256": [
+          "17f7fc0a38bd0c1de0617884beb85013a555031c6b69eef766557c423f529640",
+          "17f7fc0a38bd0c1de0617884beb85013a555031c6b69eef766557c423f529640"
+        ],
+        "new_exists": false,
+        "staging": []
+      },
+      "status": "PASS",
+      "evidence": "partial: oráculos ejecutados"
+    }
+  ]
+}
