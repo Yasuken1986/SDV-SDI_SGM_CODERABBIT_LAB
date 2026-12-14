@@ -23,6 +23,7 @@ ROLES = {"sdv": "instrumental", "sdi": "vocal"}
 TEMPORAL = {"cuts", "shifts", "silence_removal", "other_temporal_changes"}
 # Only independently authenticated provider artifacts reviewed out of band belong
 # here. A case manifest cannot add trust. No MVSEP evidence has been verified.
+APPROVED_MVSEP_ORIGINS = {}
 APPROVED_TEMPORAL_SOURCES = {}
 RMS_LIMIT = 1e-6
 PEAK_LIMIT = 1e-5
@@ -82,19 +83,27 @@ def invalid_constant(value):
 def parse(data, label):
     try:
         return mapping(
-            json.loads(data, object_pairs_hook=pairs, parse_constant=invalid_constant), label
+            json.loads(data, object_pairs_hook=pairs, parse_constant=invalid_constant,
+                       parse_float=lambda value: number(float(value), label)), label
         )
-    except (UnicodeError, json.JSONDecodeError) as exc:
+    except Blocked:
+        raise
+    except (ValueError, RecursionError) as exc:
         raise Blocked(f"{label}: JSON ilegible") from exc
 
 
 def local_bytes(root, descriptor):
-    relative = Path(field(descriptor, "file_path"))
+    raw_path = field(descriptor, "file_path")
+    require("\x00" not in raw_path, "file_path: ruta inválida")
+    relative = Path(raw_path)
     require(not relative.is_absolute(), "se requiere una ruta relativa")
-    path = (root / relative).resolve(strict=True)
-    require(path.is_relative_to(root) and path.is_file(), "ruta fuera del caso o no regular")
     expected = field(descriptor, "sha256")
     require(re.fullmatch(r"[0-9a-fA-F]{64}", expected) is not None, "SHA-256 inválido")
+    try:
+        path = (root / relative).resolve(strict=True)
+    except (RuntimeError, UnicodeError) as exc:
+        raise Blocked(f"{relative}: ruta inválida") from exc
+    require(path.is_relative_to(root) and path.is_file(), "ruta fuera del caso o no regular")
     data = path.read_bytes()
     require(digest(data) == expected.lower(), f"{relative}: SHA-256 no coincide")
     return path, data
@@ -134,7 +143,7 @@ def config_identity(config):
 
 
 def observed_value(document, locator):
-    require(isinstance(locator, list) and bool(locator), "localizador temporal vacío")
+    require(isinstance(locator, list) and bool(locator), "localizador JSON vacío o inválido")
     value = document
     for part in locator:
         if isinstance(value, dict) and isinstance(part, str) and part in value:
@@ -142,7 +151,7 @@ def observed_value(document, locator):
         elif isinstance(value, list) and type(part) is int and 0 <= part < len(value):
             value = value[part]
         else:
-            raise Blocked("el localizador temporal no existe en su artefacto")
+            raise Blocked("el localizador JSON no existe en su artefacto")
     return value
 
 
@@ -153,11 +162,24 @@ def select_fields(document, locators, fields, label):
 
 
 def artifact_fields(root, record, fields, label):
+    record = mapping(record, label)
     descriptor = mapping(record.get("artifact"), f"artefacto {label}")
+    locators = mapping(record.get("locators"), f"localizadores {label}")
     _, packet = local_bytes(root, descriptor)
     document = parse(packet, f"original {label}")
-    observed = select_fields(document, record.get("locators"), fields, label)
-    return observed, digest(packet), record["locators"]
+    observed = select_fields(document, locators, fields, label)
+    return observed, digest(packet), locators
+
+
+def origin_evidence(request_sha, response_sha):
+    """Require an out-of-band origin review pinned to both artifact hashes."""
+    approval = APPROVED_MVSEP_ORIGINS.get((request_sha, response_sha))
+    require(approval is not None,
+            "solicitud y respuesta sin origen MVSEP acreditado independientemente")
+    approval = mapping(approval, "aprobación independiente de origen")
+    return {key: field(approval, key) for key in (
+        "request_origin_reference", "response_origin_reference", "approval_reference"
+    )}
 
 
 def temporal_evidence(root, record, binding, info, packet_hashes, artifact_locators):
@@ -168,20 +190,24 @@ def temporal_evidence(root, record, binding, info, packet_hashes, artifact_locat
         (packet_hashes["request"], packet_hashes["response"], sha)
     )
     require(approval is not None, "sin evidencia temporal del proveedor acreditada independientemente")
-    require(config_identity(artifact_locators) == config_identity(approval["artifact_locators"]),
+    approval = mapping(approval, "aprobación temporal")
+    approved_artifact_locators = mapping(approval.get("artifact_locators"),
+                                         "localizadores de procedencia revisados")
+    require(config_identity(artifact_locators) == config_identity(approved_artifact_locators),
             "los localizadores de procedencia no coinciden con los revisados")
     document = parse(raw, "original temporal del proveedor")
     geometry = {key: info[key] for key in ("sample_rate", "frames", "duration_seconds")}
     fields = {**binding, **geometry, **dict.fromkeys(TEMPORAL, False)}
-    observed = select_fields(document, approval["locators"], fields, "fuente temporal")
+    locators = mapping(approval.get("locators"), "localizadores temporales revisados")
+    observed = select_fields(document, locators, fields, "fuente temporal")
     for key in ("mix_sha256", "download_sha256"):
         observed[key] = field(observed, key).lower()
     observed["duration_seconds"] = number(observed["duration_seconds"], "duration_seconds")
     require(config_identity(observed) == config_identity(fields),
             "la fuente del proveedor no acredita identidad, geometría y ausencia de alteraciones")
-    return {"file_path": descriptor["file_path"], "sha256": sha,
-            "approval_reference": approval["approval_reference"],
-            "locators": approval["locators"],
+    return {"file_path": field(descriptor, "file_path"), "sha256": sha,
+            "approval_reference": field(approval, "approval_reference"),
+            "locators": locators,
             "observed": {key: observed[key] for key in sorted(TEMPORAL)}}
 
 
@@ -200,23 +226,25 @@ def evidence(root, row, info, mix, role):
     name = field(row, "source_output_name")
     out = {"name": name, "role": role, "download_sha256": info["sha256"]}
     request, request_sha, request_locators = artifact_fields(
-        root, mapping(record.get("request"), "request"), expected_request, "request"
+        root, record.get("request"), expected_request, "request"
     )
+    response_record = mapping(record.get("response"), "response")
     response_fields = {**common, "output": None}
     response, response_sha, response_locators = artifact_fields(
-        root, mapping(record.get("response"), "response"), response_fields, "response"
+        root, response_record, response_fields, "response"
     )
     # Resolve all output fields relative to one observed output object.
-    output_locators = record["response"].get("output_locators")
-    output = select_fields(mapping(response["output"], "salida observada"), output_locators,
+    output_locators = response_record.get("output_locators")
+    output = select_fields(mapping(response.get("output"), "salida observada"), output_locators,
                            out, "salida de la respuesta")
     response["output"] = output
     request["mix_sha256"] = field(request, "mix_sha256").lower()
     output["download_sha256"] = field(output, "download_sha256").lower()
     require(config_identity(request) == config_identity(expected_request),
-            "la solicitud original no acredita el Mix, trabajo, modelo y configuración declarados")
+            "el contenido de la solicitud no coincide con el Mix, trabajo, modelo y configuración declarados")
     require(config_identity(response) == config_identity({**common, "output": out}),
-            "la respuesta original no acredita trabajo, modelo, configuración, etiqueta, rol o SHA")
+            "el contenido de la respuesta no coincide con trabajo, modelo, configuración, etiqueta, rol o SHA")
+    origin = origin_evidence(request_sha, response_sha)
     packet_hashes = {"request": request_sha, "response": response_sha}
     binding = {"mix_sha256": mix["sha256"], "job_id": job, "source_output_name": name,
                "download_sha256": info["sha256"], "role": role}
@@ -224,7 +252,7 @@ def evidence(root, row, info, mix, role):
                 "response_output": output_locators}
     support = temporal_evidence(root, record, binding, info, packet_hashes, locators)
     return {"record_sha256": digest(raw), "artifacts_sha256": packet_hashes,
-            "artifact_locators": locators,
+            "artifact_locators": locators, "origin_support": origin,
             "mix_sha256": mix["sha256"], "role": role, "temporal_support": support,
             "temporal": support["observed"], "model": model, "mvsep_config": request["mvsep_config"],
             "job_id": job, "source_output_name": name}
@@ -262,7 +290,7 @@ def load_branch(root, rows, branch, profile, mix):
         require(all(info[key] == mix[key] for key in ("sample_rate", "frames", "duration_seconds")),
                 f"{name}: frecuencia, frames o duración distintos del Mix")
         link = evidence(root, row, info, mix, ROLES[branch])
-        entries.append({"id": name, "file_path": row["file_path"],
+        entries.append({"id": name, "file_path": field(row, "file_path"),
                         "audio": info, "provenance": link})
         guides.append(data)
     if profile == "core4":
@@ -443,38 +471,47 @@ def correlate(values):
 
 def render(config_path, output_dir):
     """Render to a new directory; no network calls or in-place writes."""
-    source = Path(config_path).resolve(strict=True)
-    root = source.parent
     target = Path(output_dir)
-    config_bytes = source.read_bytes()
-    config = parse(config_bytes, "configuración")
-    require(set(config) == {"profile", "mix_original", "branch_sdv", "branch_sdi"},
-            "claves de configuración inesperadas")
-    profile = config["profile"]
-    require(profile in ("core4", "custom"), "profile debe ser core4 o custom")
-    mix_descriptor = mapping(config["mix_original"], "Mix")
-    _, mix, info = audio(root, mix_descriptor)
-    report = {"profile": profile, "configuration_sha256": digest(config_bytes),
-              "mix_original": {**info, "file_path": mix_descriptor["file_path"]},
+    report = {"profile": None, "configuration_sha256": None, "mix_original": None,
               "branches": {branch: {"status": "NOT_EXECUTED"} for branch in ROLES},
               "validation": {"synthetic_tests": "NOT_EXECUTED", "real_audio": "NOT_EXECUTED",
                              "C7": "NOT_EXECUTED"},
               "alignment_limit": "Acreditación documental, no medición acústica independiente."}
     loaded, manifests, branch_configs = {}, {}, {}
-    for branch, state in report["branches"].items():
-        try:
-            spec = mapping(config["branch_" + branch], branch)
-            require(set(spec) == {"manifest", "config"}, "rama requiere manifest y config")
-            branch_configs[branch] = mapping(spec["config"], "config")
-            _, raw = local_bytes(root, mapping(spec["manifest"], "manifest"))
-            manifest = parse(raw, "manifest")
-            require(set(manifest) == {"estimates"} and isinstance(manifest["estimates"], list),
-                    "manifiesto requiere lista estimates")
-            manifests[branch] = manifest["estimates"]
-            state["manifest_sha256"] = digest(raw)
-            state["configuration"] = branch_configs[branch]
-        except (Blocked, OSError) as exc:
+    profile, mix, info = None, None, None
+    try:
+        source = Path(config_path).resolve(strict=True)
+        root = source.parent
+        config_bytes = source.read_bytes()
+        report["configuration_sha256"] = digest(config_bytes)
+        config = parse(config_bytes, "configuración")
+        require(set(config) <= {"profile", "mix_original", "branch_sdv", "branch_sdi"},
+                "claves de configuración inesperadas")
+        profile = field(config, "profile")
+        require(profile in ("core4", "custom"), "profile debe ser core4 o custom")
+        report["profile"] = profile
+        mix_descriptor = mapping(config.get("mix_original"), "Mix")
+        _, mix, info = audio(root, mix_descriptor)
+        report["mix_original"] = {**info, "file_path": field(mix_descriptor, "file_path")}
+    except (Blocked, OSError, sf.LibsndfileError) as exc:
+        for state in report["branches"].values():
             state.update(status="BLOCKED", reason=str(exc))
+    else:
+        for branch, state in report["branches"].items():
+            try:
+                spec = mapping(config.get("branch_" + branch), branch)
+                require(set(spec) == {"manifest", "config"}, "rama requiere manifest y config")
+                branch_configs[branch] = mapping(spec.get("config"), "config")
+                _, raw = local_bytes(root, mapping(spec.get("manifest"), "manifest"))
+                manifest = parse(raw, "manifest")
+                rows = manifest.get("estimates")
+                require(set(manifest) == {"estimates"} and isinstance(rows, list),
+                        "manifiesto requiere lista estimates")
+                manifests[branch] = rows
+                state["manifest_sha256"] = digest(raw)
+                state["configuration"] = branch_configs[branch]
+            except (Blocked, OSError) as exc:
+                state.update(status="BLOCKED", reason=str(exc))
     repeated = duplicates(manifests)
     for branch, rows in manifests.items():
         state = report["branches"][branch]
@@ -509,9 +546,9 @@ def render(config_path, output_dir):
                 path.unlink(missing_ok=True)
                 state.update(status="BLOCKED", reason=str(exc))
         report["diagnostic_residual"] = diagnostics(mix, outputs)
-        report["mix_correlation_lr"] = correlate(mix)
+        report["mix_correlation_lr"] = correlate(mix) if mix is not None else None
         (target / "report.json").write_text(
-            json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
+            json.dumps(report, allow_nan=False, indent=2) + "\n",
             encoding="utf-8",
         )
     except BaseException:
