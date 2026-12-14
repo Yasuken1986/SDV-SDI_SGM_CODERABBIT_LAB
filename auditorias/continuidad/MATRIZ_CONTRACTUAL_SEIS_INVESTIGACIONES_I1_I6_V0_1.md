@@ -1,0 +1,306 @@
+# Matriz contractual de los seis consensos — I1–I6 · V0.1
+
+**Proyecto:** SDV-SDI_SGM · **Versión:** V0.1 · **Fecha:** 2026-12-13 (UTC)
+**Dirección técnica:** Cris (ChatGPT) · **Publicación documental:** Arena.ai · **Auditoría posterior:** CodeRabbit · **Aprobación final:** Will
+
+**Alcance:** consolidación documental exclusivamente. Este documento resume y traza requisitos ya aprobados; **no** modifica ninguna fuente, **no** cierra discrepancias, **no** inventa parámetros, **no** declara métodos ganadores ni superioridad perceptual, **no** autoriza implementación, código ni pruebas. Su publicación no constituye aprobación técnica.
+
+---
+
+## A. Identificación y trazabilidad
+
+### A.1 Propósito
+
+Consolidar en un solo documento los requisitos, principios, restricciones, métodos y dependencias de las seis investigaciones oficiales del proyecto SDV-SDI_SGM, como referencia inicial para elaborar posteriormente las seis fichas técnicas operativas C1–C6. Cada afirmación de esta matriz es trazable a una fuente fijada por commit; donde las fuentes divergen, la divergencia se registra en §D sin resolverse.
+
+### A.2 Repositorios y commits de referencia
+
+| Rol | Repositorio | Commit fijo |
+| :--- | :--- | :--- |
+| **Fuente principal** (las seis investigaciones + README) | `Yasuken1986/G-mini_v2` | `9025a4e951763216c53e8af00cd30da59b5886ac` |
+| **Fuente contractual complementaria** (CR-01.2) | `Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB` | `3b11d63b35cde3fa33298c28a8673815e3eaa919` |
+| **Referencia arquitectónica complementaria** (informes V2) | `Yasuken1986/Antigravity-G-mini` | `d2cf9bb720850d5f75c0c72647aa78d0da0dbc38` |
+| **Adendas numéricas de I5** (antecedentes, LAB) | `Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB` | `17f9906686970f0b47df3161fa9a2edc7e6f8522` |
+
+Los informes V2 son referencia complementaria: **no** sustituyen las investigaciones originales ni modifican por sí solos sus decisiones contractuales. CR-01.2 se usa como referencia contractual complementaria y **no** fue modificado.
+
+### A.3 Documentos originales consultados
+
+Fuente principal (`G-mini_v2` @ `9025a4e9`), con blob SHA-1 de contenido verificado:
+
+| # | Documento | Blob | Líneas |
+| :--- | :--- | :--- | :--- |
+| — | `public/investigaciones/README.md` (índice y reglas invariables) | `881a9b33` | 30 |
+| 1 | `Investigacion_1_Promedios_y_Ponderaciones.md` | `c51543c7` | 397 |
+| 2 | `Investigacion_2_Consensos_Robustos.md` | `7776f8fd` | 364 |
+| 3 | `Investigacion_3_Consensos_Adaptativos_y_Seleccion.md` | `c760a36e` | 481 |
+| 4 | `Investigacion_4_Consensos_Estadisticos_y_Probabilisticos.md` | `710dbc8f` | 486 |
+| 5 | `Investigacion_5_Fusiones_Especificas_para_Audio.md` | `e8b98087` | 381 |
+| 6 | `Investigacion_6_Consensos_Hibridos.md` | `c4873d36` | 474 |
+
+Complementarias: CR-01.2 (`afd186fe`, 121 líneas) @ `3b11d63`; informes V2 (`01` `38b7437a`, `02` `45a56c4e`, `03` `95a9df45`, `04` `be2c7dfa`, `MATRIZ_CAMBIOS` `ac11574d`) @ `d2cf9bb`; adendas de I5 (`PROPUESTA` `53e7f0a2`, `SEGUNDA` `19db8001`, `TERCERA` `8648bead`) @ `17f9906`.
+
+**Convención de citas de este documento:** `[I1 §6.1, L259–272]` = investigación, apartado y rango de líneas de la fuente fijada. `README` = índice de `G-mini_v2`. `CR-01.2` = matriz contractual complementaria. `V2-01…V2-05` = los cinco informes V2 en el orden de §A.2 (05 = `MATRIZ_CAMBIOS`). `PROPUESTA`/`SEGUNDA`/`TERCERA` = adendas de I5 @ `17f9906`.
+
+### A.4 Criterios de clasificación
+
+Para distinguir en este documento qué clase de afirmación es cada una:
+
+| Etiqueta | Criterio |
+| :--- | :--- |
+| **[R] Requisito obligatorio** | Exigencia ineludible declarada como tal en una fuente aprobada: reglas invariables, validaciones obligatorias, prohibiciones y condiciones de aplicación. |
+| **[P] Propuesta** | Enunciado sujeto a aprobación, evaluación futura o decisión de Will: arquitecturas candidatas, exploraciones acotadas, fichas no aprobadas, adendas pendientes. |
+| **[H] Hipótesis** | Enunciado no demostrado que requiere evidencia experimental o auditiva para sostenerse; no puede tratarse como requisito. |
+| **[A] Abierta** | Cuestión pendiente de resolución, registrada en §D de este documento o en las «cuestiones abiertas» de cada investigación (§8.x). |
+
+Reglas de uso: (1) esta matriz **no** genera deducciones nuevas: todo lo que resume cita su sección de origen; (2) las fuentes conservan sus propias leyendas (E/D/P en CR-01.2; `DOCUMENTED_FACT`/`OWNER_DECISION`/`RECOMMENDATION` en V2) y esta clasificación no las sustituye; (3) una afirmación [R] documentada **no** está validada experimentalmente por estar documentada; (4) las discrepancias [A] no se cierran en este documento.
+
+---
+
+## B. Contrato común
+
+Principios transversales compartidos por las seis líneas, tal como los declaran las fuentes. Sin ampliaciones.
+
+**B.1 · Independencia de las ramas SDV y SDI [R].** El consenso instrumental (`branch_sdv`) y el vocal (`branch_sdi`) son independientes: pueden diferir en modelos, stems, cardinalidad, dominio y método. [README L26] [I4 §0, L22] [I5 §0, L18] [I6 §0, L36]
+
+**B.2 · Derivación desde el Mix Original [R].** `SDV_c = Mix_c − Ŝ_inst,c` y `SDI_c = Mix_c − Ŝ_voc,c`, para `c ∈ {L, R}`, en las dos ramas. [README L25] [I3 §0, L19–20] [I4 §0, L20–21] [I5 §0, L16–17] [I6 §0, L34–35]
+
+**B.3 · Cardinalidad independiente por rama [R].** Cada rama declara su propio `K_inst` / `K_voc`; el manifiesto admite `K ≥ 1` por rama (`K ≥ 2` para consenso). [I1 §6.1, L264–265] [I1 §2.3, L101–109] [I4 §2.1, L120–132] [I5 §2.1, L170–174] [I6 §2.1, L129–145]
+
+**B.4 · Procesamiento estéreo L/R independiente [R].** Todo cálculo se realiza por separado para L y R; pesos estrictamente simétricos entre canales cuando proceda; I5 fija `stereo_mode = "strict_independent_lr"` como obligatorio e invariable. [README L28] [I1 §8.2, L386] [I4 §0, L24] [I5 §6.2, L294] [I6 §0, L38]
+
+**B.5 · Ausencia de downmix mono [R].** Prohibido el downmix mono o el intercambio de audio entre canales como sustituto de la evaluación o combinación estéreo. [README L28] [I4 §0, L24] [I5 §0, L20] [I6 §0, L38]
+
+**B.6 · Sin requisito de reconstrucción exacta `SDV + SDI = Mix` [R].** No se exige complementariedad perfecta (`M_inst + M_voc = 1`) ni reconstrucción exacta. [README L27] [I3 §0, L21] [I4 §0, L23] [I5 §0, L19] [I6 §0, L37]
+
+**B.7 · Compatibilidad de representación, frecuencia de muestreo, longitud y alineación temporal [R].** I1 define el contrato: mismo `sample_rate` que `mix_original` (rechazo si difiere, sin remuestreo automático), 2 canales exactos, longitud exacta en muestras, finitud e integridad. Todas las líneas lo heredan sin alterar audio; I3 e I4 exigen además acreditación previa de alineación temporal y polaridad. [I1 §6.1, L267–271] [I1 §2.2, L85–100] [I2 §6.1, L233–240] [I3 §6.1, L356–370] [I4 §6.1, L376–383] [I4 §2.2, L147] [I5 §6.1, L278–280] [I6 §6.1, L345–351]
+
+**B.8 · Procedencia, identidad y trazabilidad de entradas [R].** SHA-256 de `mix_original`, de cada entrada y del archivo de configuración; `report.json` con hashes, configuración exacta por rama y métricas de residuo; I3 añade trazabilidad por estimación (`source_mix_sha256`, `offset=0`, `trim=0`, `lag=0`, polaridad declarada). [I1 §6.1, L272] [I1 §6.4, L313–317] [I3 §6.1, L363] [I6 §6.3, L380–389]
+
+**B.9 · Diferencia entre calidad estadística y calidad perceptual [R].** La robustez o la optimalidad estadística no implican calidad perceptual; la distinción es explícita y estructural. [I2 §1.1, L42–47] [I4 §1.3.B, L100–104] [I4 §8.2, L455] [I5 §8.2, L347]
+
+**B.10 · Evaluación auditiva y experimentación controlada antes de resultados definitivos [R].** Ninguna línea cuenta con pruebas auditivas ni ejecución sobre audio real; ningún método se declara ganador sin evidencia experimental real. [README L29–30] [I1 §5.2–5.3, L235–256] [I2 §5.2–5.3, L209–230] [I4 §5.2, L359–365] [I5 §5.2, L261–266] [I6 §5.1, L305–310] [I6 §5.3, L319–342]
+
+---
+
+## C. Matriz individual I1–I6
+
+Para cada investigación: objetivo, función, métodos, representaciones, cardinalidad, estéreo, entradas/salidas, validación, decisiones heredadas, limitaciones, cuestiones abiertas y referencias de sección.
+
+### C.1 · Investigación 1 — Promedios y ponderaciones (`c51543c7`, 397 líneas)
+
+1. **Objetivo.** Desarrollar exclusivamente las etapas 1 a 8 de la investigación de promedios y ponderaciones bajo la Opción C, sin implementar motores ni ejecutar audio. [I1 §0, L11–17]
+2. **Función en el proyecto.** Línea base del sistema: fija las dos referencias comparables (media aritmética Vía B y Vía A) que I2 toma como punto de comparación obligatorio. [I1 §8.2, L385] [I2 §0, L16]
+3. **Métodos y familias.** Seis variantes: media aritmética; media ponderada estática; ponderación por frecuencia; por tiempo; tiempo–frecuencia; y comparación conceptual entre consenso de máscaras (Vía B) y fusión directa (Vía A). [I1 §1.3, L52–66] [I1 §3.2, L147–186]
+4. **Representaciones y dominios.** Vía A: `waveform` / `complex_stft`. Vía B: máscaras sobre STFT común (`mask_stft`), proyectadas o ratio de magnitud recortados a [0,1]. [I1 §2.2, L85–100]
+5. **Cardinalidades y precondiciones.** Manifiesto variable: `K_inst ≥ 1` y `K_voc ≥ 1` por rama (`≥ 2` para consenso). K=1 es modelo único; `K ≥ 3` diverso es oportunidad de ponderación, no mínimo. [I1 §6.1, L264–265] [I1 §2.3, L101–109]
+6. **Reglas estéreo L/R.** Pesos simétricos entre L y R para no distorsionar el campo estéreo; estimaciones L y R evaluadas en independencia; contrato exige exactamente 2 canales. [I1 §8.2, L386] [I1 §6.1, L269]
+7. **Entradas y salidas.** Entrada obligatoria única `mix_original` + conjuntos variables `inst_estimates` / `voc_estimates`, con 5 validaciones previas (sample_rate, canales, longitud, finitud, trazabilidad SHA-256). Salidas: `SDV.wav`, `SDI.wav` (mismo formato/SR, sin normalización ni dither) y `report.json` de procedencia con hashes y residuo `R_c = Mix_c − (SDV_c + SDI_c)`. [I1 §6.1, L259–272] [I1 §6.4, L313–317]
+8. **Requisitos de validación y trazabilidad.** Métricas objetivas con y sin referencia; criterios de evaluación auditiva ciega y comparativa; protocolo de comparaciones controladas; auditoría frente a Reglas Invariables y Sección 10 del Plan. [I1 §5, L217–256] [I1 §7.2, L358–371]
+9. **Decisiones documentales heredadas.** (a) par de referencias base comparables sin declarar ganadora; (b) pesos `w_k`, `w_k(f)`, `w_k(t)` simétricos L/R; (c) la variante 5 (TF libre o aprendida) restringida a lo que resuelvan I3 e I4; (d) modelos De-Reverb/Karaoke no obligatorios, requieren justificación por caso. [I1 §8.2, L383–388]
+10. **Limitaciones y riesgos.** Promedios lineales sensibles a outliers y sin selección dinámica por pasaje (justifican I2/I3/I4); superioridad literaria reportada en métricas SDR, no perceptual. [I1 §4, L188–216] [I1 §8.3, L392–393]
+11. **Cuestiones abiertas.** Calibración empírica de `w_k(f)` pendiente de experimentos controlados autorizados. [I1 §8.3, L394] [A]
+12. **Referencias de sección.** §0 L11–17 · §1.1 L23 · §1.3 L52–66 · §2.1 L69 · §2.2 L85–100 · §2.3 L101–109 · §3.1 L112–146 · §3.2 L147–186 · §4 L188–216 · §5 L217–256 · §6.1 L259–272 · §6.2 L274–288 · §6.3 L289–312 · §6.4 L313–317 · §7.1 L323–357 · §7.2 L358–371 · §8.1 L374–382 · §8.2 L383–388 · §8.3 L390–394 · cierre L397.
+
+### C.2 · Investigación 2 — Consensos robustos (`7776f8fd`, 364 líneas)
+
+1. **Objetivo.** Investigar consensos robustos tomando como punto de comparación obligatorio las dos líneas base de I1. [I2 §0, L16]
+2. **Función en el proyecto.** Segunda línea: aporta estimadores robustos con tolerancia (`m_max`) y ruptura (`ε*_break`) cuantificadas para proteger detalles minoritarios. [I2 §1.3, L60–70]
+3. **Métodos y familias.** Siete variantes: mediana estándar; mediana geométrica (Vía A compleja); media recortada simétrica; media recortada asimétrica; media winsorizada; estimador M de Huber (IRLS); estimador M redescendente Tukey biweight (IRLS). [I2 §1.3, L60–70]
+4. **Representaciones y dominios.** Vía B: máscaras proyectadas sobre STFT común. Vía A: dominio temporal (`median_wave`) y STFT complejo (`complex_stft` robusto), con condiciones de aplicación explícitas. [I2 §2.2, L85–95] [I2 §3.2, L116–149] [I2 §3.3, L150–156]
+5. **Cardinalidades y precondiciones.** K=2 no viable para consenso robusto; K=3 mínimo operativo para mediana y Huber (`σ_min > 0` obligatorio en IRLS ante MAD=0); K ≥ 4 para medias recortadas/winsorizadas no degeneradas; Tukey recomendado desde K=4. [I2 §2.1, L76–83] [I2 §8.2, L352]
+6. **Reglas estéreo L/R.** Definición completa de `joint_lr_distance` (H13) para selección marginal independiente L/R; el impacto real en imagen estéreo queda por verificar. [I2 §6.3.B, L276–287] [I2 §8.3, L361]
+7. **Entradas y salidas.** Reutiliza íntegramente el contrato y las 5 validaciones de I1. Además de `SDV.wav`/`SDI.wav`/`report.json`, registra métricas de desacuerdo estadístico, contadores `irls_fallback_zero_weight` e estabilidad numérica. [I2 §6.1, L233–240] [I2 §6.4, L303–306]
+8. **Requisitos de validación y trazabilidad.** Métricas específicas, evaluación auditiva y comparaciones controladas; reglas deterministas para escala, denominadores, Tukey nulo y no convergencia en IRLS. [I2 §5, L196–230] [I2 §6.3.A, L260–275]
+9. **Decisiones documentales heredadas.** (a) K ≥ 3 exigido con cautela explícita en K=3,4; (b) no mezclar stems de definición incompatible en una misma votación robusta; (c) evaluación paralela de variantes suaves y estrictas sin declarar ganador; (d) comparabilidad Vía A/Vía B sin ganador previo. Hereda las líneas base de I1. [I2 §8.2, L350–355] [I2 §0, L16]
+10. **Limitaciones y riesgos.** Dilema central «detalle legítimo minoritario vs. outlier estadístico»: un estimador robusto por dispersión no distingue una minoría valiosa de un artefacto aislado. [I2 §4.1, L159–176] [I2 §8.3, L359]
+11. **Cuestiones abiertas.** Calibración pendiente de `δ` (Huber), `c_T` (Tukey), `σ_min`/`α_min`, `τ_sil` y asimetrías de la recortada; impacto estéreo del `joint_lr_distance`; **estado de cierre del documento (D-01, ver §D)**. [I2 §8.3, L360–361] [I2 §8, L340] [A]
+12. **Referencias de sección.** §0 L12–18 · §1.1 L24–47 · §1.3 L60–70 · §2.1 L76–83 · §2.2 L85–95 · §2.3 L96–105 · §3.1 L108 · §3.2 L116–149 · §3.3 L150–156 · §4 L157–195 · §5 L196–230 · §6.1 L233–240 · §6.2 L241–257 · §6.3 L258–302 · §6.4 L303–306 · §7.1 L312 · §7.3 L331 · §8.1 L342–348 · §8.2 L350–355 · §8.3 L357–361 · cierre L364.
+
+### C.3 · Investigación 3 — Consensos adaptativos y selección (`c760a36e`, 481 líneas)
+
+1. **Objetivo.** Investigar adaptación por contexto y selección de subconjuntos, bajo principios invariables y Opción C, con cierre documental aprobado que no implica validación auditiva ni experimental. [I3 §0, L14–29] [I3 §8.1, L442–444]
+2. **Función en el proyecto.** Tercera línea: pesos dinámicos por contexto y selección de entradas competentes, como alternativa a la ponderación estática de I1 y a la robustez global de I2. [I3 §1.1, L35–43]
+3. **Métodos y familias.** Cinco variantes inventariadas: (1) enrutamiento adaptativo por subbandas y régimen (*Mix-Driven Soft Gating*); (2) selección dinámica de subconjunto competente (DES / Top-M); (3) selección discreta regularizada (Viterbi / histéresis por segmentos); (4) compuerta asimétrica por actividad vocal; (5) predictores entrenados / `argmax` bin a bin sin regularizar — desaconsejada para SDV-SDI sin reentrenamiento ni regularización. [I3 §1.4, L107–118] [I3 §3.3, L200–270]
+4. **Representaciones y dominios.** Vía A y Vía B con acreditación previa de alineación temporal; parámetros configurables independientes por rama (perfil de rasgos, umbrales, modos L/R). [I3 §2.2, L129–142] [I3 §6.2, L371–397]
+5. **Cardinalidades y precondiciones.** Mínimo `K ≥ 2` entradas acreditadas (con complementariedad acreditada en la política piloto); `K ≥ 3` habilita DES (`M < K`). Abierta la tensión `M < K` (§2.1) vs `1 ≤ des_top_m ≤ K` (§6.2) — D-11 en CR-01.2. [I3 §2.1, L121–128] [I3 §6.2, L371–397]
+6. **Reglas estéreo L/R.** `independent_lr_gating` como modo estrictamente conforme; los modos con decisión de pesos acoplada (`shared_read_only_regime`) requieren justificación explícita. [I3 §0, L22] [I3 §3.4, L271–280]
+7. **Entradas y salidas.** Hereda las 5 validaciones de I1 más acreditación estricta (`target_scope`, `source_mix_sha256` o sesión común, `offset=0`, `trim=0`, `lag=0`, `declared_polarity_inverted=false`). Salidas: `SDV.wav`, `SDI.wav` y `report.json` con estado de acreditación, suspensiones y entropía de pesos. [I3 §6.1, L356–370] [I3 §6.4, L406–409]
+8. **Requisitos de validación y trazabilidad.** Métricas específicas, evaluación auditiva prioritaria/eliminatoria, experimentos futuros; separación estricta de evidencia demostrada vs. hipótesis. [I3 §5, L309–353] [I3 §7.1, L415–424]
+9. **Decisiones documentales heredadas.** Principios invariables de §0 (derivación del Mix, no complementariedad, L/R estricto, prioridad de naturalidad y detalle minoritario); exclusión práctica de la variante 5 como ruta recomendada. [I3 §0, L18–24] [I3 §1.4, L115]
+10. **Limitaciones y riesgos.** Suavizado temporal puede introducir borrosidad perceptible; incertidumbre del detector vocal y HPSS/flujo; dependencia de perfiles declarados `Φ_k`; ambigüedad física de `e_proj`/`e_quad` en polifonía; impacto auditivo de los modos L/R por verificar. [I3 §4, L281–308] [I3 §8.2, L448–452]
+11. **Cuestiones abiertas.** Parámetros C1–C3 explícitamente pendientes de calibración experimental; D-11 (cardinalidad DES); **D-04 (alcance del piloto sintético, ver §D)**. [I3 §8.2, L453] [A]
+12. **Referencias de sección.** §0 L14–29 · §1.2 L44 · §1.3 L92 · §1.4 L107–118 · §2.1 L121–128 · §2.2 L129–142 · §2.3 L143–151 · §3.1 L154 · §3.2 L162–199 · §3.3 L200–270 · §3.4 L271–280 · §4 L281–308 · §5 L309–353 · §6.1 L356–370 · §6.2 L371–397 · §6.3 L398–405 · §6.4 L406–409 · §7.1 L415–424 · §8.1 L440–444 · §8.2 L446–453 · §9 L457.
+
+### C.4 · Investigación 4 — Consensos estadísticos y probabilísticos (`710dbc8f`, 486 líneas)
+
+1. **Objetivo.** Investigar métodos estadísticos y probabilísticos de combinación con principios invariables y Opción C; cierre aprobado tras auditoría `READY_FOR_DOCUMENTARY_APPROVAL`. [I4 §0, L15–31] [I4 §8.1, L447]
+2. **Función en el proyecto.** Cuarta línea: combinación óptima regularizada con modelado de incertidumbre, correlación de errores y redundancia entre modelos. [I4 §1.3, L82–104]
+3. **Métodos y familias.** Cinco familias: (1) GLS/Bates-Granger regularizado con *shrinkage* y simplex; (2) fusión Bayesiana con prior externo vs. encogimiento hacia prior y *stacking* calibrado; (3A) EM de verosimilitud compuesta acotada; (3B) estimación iterativa regularizada no-EM; (4) *Three-Cornered Hat* (Grubbs) acotado — diagnóstico; (5) atenuación posterior tipo Wiener sobre incertidumbre — exploratoria. [I4 §1.4, L105–114] [I4 §3.3, L205–306]
+4. **Representaciones y dominios.** Vía B (`mask_stft`) y Vía A (`complex_stft` con pesos convexos; `waveform` acotado `B=1` sin Wiener, según la matriz de restricciones de V2). [I4 §2.2, L133–144] [V2-01, L34]
+5. **Cardinalidades y precondiciones.** Variables **por método**: 3CH exige `K ≥ 3` (NNLS `K ≥ 4`), inferencia ciega sin `D_cal`, calibrado con `D_cal`, etc. No unificar (D-05, ver §D). [I4 §2.1, L120–132] [I4 §1.4, L107–114]
+6. **Reglas estéreo L/R.** Regla Invariable 6: independencia estricta — matrices `Ω_c`, pesos `w*_c`, factores EM y salidas por canal, sin promediación entre canales. [I4 §3.4, L313–314] [I4 §0, L24]
+7. **Entradas y salidas.** Hereda íntegramente el contrato de I1 (`sample_rate`, 2 canales, longitud, finitud, hashes). Parámetros específicos por método en §6.2 (incluido `prior_weights` π(b) con la remisión de D-12 en CR-01.2). Salidas: `SDV.wav`, `SDI.wav` y `report.json` con `stat_mode`, `calibration_source`, `ESS_diff`, número de condición. [I4 §6.1, L376–383] [I4 §6.2, L384–401] [I4 §6.4, L412–415]
+8. **Requisitos de validación y trazabilidad.** Métricas específicas, criterios auditivos prioritarios/eliminatorios, diseño de experimentos controlados; separación estricta demostrado vs. deducción vs. hipótesis. [I4 §5, L340–373] [I4 §7.1, L421–429]
+9. **Decisiones documentales heredadas.** Salvaguardas anti-descarte minoritario: piso convexo obligatorio (`min_model_weight`, `σ_max²`, `η_floor`), descuento explícito de redundancia, prohibición de confundir desacuerdo con error; independencia estéreo L/R. [I4 §3.4, L307–317]
+10. **Limitaciones y riesgos.** Inobservabilidad del error común en inferencia ciega; límites de EM compuesto y 3CH bajo errores correlacionados; dependencia de representatividad de `D_cal`; brecha entre optimalidad `L2`/`log-score` y audición musical. [I4 §4, L318–339] [I4 §8.2, L452–455]
+11. **Cuestiones abiertas.** Parámetros D1–D3 pendientes de calibración experimental (`δ_lw`, `σ_min²`, `w_min`, `γ_prior`, etc.); **D-05 (precondiciones por método, ver §D)**. [I4 §8.2, L456] [A]
+12. **Referencias de sección.** §0 L15–31 · §1.3 L82–104 · §1.4 L105–114 · §2.1 L120–132 · §2.2 L133–144 · §2.3 L145–151 · §3.1 L154 · §3.2 L165 · §3.3 L205–306 · §3.4 L307–317 · §4 L318–339 · §5 L340–373 · §6.1 L376–383 · §6.2 L384–401 · §6.3 L402–411 · §6.4 L412–415 · §7.1 L421–429 · §8.1 L445–448 · §8.2 L450–456 · §9 L460.
+
+### C.5 · Investigación 5 — Fusiones específicas para audio (`e8b98087`, 381 líneas)
+
+1. **Objetivo.** Analizar familias de fusión de audio para SDV-SDI con separación estricta entre evidencia publicada, derivación matemática, hipótesis y no determinable. [I5 §0, L11–24] [I5 §7.1, L315–323]
+2. **Función en el proyecto.** Quinta línea y **marco normativo transversal de representaciones**: gobierna el dominio de C1–C4 y C6. [V2-03, L83] [I5 §1.2, L70]
+3. **Métodos y familias.** Siete familias: fusión en onda; STFT compleja; magnitudes (con fase externa/Mix o compleja); máscaras binarias (solo diagnóstico); máscaras suaves; ratios y log-ratios (incluye logit de máscara); fusión multidominio/multirresolución. [I5 §1.2, L70–167]
+4. **Representaciones y dominios.** Once valores de `fusion_representation` en §6.2 (`waveform`, `complex_stft`, `magnitude_with_mix_phase`, `magnitude_with_cpx_phase`, `soft_mask_proj`, `soft_mask_mag`, `unbounded_ratio_clipped`, `log_ratio_geom`, `logit_mask`, `binary_vote` —solo referencia diagnóstica—, `multi_res_subband`). Condiciones de equivalencia entre representaciones y precondiciones físicas de entrada sin alteración automática. [I5 §6.2, L283] [I5 §2.2, L175–183] [I5 §2.3, L184–193]
+5. **Cardinalidades y precondiciones.** K=0 suspende; K=1 modelo único; `K ≥ 2` suficiente en §2.1 para las vías allí agrupadas, sujeto a sus precondiciones; mayoría estricta sin empates tratada aparte. [I5 §2.1, L170–174]
+6. **Reglas estéreo L/R.** Separación estéreo estricta en §3.3; `stereo_mode: "strict_independent_lr"` obligatorio e invariable. [I5 §3.3, L221–227] [I5 §6.2, L294]
+7. **Entradas y salidas.** Reutiliza la infraestructura común I1–I4 (validaciones de sample_rate, canales, longitud, finitud, hashes). Parámetros de §6.2: `stft_params` (NOLA vs COLA según corresponda), `ratio_safety_params` (`den_eps`, `num_eps`, `mask_floor_eps` = ε_floor, `mix_energy_floor` = E_floor), pisos diagnósticos, fallbacks `low_energy_fallback_mode` y `unreliable_phase_fallback_mode` (sin passthrough del Mix), cascada determinista de 3 pasos para `magnitude_with_cpx_phase`. [I5 §6.1, L278–280] [I5 §6.2, L284–293] [I5 §6.3, L296–312]
+8. **Requisitos de validación y trazabilidad.** Métricas diagnósticas no concluyentes; evaluación auditiva prioritaria/eliminatoria; alternativas candidatas a experimentación futura sin declarar ganador. [I5 §5, L249–275]
+9. **Decisiones documentales heredadas.** (a) no equivalencia real entre operadores de fusión; (b) la resta al Mix exige coherencia temporal y marco de referencia compartido; (c) experimentación comparativa sin ganador anticipado; (d) protección de detalles musicales minoritarios. [I5 §8.1, L339–342] [I5 §0, L21]
+10. **Limitaciones y riesgos.** Parámetros STFT y pisos numéricos sin calibrar; dispersión de fase desconocida entre arquitecturas externas; brecha entre métricas de consistencia/SDR y calidad perceptual. [I5 §4, L228–248] [I5 §8.2, L345–347]
+11. **Cuestiones abiertas.** **D-02 (adenda numérica pendiente, ver §D)**; **D-03 (log_ratio_geom vs logit_mask, ver §D)**; en CR-01.2 permanecen abiertas D-05…D-08 sobre I5. [I5 §8.2, L344–347] [CR-01.2 §6, L86–104] [A]
+12. **Referencias de sección.** §0 L11–24 · §1.1 L30–69 · §1.2 L70–167 · §2.1 L170–174 · §2.2 L175–183 · §2.3 L184–193 · §3.1 L196 · §3.2 L212 · §3.3 L221–227 · §4 L228–248 · §5 L249–275 · §6.1 L278–280 · §6.2 L281–294 · §6.3 L296–312 · §7.1 L315–323 · §8.1 L339–342 · §8.2 L344–347 · §8.3 L349–351 · §9 L355.
+
+### C.6 · Investigación 6 — Consensos híbridos (`c4873d36`, 474 líneas)
+
+1. **Objetivo.** Explorar combinaciones híbridas bajo el principio de parsimonia: no asume que combinar familias sea superior, y exige justificar cada etapa. [I6 §0, L29–32]
+2. **Función en el proyecto.** Sexta línea exploratoria y no obligatoria: evalúa H1–H3 frente a familias simples con ablación obligatoria; `none_single_family` es la opción declarada por defecto hasta justificación. [I6 §0, L29–32] [I6 §6.2, L355]
+3. **Métodos y familias.** Tres arquitecturas intra-rama candidatas: H1 fusión multi-resolución por subbandas con ponderación por banda/régimen; H2 prior estructural anti-redundancia + enrutamiento contextual suave; H3 selección de subconjunto competente + agregación suave (DES + lineal o Huber). Más la especialización asimétrica entre ramas (§1.3.B) y cinco anti-patrones AP-1…AP-5 (§1.3.C). [I6 §1.3, L83–125] [I6 §3.2, L202–280]
+4. **Representaciones y dominios.** La tabla de §2.2 es **la única matriz normativa** de compatibilidad de H1–H3: H1 exterior `multi_res_subband` con bancos `soft_mask_proj`/`complex_stft` (`waveform` solo interno en H1a); H2 exterior `soft_mask_proj` o `complex_stft`; H3 `soft_mask_proj`, `soft_mask_mag` o `complex_stft`, excluyendo `log_ratio_geom` tras DES. Combinaciones no listadas quedan excluidas; las rutas simples se gieren por su propia investigación. [I6 §2.2, L152–162]
+5. **Cardinalidades y precondiciones.** K=1 no define topología; K=2 solo H1 con condiciones; K=3 H1 y H3 (Huber suave si soporte efectivo ≥ 3 y escala positiva conforme a §3.2); K ≥ 4 H1/H2/H3 con guardas; H2 exige K ≥ 4. [I6 §2.1, L129–145] [I6 §3.2, L255–279]
+6. **Reglas estéreo L/R.** Flujo conceptual desacoplado por rama y canal conforme a Reglas Invariables 1–6; todo análisis de descriptores, matrices, pesos y síntesis por separado para L y R. [I6 §3.1, L179–201] [I6 §0, L38]
+7. **Entradas y salidas.** Conserva controles de integridad, formato, codificación y frecuencia de muestreo idéntica al Mix. Esquema declarativo configurable por rama (`hybrid_topology`, `stage_domain`, parámetros de seguridad). `report.json` obligatorio por etapa con trazabilidad completa. [I6 §6.1, L345–351] [I6 §6.2, L352–379] [I6 §6.3, L380–389]
+8. **Requisitos de validación y trazabilidad.** Ablación obligatoria frente a familias simples (principio de comparación); métricas objetivas específicas de hibridación (diagnósticas, no concluyentes); evaluación auditiva y experimentos E1–E3. [I6 §5, L303–342]
+9. **Decisiones documentales heredadas.** Parsimonia: si una simple iguala o supera perceptualmente a una híbrida, conservar la simple; criterios explícitos para preferir solución simple (§2.3); protección prioritaria del detalle minoritario; prohibición de cadenas que castiguen reiteradamente consonantes, respiraciones, transitorios o colas. [I6 §0, L32] [I6 §2.3, L166–176] [I6 §0, L39]
+10. **Limitaciones y riesgos.** Ninguna arquitectura híbrida cuenta con evidencia auditiva de superioridad; todos los parámetros heredados de I2–I5 y los umbrales de redundancia sin calibrar; la decisión de integración (uno, dos o tres motores) aplazada. [I6 §4, L281–302] [I6 §8.2, L434–437]
+11. **Cuestiones abiertas.** **D-06 (H1–H3 sujetas a evaluación, ver §D)**; experimentos E1–E3 pendientes; C7 `NOT_EXECUTED`. [I6 §8.1, L430] [I6 §8.2, L435] [A]
+12. **Referencias de sección.** §0 L25–42 · §1.1 L47 · §1.2 L71 · §1.3 L83–125 · §2.1 L129–145 · §2.2 L146–162 · §2.3 L166–176 · §3.1 L179–201 · §3.2 L202–280 · §4 L281–302 · §5.1 L305 · §5.2 L311 · §5.3 L319–342 · §6.1 L345–351 · §6.2 L352–379 · §6.3 L380–389 · §7.1 L392–400 · §8.1 L417–430 · §8.2 L434–437 · §8.3 L439.
+
+---
+
+## D. Registro de discrepancias
+
+Asuntos conservados explícitamente. **Ninguno se resuelve en este documento.** Donde una discrepancia ya está registrada en CR-01.2, se mantiene además allí con su propia numeración (§D.7).
+
+### D-01 · Estado de I2
+
+- **Asunto.** El índice oficial (`README` de `G-mini_v2`) refleja a I2 como `aprobado documentalmente` (cierre aprobado tras auditoría técnica y correcciones H9–H14), mientras que el documento original de I2 conserva referencias antiguas a un estado pendiente: el título de su §8 («Pendiente de aprobación tras correcciones H9–H14») y su cierre («Pendiente de revisión y aprobación formal de cierre de la Investigación 2 antes de iniciar la Investigación 3»).
+- **Fuentes.** [README L15] [I2 §8, L340] [I2 cierre, L364] [CR-01.2 §6, D-01, L86–104]
+- **Dato añadido.** La ficha operativa **C2 v0.4 recibió aprobación documental del propietario** (`OWNER_DECISION` de Will), sin cerrar por ello la discrepancia sobre el estado de I2. [V2-01, L130] [V2-02, L81, L134]
+- **Tratamiento.** Se conservan ambos estados sin resolverlos. **No** se modifica el documento original de I2.
+- **Estado: ABIERTA.**
+
+### D-02 · I5 y su adenda numérica
+
+- **Asunto.** El documento principal de I5 está **aprobado documentalmente**, mientras que la adenda numérica (tres revisiones en el LAB) sigue **pendiente de aprobación humana**. Son dos estados distintos que no deben confundirse.
+- **Fuentes.** I5: [README L18] [I5 §8.3, L349–351]. Adendas @ `17f9906`: `PROPUESTA` [L5] «propuesta documental pendiente de aprobación»; `SEGUNDA` [L5] ídem; `TERCERA` [L5] «listo para someter a aprobación documental. Las políticas propuestas aún requieren aprobación humana» y [L82] «la aprobación efectiva y la implementación siguen pendientes. Sin validación experimental». CR-01.2 las registra como antecedentes pendientes que **no** cierran sus D-05, D-06 ni D-07. [CR-01.2 §8, L116–121]
+- **Tratamiento.** Se declaran ambos estados por separado. Las fórmulas y reglas de las adendas **no** forman parte del contrato normativo vigente hasta aprobación humana.
+- **Estado: PENDIENTE de aprobación humana.**
+
+### D-03 · `log_ratio_geom` y `logit_mask`
+
+- **Asunto.** No atribuir a ambos el mismo riesgo AM–GM. El **veto multiplicativo AM–GM** corresponde a `log_ratio_geom`: por la desigualdad aritmético-geométrica, un único `r_k → 0` veta el producto y arriesga borrar consonantes, respiraciones o colas. El riesgo de `logit_mask` es **diferente**: doble saturación simétrica (`η_k → ±∞` en ambos extremos) condicionada fuertemente por el piso `ε_floor` del clamp. [I5 §1.2.6, L147–150]
+- **Alcance de la prohibición.** I5 **no** prohíbe `log_ratio_geom`: su §5.3.2 propone expresamente «exploración acotada de ratios / log-ratios con piso en `branch_sdi` vs `branch_sdv`». La prohibición estricta pertenece únicamente a I6 §2.2 dentro de H1/H2/H3. [I5 §5.3.2, L270] [V2-04, L136] [V2-03, L88] [I6 §2.2, L159–162]
+- **Tratamiento.** No extender automáticamente recomendaciones de I5 a representaciones que la investigación no haya autorizado expresamente; no confundir la exploración acotada con autorización de producción.
+- **Estado: ABIERTA como advertencia de lectura.**
+
+### D-04 · I3 y validación sintética
+
+- **Asunto.** El piloto sintético de C3 (56 PASS acumulados: 48 iniciales + 8 complementarios, con 1 FAIL histórico `D06` de metadatos RIFF/PEAK con muestras idénticas) y la validación sintética de C1 (34 PASS) **no demuestran integración, funcionamiento con audio real ni calidad perceptual**.
+- **Fuentes.** [V2-02, L14] (C1: «Integración en motor de producción, MVSEP real y evaluación perceptual con música real: `NOT_EXECUTED` / `NOT_EVALUATED`») [V2-02, L144] (C3: «No integrado en motor principal; audio real y escucha: `NOT_EXECUTED`») [I3 §8.1, L443] (la aprobación documental «no implica validación auditiva ni experimental»).
+- **Tratamiento.** El piloto se registra como validación sintética acotada a su alcance; no se presenta como validación de I3 en producción ni como evidencia perceptual.
+- **Estado: conservada como restricción de interpretación.**
+
+### D-05 · I4 y sus precondiciones
+
+- **Asunto.** No unificar artificialmente los requisitos de **cardinalidad**, **identificabilidad** y **parametrización** de todos los métodos estadísticos de I4: cada familia tiene precondiciones propias (por ejemplo, `D_cal` con referencia solo en los submodos calibrados; 3CH exige `K ≥ 3` con NNLS en `K ≥ 4` y queda subdeterminado bajo errores correlacionados; los parámetros de cada método se declaran por separado en §6.2).
+- **Fuentes.** [I4 §1.3, L82–104] [I4 §1.4, L107–114] [I4 §2.1, L120–132] [I4 §6.2, L384–401] [I4 §8.2, L453–454]
+- **Tratamiento.** Se conserva la heterogeneidad de precondiciones como propiedad del documento; cualquier consolidación requiere decisión explícita, no esta matriz.
+- **Estado: ABIERTA como restricción de redacción.**
+- **Aviso de numeración.** Este D-05 **no** es el D-05 de CR-01.2 (que trata del dominio y normalización de pesos del voto ponderado). Ver §D.7.
+
+### D-06 · I6 y arquitecturas híbridas
+
+- **Asunto.** H1, H2 y H3 son **propuestas sujetas a evaluación**. No constituyen arquitecturas ganadoras ni autorizaciones de implementación.
+- **Fuentes.** [I6 §0, L29–32] (carácter exploratorio y no obligatorio; parsimonia) [I6 §5.1, L305–310] (ablación obligatoria frente a familias simples) [I6 §8.1, L422–430] (aprobación documental sin validación experimental; C7 `NOT_EXECUTED`) [I6 §8.2, L435] (justificación empírica pendiente) [README L30] (ningún método ganador sin evidencia experimental real).
+- **Tratamiento.** Se conservan como candidatas [P]; ninguna ruta híbrida se declara preferente y `none_single_family` permanece como opción por defecto hasta justificación. [I6 §6.2, L355]
+- **Estado: ABIERTA.**
+- **Aviso de numeración.** Este D-06 **no** es el D-06 de CR-01.2 (que trata de las unidades de `den_eps` en H5-C01). Ver §D.7.
+
+### D.7 · Relación con el registro de CR-01.2
+
+CR-01.2 @ `3b11d63` mantiene su propio registro de doce discrepancias (D-01…D-12) [CR-01.2 §6, L86–104], abierto íntegramente en estado **P**. Este documento no lo modifica ni lo cierra. Correspondencias y avisos de numeración:
+
+| Este documento | CR-01.2 | Relación |
+| :--- | :--- | :--- |
+| D-01 (estado de I2) | D-01 | **Mismo asunto.** |
+| D-02 (adenda I5) | tratado en §8 / C-03 | Complementario: aquí se registra el estado de aprobación de las adendas. |
+| D-03 (log_ratio vs logit) | — | Propio de esta matriz (observación de V2 e I5). |
+| D-04 (piloto sintético I3) | — | Propio de esta matriz. |
+| D-05 (precondiciones I4) | D-05 (**distinto**: pesos del voto) | **Numeración distinta, no confundir.** |
+| D-06 (H1–H3 propuestas) | D-06 (**distinto**: unidades de `den_eps`) | **Numeración distinta, no confundir.** |
+| — | D-02, D-03, D-04, D-07…D-12 | Permanecen abiertos en CR-01.2; este documento no los reproduce ni los altera. |
+
+### D.8 · Hallazgos adicionales (conservados, no resueltos)
+
+- **H-1 · Colisión de numeración.** Las numeraciones D-01…D-06 (este documento), D-01…D-12 (CR-01.2) y las referencias D-05…D-08 de V2 (que apuntan a CR-01.1/CR-01.2) coinciden parcialmente en forma y difieren en contenido. Se documenta para evitar lecturas cruzadas erróneas. No se unifican numeraciones sin autorización.
+- **H-2 · V2 agrupa AM–GM para ambas representaciones.** `V2-03` [L118] afirma que «`log_ratio_geom` y `logit_mask` sufren veto AM-GM», mientras que `V2-04` [L136] atribuye el veto AM–GM solo a `log_ratio_geom` y I5 [L150] describe el riesgo de `logit_mask` como doble saturación dependiente de `ε_floor`. Se conserva la distinción de I5 (D-03) sin corregir unilateralmente ningún documento.
+
+---
+
+## E. Estado de aprobación
+
+### E.1 Los siete estados que deben distinguirse
+
+| # | Estado | Definición operativa |
+| :--- | :--- | :--- |
+| 1 | **Investigación original aprobada** | Cierre documental de la investigación aprobado conforme a la Opción C. |
+| 2 | **Ficha operativa aprobada** | Decisión de diseño (`OWNER_DECISION`) del propietario sobre una ficha C1–C6. |
+| 3 | **Aprobación documental pendiente** | Documento listo o propuesto pero sin aprobación humana efectiva. |
+| 4 | **Validación sintética realizada** | Pruebas sintéticas ejecutadas y cerradas **dentro de su alcance acotado**. |
+| 5 | **Integración no ejecutada** | Ninguna ficha está integrada en motor de producción. |
+| 6 | **Evaluación con audio real no ejecutada** | Sin separaciones ni pruebas sobre audio real. |
+| 7 | **Evaluación perceptual no ejecutada** | Sin escucha humana ni juicio de calidad perceptual. |
+
+### E.2 Mapa por entidad
+
+| Entidad | Estado 1 | Estado 2 | Estado 3 | Estado 4 | Estados 5–7 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **I1** | `aprobado documentalmente` [README L14] | — | — | — | `no ejecutado` / `no evaluado` / `no implementado` [README L14] |
+| **I2** | `aprobado documentalmente` según índice [README L15]; **texto interno conserva estado pendiente → D-01** [I2 L340, L364] | — | — | — | `no ejecutado` / `no evaluado` / `no implementado` [README L15] |
+| **I3** | `aprobado documentalmente` [README L16] [I3 §8.1, L442] | — | — | — | `no ejecutado` / `no evaluado` / `no implementado` [I3 §8.1, L444] |
+| **I4** | `aprobado documentalmente` [README L17] [I4 §8.1, L447] | — | — | — | `no ejecutado` / `no evaluado` / `no implementado` [I4 §8.1, L448] |
+| **I5** | `aprobado documentalmente` [README L18] [I5 §8.3, L350] | — | **adenda numérica pendiente → D-02** | — | `no ejecutado` / `no evaluado` / `no implementado` [I5 §8.3, L351] |
+| **I6** | `aprobado documentalmente` [README L19] [I6 §8.1, L422] | — | — | — | `no ejecutado` / `no evaluado` / `no implementado`; C7 `NOT_EXECUTED` [I6 §8.1, L430] |
+| **Ficha C1** (C1-CR02) | — | aprobada (`OWNER_DECISION`) [V2-02, L14] | — | `34 PASS` en alcance auditado [V2-02, L14] | integración, MVSEP real y percepción: `NOT_EXECUTED` / `NOT_EVALUATED` [V2-02, L14] |
+| **Ficha C2 v0.4** | — | **aprobada documentalmente por Will (`OWNER_DECISION`)** [V2-01, L130] [V2-02, L81] | — | — | D-01 abierta sobre I2 [V2-01, L130] |
+| **Ficha C3 v0.2** | — | aprobada documentalmente (`OWNER_DECISION`) [V2-02, L144] | — | piloto `56 PASS` + 1 FAIL histórico `D06` [V2-02, L144] → **D-04** | «No integrado en motor principal; audio real y escucha: `NOT_EXECUTED`» [V2-02, L144] |
+| **Ficha C4 v0.2** | — | revisión técnica favorable de Cris; **aprobación de Will PENDIENTE** [V2-01, L132] | aprobación pendiente | — | — |
+| **Ficha C5 / C6** | — | ficha operativa **pendiente de consolidación** [V2-01, L133–134] | adendas LAB pendientes (C5) [V2-01, L133] | — | `none_single_family` por defecto; C7 `NOT_EXECUTED` (C6) [V2-01, L134] |
+
+### E.3 Reglas de no conversión
+
+1. Aprobación **documental** de una investigación o ficha ≠ aprobación de implementación, integración ni ejecución. [README L15–19] [I3 §8.1, L443]
+2. Validación **sintética** (34/56 PASS) ≠ funcionamiento con audio real ≠ calidad perceptual. → D-04.
+3. Aprobación del **documento principal** de I5 ≠ aprobación de su adenda numérica. → D-02.
+4. Estado del **índice** ≠ estado del **texto interno** cuando difieren: se conservan ambos. → D-01.
+5. Una arquitectura **candidata** (H1–H3) ≠ arquitectura ganadora. → D-06.
+6. Un método **documentado** como viable no está validado experimentalmente por estar documentado.
+7. Ninguna discrepancia abierta se convierte en decisión de diseño por esta matriz.
+
+---
+
+## F. Alcance, limitaciones y confirmaciones
+
+**Ejecutado:** lectura y verificación de las fuentes fijadas por SHA (README + I1–I6 @ `9025a4e9`; CR-01.2 @ `3b11d63`; informes V2 @ `d2cf9bb`; adendas @ `17f9906`); consolidación documental en este único archivo; registro de discrepancias sin cerrarlas.
+
+**NOT_EXECUTED (por diseño y por restricción):**
+- `NOT_EXECUTED` — modificación de los seis documentos originales, de CR-01.2, de los informes V2 o de las adendas.
+- `NOT_EXECUTED` — cambios de código, implementación de algoritmos o modificación de motores.
+- `NOT_EXECUTED` — pruebas sintéticas, de estrés, de regresión o cualquier ejecución de audio/WAV.
+- `NOT_EXECUTED` — ejecución de motores de separación o experimentos E1–E3.
+- `NOT_EXECUTED` — elaboración de las fichas C1–C6 u otros documentos de arquitectura (a la espera de nuevas instrucciones).
+- `NOT_EXECUTED` — merges, pull requests, cherry-picks, resets ni force-push.
+
+**Límites de este documento:** V0.1 es una consolidación de referencia para la dirección técnica. Su publicación no significa aprobación técnica: queda pendiente la auditoría independiente de Cris sobre contenido y trazabilidad, y solo después se decidirá si pasa a CodeRabbit para una segunda auditoría. La aprobación final corresponde a Will.
