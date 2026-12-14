@@ -1534,7 +1534,17 @@ consolidar dependencias y completar las etapas posteriores.
 
 **Decisión del propietario:** Core-5 como referencia condicionada. **Propuesta de Cris:** uso inicial
 
-<!-- /coderabbit-ai-generated:v1 --> `independent_lr`, selección de familias y organización de casos futuros. **Decisiones abiertas:** modelos y stems, valores calibrados, relación entre objetivo geométrico y priors de Weiszfeld, política de empate Tukey, parada conjunta, piso absoluto de silencio, alcance de `epsilon_amp`, aplicabilidad de tolerancias C1, soporte Tukey complejo y formato operativo de informes. Las reglas concretas ya fijadas por I2 no se vuelven a abrir bajo la etiqueta genérica «fallbacks pendientes».
+<!-- /coderabbit-ai-generated:v1 --> `independent_lr`, selección de familias y organización de casos futuros. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82f049fca53fed823150eb4452cce638cd5e3221176aca72e0bcf444b8eb70e0 -->
+
+**Decisión ya registrada:** arquitectura Core-5, modelos, identificadores y funciones instrumentales o vocales esperadas, conforme a lo comunicado y acordado por el propietario; la elección entre MelBand 11 y 4 permanece pendiente.
+
+**Pendiente de verificación:** compatibilidad efectiva de cada configuración, identificadores y etiquetas reales del catálogo MVSEP, defaults del proveedor, correspondencia con el Mix y admisión de cada guía.
+
+**Decisiones abiertas:** valores calibrados, relación entre objetivo geométrico y priors de Weiszfeld, política de empate Tukey, parada conjunta, piso absoluto de silencio, alcance de `epsilon_amp`, aplicabilidad de tolerancias C1, soporte Tukey complejo y formato operativo de informes.
+
+<!-- /coderabbit-ai-generated:v1 --> Las reglas concretas ya fijadas por I2 no se vuelven a abrir bajo la etiqueta genérica «fallbacks pendientes».
 
 <!-- /coderabbit-ai-generated:v1 -->
 
