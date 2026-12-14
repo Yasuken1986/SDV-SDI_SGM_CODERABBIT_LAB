@@ -1,0 +1,1050 @@
+{
+  "base": "824543bf023cea2aa84c238b10e08e3d51439922",
+  "module_sha256": "79e5a75fa54b3a78f6fd0382d7295d8b305a7130107525b5b347efaebaa3c563",
+  "environment": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0",
+    "libsndfile": "1.2.2",
+    "platform": "Linux-6.18.56-x86_64-with-glibc2.43"
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "expected": "Registro completo, dos v\u00edas y cotejo de identidad y respaldos",
+      "runs": [
+        {
+          "report": "A01/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "PASS_LIMITED",
+              "variant": "avg_wave"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "projected_oracle_max_pcm_lsb": 0.6666666666669698,
+      "status": "PASS"
+    },
+    {
+      "id": "B01",
+      "expected": {
+        "sdv": "SHA-256 no coincide",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B01/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "sdv0-req.json: SHA-256 no coincide"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B02",
+      "expected": {
+        "sdv": "contenido de la respuesta no coincide",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B02/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "el contenido de la respuesta no coincide con trabajo, modelo, configuraci\u00f3n, etiqueta, rol o SHA"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B03",
+      "expected": {
+        "sdv": "la revisi\u00f3n no corresponde",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B03/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "la revisi\u00f3n no corresponde al Mix, trabajo, modelo, configuraci\u00f3n o salida"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B04",
+      "expected": {
+        "sdv": "la revisi\u00f3n no corresponde",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B04/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "la revisi\u00f3n no corresponde al Mix, trabajo, modelo, configuraci\u00f3n o salida"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B05",
+      "expected": {
+        "sdv": "la revisi\u00f3n no corresponde",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B05/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "la revisi\u00f3n no corresponde al Mix, trabajo, modelo, configuraci\u00f3n o salida"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B06",
+      "expected": {
+        "sdv": "la revisi\u00f3n no corresponde",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B06/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "la revisi\u00f3n no corresponde al Mix, trabajo, modelo, configuraci\u00f3n o salida"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B07",
+      "expected": {
+        "sdv": "la revisi\u00f3n no corresponde",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B07/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "la revisi\u00f3n no corresponde al Mix, trabajo, modelo, configuraci\u00f3n o salida"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B08",
+      "expected": {
+        "sdv": "la revisi\u00f3n no corresponde",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B08/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "la revisi\u00f3n no corresponde al Mix, trabajo, modelo, configuraci\u00f3n o salida"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B09",
+      "expected": {
+        "sdv": "la revisi\u00f3n no corresponde",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B09/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "la revisi\u00f3n no corresponde al Mix, trabajo, modelo, configuraci\u00f3n o salida"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B10",
+      "expected": {
+        "sdv": "sin revisi\u00f3n independiente para solicitud",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B10/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "sin revisi\u00f3n independiente para solicitud, respuesta y descarga"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B11",
+      "expected": {
+        "sdv": "SHA-256 no coincide",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "B11/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "sdv0-support.json: SHA-256 no coincide"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C01",
+      "expected": {
+        "sdv": "falta el registro externo",
+        "sdi": "falta el registro externo"
+      },
+      "runs": [
+        {
+          "report": "C01/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "falta el registro externo de revisi\u00f3n independiente"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "falta el registro externo de revisi\u00f3n independiente"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C02",
+      "expected": {
+        "sdv": "no se puede resolver",
+        "sdi": "no se puede resolver"
+      },
+      "runs": [
+        {
+          "report": "C02/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "no se puede resolver el registro externo de revisi\u00f3n"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "no se puede resolver el registro externo de revisi\u00f3n"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C03",
+      "expected": {
+        "sdv": "JSON ilegible",
+        "sdi": "JSON ilegible"
+      },
+      "runs": [
+        {
+          "report": "C03/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "registro externo de revisi\u00f3n: JSON ilegible"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "registro externo de revisi\u00f3n: JSON ilegible"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C04",
+      "expected": {
+        "sdv": "lista reviews",
+        "sdi": "lista reviews"
+      },
+      "runs": [
+        {
+          "report": "C04/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "registro de revisi\u00f3n: se requiere versi\u00f3n 1 y lista reviews"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "registro de revisi\u00f3n: se requiere versi\u00f3n 1 y lista reviews"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C05",
+      "expected": {
+        "sdv": "reviewer_id",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "C05/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "reviewer_id: texto obligatorio"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C06",
+      "expected": {
+        "sdv": "directorio separado",
+        "sdi": "directorio separado"
+      },
+      "runs": [
+        {
+          "report": "C06/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "el registro y sus respaldos requieren un directorio separado del caso"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "el registro y sus respaldos requieren un directorio separado del caso"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C07",
+      "expected": {
+        "sdv": "manifiesto requiere",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "C07/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "manifiesto requiere lista estimates"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C08",
+      "expected": {
+        "sdv": "entrada duplicada",
+        "sdi": "entrada duplicada"
+      },
+      "runs": [
+        {
+          "report": "C08/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "registro de revisi\u00f3n: entrada duplicada para los artefactos"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "registro de revisi\u00f3n: entrada duplicada para los artefactos"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "D01",
+      "expected": {
+        "sdv": null,
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "D01/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "PASS_LIMITED",
+              "variant": "avg_wave"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "D02",
+      "expected": {
+        "sdv": "timeline_bounds",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "D02/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "timeline_bounds: se esperaba un objeto"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "D03",
+      "expected": {
+        "sdv": "metadatos revisados no coinciden",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "D03/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "los metadatos revisados no coinciden con la cabecera comprobada"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "D04",
+      "expected": {
+        "sdv": "timeline_continuity",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "D04/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "revisi\u00f3n independiente: control insuficiente o contradictorio: timeline_continuity"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "D05",
+      "expected": {
+        "sdv": "processing_history",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "D05/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "revisi\u00f3n independiente: control insuficiente o contradictorio: processing_history"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "E01",
+      "expected": {
+        "sdv": "sin revisi\u00f3n independiente",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "E01/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "sin revisi\u00f3n independiente para solicitud, respuesta y descarga"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "E02",
+      "expected": {
+        "sdv": null,
+        "sdi": "sin revisi\u00f3n independiente"
+      },
+      "runs": [
+        {
+          "report": "E02/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "PASS_LIMITED",
+              "variant": "avg_wave"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "sin revisi\u00f3n independiente para solicitud, respuesta y descarga"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "E03",
+      "expected": {
+        "sdv": "SHA-256 no coincide",
+        "sdi": "SHA-256 no coincide"
+      },
+      "runs": [
+        {
+          "report": "E03/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "mix.wav: SHA-256 no coincide"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "mix.wav: SHA-256 no coincide"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "E04",
+      "expected": {
+        "sdv": "profile debe ser",
+        "sdi": "profile debe ser"
+      },
+      "runs": [
+        {
+          "report": "E04/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "profile debe ser core4 o custom"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "profile debe ser core4 o custom"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "F01",
+      "expected": {
+        "sdv": null,
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "F01/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "PASS_LIMITED",
+              "variant": "avg_wave"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "F02",
+      "expected": {
+        "sdv": "mismos cuatro trabajos",
+        "sdi": "mismos cuatro trabajos"
+      },
+      "runs": [
+        {
+          "report": "F02/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "Core-4: las ramas no acreditan los mismos cuatro trabajos"
+            },
+            "sdi": {
+              "status": "BLOCKED",
+              "reason": "Core-4: las ramas no acreditan los mismos cuatro trabajos"
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "F03",
+      "expected": {
+        "sdv": "Core-4 exige cuatro",
+        "sdi": null
+      },
+      "runs": [
+        {
+          "report": "F03/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "BLOCKED",
+              "reason": "Core-4 exige cuatro estimaciones por rama"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "F04",
+      "expected": "Perturbaci\u00f3n solo de L cambia L y conserva R bit a bit en ambas v\u00edas",
+      "runs": [
+        {
+          "report": "F04/ref/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "PASS_LIMITED",
+              "variant": "avg_wave"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.6827891213301507e-16,
+                  "normalized_max": 4.547473508864641e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        },
+        {
+          "report": "F04/left/out/report.json",
+          "branches": {
+            "sdv": {
+              "status": "PASS_LIMITED",
+              "variant": "avg_wave"
+            },
+            "sdi": {
+              "status": "PASS_LIMITED",
+              "variant": "projected_real",
+              "roundtrip": {
+                "L": {
+                  "relative_rms": 1.5564458868240982e-16,
+                  "normalized_max": 3.9101233954124173e-16
+                },
+                "R": {
+                  "relative_rms": 1.6393295996477568e-16,
+                  "normalized_max": 3.410605131648481e-16
+                }
+              }
+            }
+          }
+        }
+      ],
+      "channels": {
+        "sdv": {
+          "left_changed_frames": 510,
+          "right_sha256": [
+            "2b786ce3895416af086da7b44aa2cf6cbdba5e4839ed6bfa662417e7eb9c4306",
+            "2b786ce3895416af086da7b44aa2cf6cbdba5e4839ed6bfa662417e7eb9c4306"
+          ]
+        },
+        "sdi": {
+          "left_changed_frames": 510,
+          "right_sha256": [
+            "16b82de0e5e3082309e421a95eb76094e4095c8470957aae31ae9d4308df0c55",
+            "16b82de0e5e3082309e421a95eb76094e4095c8470957aae31ae9d4308df0c55"
+          ]
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "id": "F05",
+      "expected": "AST de las f\u00f3rmulas, est\u00e9reo, STFT y Core-4 igual a la revisi\u00f3n anterior",
+      "unchanged_definitions": [
+        "window",
+        "Transform",
+        "waveform",
+        "render_branch",
+        "encode",
+        "audio",
+        "paired_jobs"
+      ],
+      "status": "PASS"
+    }
+  ]
+}
