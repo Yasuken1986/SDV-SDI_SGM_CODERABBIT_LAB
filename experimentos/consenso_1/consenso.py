@@ -6,6 +6,7 @@ import json
 import math
 import re
 import shutil
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -20,11 +21,10 @@ CORE4 = {
 }
 SUBTYPES = {"PCM_16", "PCM_24", "FLOAT"}
 ROLES = {"sdv": "instrumental", "sdi": "vocal"}
-TEMPORAL = {"cuts", "shifts", "silence_removal", "other_temporal_changes"}
-# Only independently authenticated provider artifacts reviewed out of band belong
-# here. A case manifest cannot add trust. No MVSEP evidence has been verified.
-APPROVED_MVSEP_ORIGINS = {}
-APPROVED_TEMPORAL_SOURCES = {}
+REVIEW_CHECKS = (
+    "request_origin", "response_and_download_origin", "timeline_bounds",
+    "timeline_continuity", "processing_history",
+)
 RMS_LIMIT = 1e-6
 PEAK_LIMIT = 1e-5
 
@@ -171,47 +171,64 @@ def artifact_fields(root, record, fields, label):
     return observed, digest(packet), locators
 
 
-def origin_evidence(request_sha, response_sha):
-    """Require an out-of-band origin review pinned to both artifact hashes."""
-    approval = APPROVED_MVSEP_ORIGINS.get((request_sha, response_sha))
-    require(approval is not None,
-            "solicitud y respuesta sin origen MVSEP acreditado independientemente")
-    approval = mapping(approval, "aprobación independiente de origen")
-    return {key: field(approval, key) for key in (
-        "request_origin_reference", "response_origin_reference", "approval_reference"
-    )}
+def read_reviews(path, case_root):
+    """Read the registry selected by the trusted caller, never by a case."""
+    require(path is not None, "falta el registro externo de revisión independiente")
+    try:
+        source = Path(path).resolve(strict=True)
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise Blocked("no se puede resolver el registro externo de revisión") from exc
+    require(not source.is_relative_to(case_root)
+            and not case_root.is_relative_to(source.parent) and source.is_file(),
+            "el registro y sus respaldos requieren un directorio separado del caso")
+    raw = source.read_bytes()
+    registry = parse(raw, "registro externo de revisión")
+    entries = registry.get("reviews")
+    require(type(registry.get("version")) is int and registry.get("version") == 1
+            and isinstance(entries, list), "registro de revisión: se requiere versión 1 y lista reviews")
+    indexed = {}
+    for item in entries:
+        review = mapping(item, "entrada del registro de revisión")
+        key = tuple(field(review, name) for name in
+                    ("request_sha256", "response_sha256", "download_sha256"))
+        require(all(re.fullmatch(r"[0-9a-f]{64}", value) for value in key),
+                "registro de revisión: SHA-256 inválido")
+        require(key not in indexed, "registro de revisión: entrada duplicada para los artefactos")
+        indexed[key] = review
+    return source.parent, digest(raw), indexed
 
 
-def temporal_evidence(root, record, binding, info, packet_hashes, artifact_locators):
-    descriptor = mapping(record.get("temporal_source"), "fuente temporal del proveedor")
-    _, raw = local_bytes(root, descriptor)
-    sha = digest(raw)
-    approval = APPROVED_TEMPORAL_SOURCES.get(
-        (packet_hashes["request"], packet_hashes["response"], sha)
-    )
-    require(approval is not None, "sin evidencia temporal del proveedor acreditada independientemente")
-    approval = mapping(approval, "aprobación temporal")
-    approved_artifact_locators = mapping(approval.get("artifact_locators"),
-                                         "localizadores de procedencia revisados")
-    require(config_identity(artifact_locators) == config_identity(approved_artifact_locators),
-            "los localizadores de procedencia no coinciden con los revisados")
-    document = parse(raw, "original temporal del proveedor")
-    geometry = {key: info[key] for key in ("sample_rate", "frames", "duration_seconds")}
-    fields = {**binding, **geometry, **dict.fromkeys(TEMPORAL, False)}
-    locators = mapping(approval.get("locators"), "localizadores temporales revisados")
-    observed = select_fields(document, locators, fields, "fuente temporal")
-    for key in ("mix_sha256", "download_sha256"):
-        observed[key] = field(observed, key).lower()
-    observed["duration_seconds"] = number(observed["duration_seconds"], "duration_seconds")
-    require(config_identity(observed) == config_identity(fields),
-            "la fuente del proveedor no acredita identidad, geometría y ausencia de alteraciones")
-    return {"file_path": field(descriptor, "file_path"), "sha256": sha,
-            "approval_reference": field(approval, "approval_reference"),
-            "locators": locators,
-            "observed": {key: observed[key] for key in sorted(TEMPORAL)}}
+def operational_review(reviews, packet_hashes, binding, info, locators):
+    root, registry_sha, indexed = reviews()
+    review = indexed.get((packet_hashes["request"], packet_hashes["response"],
+                          binding["download_sha256"]))
+    require(review is not None, "sin revisión independiente para solicitud, respuesta y descarga")
+    identity = {key: field(review, key) for key in
+                ("reviewer_id", "review_reference", "reviewed_at")}
+    approved = mapping(review.get("binding"), "identidad revisada")
+    require(config_identity(approved) == config_identity(binding),
+            "la revisión no corresponde al Mix, trabajo, modelo, configuración o salida")
+    require(config_identity(mapping(review.get("artifact_locators"), "localizadores revisados"))
+            == config_identity(locators), "los localizadores no coinciden con los revisados")
+    geometry = {key: info[key] for key in ("channels", "sample_rate", "frames",
+                                          "duration_seconds", "format", "subtype")}
+    reviewed_geometry = mapping(review.get("geometry"), "metadatos revisados")
+    require(config_identity(reviewed_geometry) == config_identity(geometry),
+            "los metadatos revisados no coinciden con la cabecera comprobada")
+    checks = mapping(review.get("checks"), "controles independientes")
+    verified = {}
+    for name in REVIEW_CHECKS:
+        check = mapping(checks.get(name), name)
+        require(check.get("result") == "consistent",
+                f"revisión independiente: control insuficiente o contradictorio: {name}")
+        descriptor = mapping(check.get("artifact"), f"{name}: artefacto de respaldo")
+        _, data = local_bytes(root, descriptor)
+        verified[name] = {"artifact_sha256": digest(data), "result": "consistent",
+                          "reference": field(check, "reference")}
+    return {"registry_sha256": registry_sha, **identity, "geometry": geometry, "checks": verified}
 
 
-def evidence(root, row, info, mix, role):
+def evidence(root, row, info, mix, role, reviews):
     """Extract claims from the checked artifact bytes, never from copied values."""
     _, raw = local_bytes(root, mapping(row.get("evidence"), "evidence"))
     record = parse(raw, "registro de referencias")
@@ -244,17 +261,16 @@ def evidence(root, row, info, mix, role):
             "el contenido de la solicitud no coincide con el Mix, trabajo, modelo y configuración declarados")
     require(config_identity(response) == config_identity({**common, "output": out}),
             "el contenido de la respuesta no coincide con trabajo, modelo, configuración, etiqueta, rol o SHA")
-    origin = origin_evidence(request_sha, response_sha)
     packet_hashes = {"request": request_sha, "response": response_sha}
-    binding = {"mix_sha256": mix["sha256"], "job_id": job, "source_output_name": name,
+    binding = {**common, "mix_sha256": mix["sha256"], "source_output_name": name,
                "download_sha256": info["sha256"], "role": role}
     locators = {"request": request_locators, "response": response_locators,
                 "response_output": output_locators}
-    support = temporal_evidence(root, record, binding, info, packet_hashes, locators)
+    review = operational_review(reviews, packet_hashes, binding, info, locators)
     return {"record_sha256": digest(raw), "artifacts_sha256": packet_hashes,
-            "artifact_locators": locators, "origin_support": origin,
-            "mix_sha256": mix["sha256"], "role": role, "temporal_support": support,
-            "temporal": support["observed"], "model": model, "mvsep_config": request["mvsep_config"],
+            "artifact_locators": locators, "operational_review": review,
+            "mix_sha256": mix["sha256"], "role": role,
+            "model": model, "mvsep_config": request["mvsep_config"],
             "job_id": job, "source_output_name": name}
 
 
@@ -274,7 +290,7 @@ def duplicates(manifests):
     return {branch for owners in keys.values() if len(owners) > 1 for branch in owners}
 
 
-def load_branch(root, rows, branch, profile, mix):
+def load_branch(root, rows, branch, profile, mix, reviews):
     require(len(rows) >= 2, "se requieren al menos dos estimaciones por rama")
     if profile == "core4":
         require(len(rows) == 4, "Core-4 exige cuatro estimaciones por rama")
@@ -289,7 +305,7 @@ def load_branch(root, rows, branch, profile, mix):
         require(info["sha256"] != mix["sha256"], f"{name}: coincide con el Mix Original")
         require(all(info[key] == mix[key] for key in ("sample_rate", "frames", "duration_seconds")),
                 f"{name}: frecuencia, frames o duración distintos del Mix")
-        link = evidence(root, row, info, mix, ROLES[branch])
+        link = evidence(root, row, info, mix, ROLES[branch], reviews)
         entries.append({"id": name, "file_path": field(row, "file_path"),
                         "audio": info, "provenance": link})
         guides.append(data)
@@ -469,14 +485,14 @@ def correlate(values):
     return float(np.dot(a, b) / denom) if denom else None
 
 
-def render(config_path, output_dir):
+def render(config_path, output_dir, *, trusted_review_path=None):
     """Render to a new directory; no network calls or in-place writes."""
     target = Path(output_dir)
     report = {"profile": None, "configuration_sha256": None, "mix_original": None,
               "branches": {branch: {"status": "NOT_EXECUTED"} for branch in ROLES},
               "validation": {"synthetic_tests": "NOT_EXECUTED", "real_audio": "NOT_EXECUTED",
                              "C7": "NOT_EXECUTED"},
-              "alignment_limit": "Acreditación documental, no medición acústica independiente."}
+              "alignment_limit": "Acreditación operativa de la línea temporal; no garantiza alineación acústica perfecta."}
     loaded, manifests, branch_configs = {}, {}, {}
     profile, mix, info = None, None, None
     try:
@@ -512,12 +528,16 @@ def render(config_path, output_dir):
                 state["configuration"] = branch_configs[branch]
             except (Blocked, OSError) as exc:
                 state.update(status="BLOCKED", reason=str(exc))
+    @cache
+    def reviews():
+        return read_reviews(trusted_review_path, root)
+
     repeated = duplicates(manifests)
     for branch, rows in manifests.items():
         state = report["branches"][branch]
         try:
             require(branch not in repeated, "ID o SHA-256 repetido dentro o entre manifiestos")
-            entries, guides = load_branch(root, rows, branch, profile, info)
+            entries, guides = load_branch(root, rows, branch, profile, info, reviews)
             state["inputs"] = entries
             state["weights_shared_lr"] = [1 / len(entries)] * len(entries)
             loaded[branch] = (entries, guides)
