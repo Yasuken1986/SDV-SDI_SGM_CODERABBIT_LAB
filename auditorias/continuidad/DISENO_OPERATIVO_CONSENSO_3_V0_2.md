@@ -1,5 +1,9 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d6908ea9d24d4e5718aed677d461ed5cc46d11f381b890360642f8eb964ac923 -->
+
 SDV-SDI_SGM — Diseño operativo del Consenso 3
 
 Investigación 3: Consensos adaptativos y selección de estimaciones
@@ -625,7 +629,7 @@ No se reabrirá el piloto por motivos cosméticos ni se repetirán sus pruebas s
 | --- | --- |
 | Investigación 3 | Aprobada documentalmente |
 | Piloto anterior | Resultados históricos limitados a los casos auditados |
-| Diseño operativo C3 v0.1 | Propuesto; pendiente de revisión independiente |
+| Diseño operativo C3 v0.2 | Borrador; pendiente de revisión independiente |
 | Arquitectura de modelos C3 | Pendiente de verificación y aprobación |
 | Implementación C3 definitiva | NOT_EXECUTED |
 | Nuevas pruebas sintéticas | NOT_EXECUTED |
@@ -638,4 +642,6 @@ Esta ficha no autoriza cambios de código, ejecución, separaciones, pruebas ni 
 
 ---
 
-Fin del Diseño Operativo C3 v0.1 — Propuesta para revisión independiente.
+Fin del Diseño Operativo C3 v0.2
+
+<!-- /coderabbit-ai-generated:v1 -->
