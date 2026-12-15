@@ -32,7 +32,7 @@ def selectors(obj):
 
 
 class Fixture:
-    def __init__(self, root, *, change_left=False, change_sdv=False):
+    def __init__(self, root, *, change_left=False, change_sdv=False, spectral=False):
         self.root = root
         self.case, self.trust = root / "case", root / "trust"
         self.case.mkdir(parents=True)
@@ -63,6 +63,13 @@ class Fixture:
                 median = 0.4 if branch == "sdv" else 0.6
                 ratio = [2, 0.1, median, 0.2, 0.85][i]
                 values = self.mix * (ratio + (0.07 if branch == "sdi" and i != 2 else 0))
+                if spectral:
+                    tones = np.column_stack((np.sin((0.5 + 0.13 * i) * t + i),
+                                             np.cos((0.7 + 0.17 * i) * t - i)))
+                    values = ([-0.9, 1.8, 0.38, 0.42, 0.46][i] * self.mix
+                              + 0.13 * np.roll(self.mix, i + 1, axis=0) + 0.09 * tones)
+                    if branch == "sdi":
+                        values *= 0.7
                 if branch == "sdv" and i == 2:
                     if change_left or change_sdv:
                         values[:, 0] *= 1.25
@@ -148,6 +155,12 @@ class TestC2(unittest.TestCase):
             state = report["branches"][branch]
             self.assertEqual(state["status"], "PASS_LIMITED")
             self.assertEqual(state["K"], 5)
+            inputs = state["inputs"]
+            for values in ({entry["id"] for entry in inputs},
+                           {entry["audio"]["sha256"] for entry in inputs},
+                           {entry["provenance"]["model"]["model_id"] for entry in inputs},
+                           {entry["provenance"]["job_id"] for entry in inputs}):
+                self.assertEqual(len(values), 5)
             self.assertTrue(state["stft_geometry"]["cola"] and state["stft_geometry"]["nola"])
             self.assertEqual(state["stft_geometry"]["crop_frames"], N)
             self.assertEqual(set(state["roundtrip"]), {"L", "R"})
@@ -170,6 +183,82 @@ class TestC2(unittest.TestCase):
             self.assertTrue(np.any(base.samples("sdv")[:, 0] != fixture.samples("sdv")[:, 0]))
             self.assertEqual(np.array_equal(base.samples("sdv")[:, 1], fixture.samples("sdv")[:, 1]),
                              name == "left")
+
+    def test_duplicados_internos_bloquean_solo_la_rama_afectada(self):
+        for key, expected in (("id", "ID repetido"), ("sha256", "SHA-256 de audio repetido")):
+            with self.subTest(key=key):
+                f = Fixture(self.root / key)
+                first, second = f.rows["sdv"][:2]
+                second[key] = first[key]
+                if key == "sha256":
+                    second["file_path"] = first["file_path"]
+                    second["sha256"] = first["sha256"].upper()
+                # Exercise the admission guard itself, independently of the
+                # preliminary comparison of declared hashes.
+                with patch.object(c2.c1, "duplicates", return_value=set()):
+                    self.assert_blocked_sdv(f, expected)
+
+    def test_hash_compartido_entre_ramas_bloquea_ambas(self):
+        f = Fixture(self.root / "shared")
+        first = f.rows["sdv"][0]
+        f.rows["sdi"][0].update(file_path=first["file_path"], sha256=first["sha256"].upper())
+        report = f.run()
+        self.assertEqual(report["status"], "BLOCKED")
+        for branch in ("sdv", "sdi"):
+            state = report["branches"][branch]
+            self.assertEqual(state["status"], "BLOCKED")
+            self.assertIn("SHA-256 repetido", state["reason"])
+            self.assertFalse((f.out / (branch.upper() + ".wav")).exists())
+
+    def test_flujo_espectral_con_oraculo_dft(self):
+        f = Fixture(self.root / "spectral", spectral=True)
+        with patch.object(c2, "median_mask", wraps=c2.median_mask) as aggregate:
+            report = f.run()
+        self.assertEqual(report["status"], "PASS_LIMITED")
+        calls = iter(aggregate.call_args_list)
+        for branch in ("sdv", "sdi"):
+            guides = [sf.read(f.case / row["file_path"], always_2d=True)[0] for row in f.rows[branch]]
+            config = f.cfg["branch_" + branch]["config"]
+            n, hop = (config["stft_params"][key] for key in ("n_fft", "hop_length"))
+            dft = np.exp(-2j * np.pi * np.outer(np.arange(n), np.arange(n)) / n)
+            window = np.sin(np.pi * np.arange(n) / n)
+            expected = np.empty_like(f.mix)
+            below, above, varying, different_from_mean = False, False, False, False
+            for channel in range(2):
+                mix = np.pad(f.mix[:, channel].astype(float), n)
+                stems = np.array([np.pad(g[:, channel], n) for g in guides])
+                acc, coverage = np.zeros_like(mix), np.zeros_like(mix)
+                for start in range(0, len(mix) - n + 1, hop):
+                    sl = slice(start, start + n)
+                    x = dft @ (mix[sl] * window)
+                    s = (stems[:, sl] * window) @ dft.T
+                    raw = (s * x.conj()).real / (x.real**2 + x.imag**2 + config["epsilon"])
+                    masks = np.maximum(0, np.minimum(1, raw))
+                    # Exclude numerically empty bins of the direct DFT when
+                    # comparing the two transforms near zero Mix energy.
+                    half = slice(0, n // 2 + 1)
+                    active = np.abs(x[half]) > 1e-6
+                    observed = np.asarray(next(calls).args[0])
+                    self.assertTrue(np.all((observed >= 0) & (observed <= 1)))
+                    np.testing.assert_allclose(observed[:, active], masks[:, half][:, active], atol=2e-8,
+                                               rtol=0)
+                    median = np.sort(masks, axis=0)[2]
+                    below |= bool(np.any(raw[:, half][:, active] < 0))
+                    above |= bool(np.any(raw[:, half][:, active] > 1))
+                    if active.any():
+                        varying |= bool(np.ptp(median[half][active]) > 0.1)
+                    different_from_mean |= bool(np.any(np.abs(median - masks.mean(axis=0)) * np.abs(x) > 0.01))
+                    acc[sl] += (dft.conj().T @ ((1 - median) * x)).real / n * window
+                    coverage[sl] += window**2
+                expected[:, channel] = acc[n:n+N] / coverage[n:n+N]
+            self.assertTrue(below and above and varying and different_from_mean)
+            self.assertEqual(report["branches"][branch]["stft_geometry"]["crop_frames"], N)
+            np.testing.assert_allclose(f.samples(branch), expected, atol=1e-7, rtol=0)
+        self.assertIsNone(next(calls, None))
+        repeated = self.root / "spectral-repeated"
+        self.assertEqual(f.read_run(repeated)["status"], "PASS_LIMITED")
+        for branch in ("sdv", "sdi"):
+            np.testing.assert_array_equal(f.samples(branch), f.samples(branch, repeated))
 
     def assert_blocked_sdv(self, fixture, reason):
         report = fixture.run()

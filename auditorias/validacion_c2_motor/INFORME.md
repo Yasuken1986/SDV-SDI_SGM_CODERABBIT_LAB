@@ -35,4 +35,21 @@ Se usó Python 3.14.4, NumPy 2.5.5, SoundFile 0.14.0 y libsndfile 1.2.2. [Log co
 
 `PASS` confirma una aserción de prueba o una guarda concreta; `PASS_LIMITED` indica que el flujo local concluyó, sin validar autenticidad acústica o percepción. `FAIL` corresponde a una aserción incumplida. `BLOCKED` indica precondición o comprobación fallida en el motor y puede ser el resultado esperado de un caso sintético. Audio real, MVSEP, descarga o ejecución de modelos, evaluación perceptual y C7: **NOT_EXECUTED**.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:528669cdb497e8b42cb5ca2563362496d8cd15ad3dc954460902a4cf73942cae -->
+
 La mediana puede suprimir un detalle legítimo presente en solo una o dos estimaciones. Con tres ceros, los otros dos valores positivos no cambian la mediana. Es una limitación del estimador, no una decisión acústica ni una corrección automática. Pendiente de auditoría independiente; la validación sintética no selecciona un método ganador.
+
+## Correcciones de auditoría sobre fe8ea01
+
+Base exacta: `fe8ea014a70b4cf22942af7e3049c672fa7fedde`. Cada rama exige cinco IDs, cinco SHA-256 verificados de audio, cinco modelos y cinco trabajos distintos. La guarda de admisión compara la huella calculada al leer el WAV, después de cotejarla con la declarada. Se conserva el control previo sobre las dos listas: una colisión interna bloquea solo esa rama; un SHA compartido entre ramas implica a ambas, sin elegir un ganador por orden.
+
+Resultado de la suite C2 actualizada: **10 métodos PASS y 0 FAIL**, incluidos los siete de la base. [Log completo de esta ejecución](ejecucion_correcciones_auditoria.log). Se usó el mismo comando y entorno indicados arriba; los fixtures y los WAV se generan localmente a partir de señales sintéticas.
+
+- **Unicidad:** se aisló la guarda interna del filtro previo para verificar el rechazo por ID repetido y por reutilizar el mismo archivo con otro modelo y trabajo, incluyendo SHA declarado en mayúsculas. Se comprobó que la otra rama conserva su salida. El caso entre ramas pasó por el filtro real: ambas quedaron `BLOCKED` sin WAV. El caso válido verificó cuatro conjuntos de cinco identidades distintas por rama.
+- **Oráculo espectral:** las cinco guías por rama mezclan tonos y señales desplazadas sintéticas con amplitudes diferentes. Una matriz DFT completa independiente calcula la proyección, el recorte individual, el tercer valor ordenado por bin y la iDFT del complemento sobre el Mix; reconstruye por solapamiento y recorte. Se verificaron máscaras que saturan por debajo de 0 y por encima de 1 antes del recorte, mediana variable entre bins y un resultado distinto del promedio. Se compararon las máscaras que llegan al agregador en bins activos y todas las muestras exportadas L/R; la segunda ejecución reprodujo las muestras exactamente. Geometría de salida: 77 muestras, 8 kHz, dos canales, WAV FLOAT.
+
+Los `BLOCKED` esperados de los fixtures son aserciones que pasaron; las ramas que completan el flujo conservan `PASS_LIMITED`. Estas pruebas no validan procedencia real ni percepción. Audio real, MVSEP, descarga o ejecución de modelos, evaluación perceptual y C7 permanecen `NOT_EXECUTED`. La fórmula de mediana, Core-5, C1 y la ficha C2 v0.4 no se modificaron.
+
+<!-- /coderabbit-ai-generated:v1 -->

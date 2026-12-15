@@ -39,10 +39,13 @@ def projected(transform, mix, guides, epsilon):
 
 def load_branch(root, rows, branch, mix_info, reviews):
     c1.require(len(rows) == 5, "Core-5 requiere exactamente cinco estimaciones por rama")
-    models, jobs, inputs, guides = set(), set(), [], []
+    ids, audio_hashes, models, jobs = set(), set(), set(), set()
+    inputs, guides = [], []
     for item in rows:
         row = c1.mapping(item, "entrada")
         name = c1.field(row, "id")
+        c1.require(name not in ids, f"{name}: ID repetido dentro de la rama")
+        ids.add(name)
         model = c1.field(row, "model_id")
         job = c1.field(row, "mvsep_job_id")
         c1.require(row.get("branch") == branch and row.get("role") == c1.ROLES[branch]
@@ -61,6 +64,8 @@ def load_branch(root, rows, branch, mix_info, reviews):
         models.add(model)
         jobs.add(job)
         _, audio, info = c1.audio(root, row)
+        c1.require(info["sha256"] not in audio_hashes, f"{name}: SHA-256 de audio repetido dentro de la rama")
+        audio_hashes.add(info["sha256"])
         c1.require(info["sha256"] != mix_info["sha256"], f"{name}: coincide con el Mix")
         c1.require(all(info[key] == mix_info[key] for key in ("sample_rate", "frames")),
                    f"{name}: frecuencia o longitud incompatible con el Mix")

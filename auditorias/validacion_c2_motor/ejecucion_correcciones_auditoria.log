@@ -1,0 +1,15 @@
+test_admision_incompatible (test_consenso.TestC2.test_admision_incompatible) ... ok
+test_duplicados_internos_bloquean_solo_la_rama_afectada (test_consenso.TestC2.test_duplicados_internos_bloquean_solo_la_rama_afectada) ... ok
+test_fallo_de_roundtrip_aislado (test_consenso.TestC2.test_fallo_de_roundtrip_aislado) ... ok
+test_fallos_stft_aislados (test_consenso.TestC2.test_fallos_stft_aislados) ... ok
+test_flujo_completo_y_reproducible (test_consenso.TestC2.test_flujo_completo_y_reproducible) ... ok
+test_flujo_espectral_con_oraculo_dft (test_consenso.TestC2.test_flujo_espectral_con_oraculo_dft) ... ok
+test_hash_compartido_entre_ramas_bloquea_ambas (test_consenso.TestC2.test_hash_compartido_entre_ramas_bloquea_ambas) ... ok
+test_independencia_canales_y_ramas (test_consenso.TestC2.test_independencia_canales_y_ramas) ... ok
+test_mascara_rango_y_perdida_de_detalle_minoritario (test_consenso.TestC2.test_mascara_rango_y_perdida_de_detalle_minoritario) ... ok
+test_mediana_orden_y_atipicos (test_consenso.TestC2.test_mediana_orden_y_atipicos) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.493s
+
+OK
