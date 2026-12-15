@@ -300,11 +300,13 @@ def duplicates(manifests):
 
 
 def core4_config_valid(model_id, config):
-    """Compare approved identifiers without changing the stored JSON types."""
+    """Require exactly the approved options without changing stored JSON types."""
     if not isinstance(model_id, str) or model_id not in CORE4_CONFIG or not isinstance(config, dict):
         return False
     sep, options, required = CORE4_CONFIG[model_id]
-    if type(config.get("mvsep_sep_type")) is not int or config["mvsep_sep_type"] != sep:
+    if set(config) != {"mvsep_sep_type", "add_opt1", *required}:
+        return False
+    if type(config["mvsep_sep_type"]) is not int or config["mvsep_sep_type"] != sep:
         return False
 
     def matches(value, expected):

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import soundfile as sf
@@ -85,6 +86,99 @@ class TestFlujoSintetico(unittest.TestCase):
                 self.assertEqual(report["status"], "BLOCKED")
                 self.assertEqual(report["branches"]["sdv"]["status"], "BLOCKED")
                 self.assertIn("configuración no corresponde", report["branches"]["sdv"]["reason"])
+
+    def test_core4_valida_conjunto_completo_por_modelo(self):
+        models = ("M01_BS124", "M02_MEL", "M03_POLAR124", "M04_SUB")
+        for model, valid in zip(models, CORE_OPTIONS, strict=True):
+            self.assertTrue(c1.core4_config_valid(model, valid))
+            integers = {key: int(value) for key, value in valid.items()}
+            self.assertTrue(c1.core4_config_valid(model, integers))
+            self.assertFalse(c1.core4_config_valid(model, {**valid, "output_format": "1"}))
+            for key in {"add_opt2", "add_opt3"} - valid.keys():
+                with self.subTest(model=model, parameter=key, problem="additional"):
+                    self.assertFalse(c1.core4_config_valid(model, {**valid, key: "0"}))
+            for key, value in valid.items():
+                for invalid in (999, True, float(value)):
+                    with self.subTest(model=model, parameter=key, invalid=invalid):
+                        self.assertFalse(c1.core4_config_valid(model, {**valid, key: invalid}))
+                with self.subTest(model=model, parameter=key, problem="missing"):
+                    incomplete = {k: v for k, v in valid.items() if k != key}
+                    self.assertFalse(c1.core4_config_valid(model, incomplete))
+
+    def test_core4_bloquea_opcion_extra_admitida_en_otro_modelo(self):
+        f = self.fixture("extra-core-option", core=True)
+        apply_core_options(f)
+        f.rows["sdv"][3]["mvsep_config"]["add_opt2"] = "2"
+        report = f.run({})
+        historico.status(report, sdv="configuración no corresponde", sdi=None)
+        self.assertEqual(report["status"], "BLOCKED")
+
+    def test_via_b_wav_reporte_bordes_e_independencia_lr(self):
+        # A last partial hop exercises the right edge independently of frame alignment.
+        with patch.object(historico, "N", 517):
+            runs = []
+            for left in (False, True):
+                f = self.fixture(f"stft-left-{left}", left=left)
+                report = f.run({})  # Provenance, render, export and JSON readback.
+                historico.status(report, sdv=None, sdi=None)
+                self.assertEqual(report["status"], "PASS_LIMITED")
+                state = report["branches"]["sdi"]
+                config = f.cfg["branch_sdi"]["config"]
+                self.assertEqual(state["configuration"], config)
+                self.assertEqual(state["variant"], "projected_real")
+                self.assertEqual(state["stft_geometry"], {
+                    "padding_each_edge": 64, "crop_frames": 517, "cola": True, "nola": True,
+                })
+                self.assertEqual(set(state["roundtrip"]), {"L", "R"})
+                for metrics in state["roundtrip"].values():
+                    self.assertTrue(0 <= metrics["relative_rms"] <= 1e-6)
+                    self.assertTrue(0 <= metrics["normalized_max"] <= 1e-5)
+                wav = f.output / "SDI.wav"
+                self.assertEqual(state["output"], wav.name)
+                self.assertEqual(state["output_sha256"], historico.desc(wav)["sha256"])
+                self.assertEqual(sf.info(wav).format, "WAV")
+                self.assertEqual(sf.info(wav).subtype, "PCM_16")
+                output = f.samples("sdi")  # Also checks shape and sample rate.
+                # These stems are nearly proportional to the mix (PCM rounding).
+                # Check every sample, including the first and final partial hops.
+                expected = f.mix - np.mean(f.stems["sdi"], axis=0)
+                np.testing.assert_allclose(output, expected, atol=2, rtol=0)
+                runs.append(output)
+            self.assertTrue(np.any(runs[0][:, 0] != runs[1][:, 0]))
+            np.testing.assert_array_equal(runs[0][:, 1], runs[1][:, 1])
+
+    def test_via_b_suspende_solo_sdi_si_stft_no_es_valida(self):
+        cases = (
+            ({"hop_length": 15}, "hop_length debe dividir"),
+            ({"hop_length": 64}, "NOLA incumplida"),
+            ({"hop_length": 32, "analysis_window": "hann"}, "COLA incumplida"),
+        )
+        for idx, (params, expected) in enumerate(cases):
+            with self.subTest(params=params):
+                f = self.fixture(f"bad-stft-{idx}")
+                f.cfg["branch_sdi"]["config"]["stft_params"].update(params)
+                self.assert_stft_block(f, expected)
+
+    def test_via_b_suspende_y_conserva_metricas_si_falla_roundtrip(self):
+        f = self.fixture("bad-roundtrip")
+        # Test-only stricter limit forces failure without replacing the transform.
+        with patch.object(c1, "RMS_LIMIT", 0.0):
+            state = self.assert_stft_block(f, "error de reconstrucción STFT/iSTFT")
+        self.assertEqual(set(state["roundtrip"]), {"L", "R"})
+        self.assertTrue(any(m["relative_rms"] > 0 for m in state["roundtrip"].values()))
+
+    def assert_stft_block(self, fixture, expected):
+        report = fixture.run({})
+        historico.status(report, sdv=None, sdi=expected)
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertIsNone(report["diagnostic_residual"])
+        self.assertFalse((fixture.output / "SDI.wav").exists())
+        state = report["branches"]["sdi"]
+        self.assertNotIn("output", state)
+        self.assertNotIn("output_sha256", state)
+        np.testing.assert_array_equal(fixture.samples("sdv"),
+                                      np.rint(fixture.mix - np.mean(fixture.stems["sdv"], axis=0)))
+        return state
 
     def test_core4_rechaza_tipo_de_identidad_malformado(self):
         f = self.fixture("bad-model-id", core=True)

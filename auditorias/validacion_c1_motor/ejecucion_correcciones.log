@@ -1,0 +1,27 @@
+test_duplicados_de_id_o_sha_y_ramas_independientes (test_entrada_sintetica.TestEntradaSintetica.test_duplicados_de_id_o_sha_y_ramas_independientes) ... ok
+test_hash_declarado_y_cabecera_incorrectos (test_entrada_sintetica.TestEntradaSintetica.test_hash_declarado_y_cabecera_incorrectos) ... ok
+test_nan_inf_mono_y_multicanal_rechazados (test_entrada_sintetica.TestEntradaSintetica.test_nan_inf_mono_y_multicanal_rechazados) ... ok
+test_silencio_total_no_inesperado_y_canal_silencioso (test_entrada_sintetica.TestEntradaSintetica.test_silencio_total_no_inesperado_y_canal_silencioso) ... ok
+test_wav_sintetico_valido_conserva_canales_y_muestras (test_entrada_sintetica.TestEntradaSintetica.test_wav_sintetico_valido_conserva_canales_y_muestras) ... ok
+test_cli_devuelve_estado_bloqueado_y_no_sobrescribe (test_flujo_sintetico.TestFlujoSintetico.test_cli_devuelve_estado_bloqueado_y_no_sobrescribe) ... ok
+test_core4_bloquea_opcion_extra_admitida_en_otro_modelo (test_flujo_sintetico.TestFlujoSintetico.test_core4_bloquea_opcion_extra_admitida_en_otro_modelo) ... ok
+test_core4_melband_11_y_4_configuracion_y_reporte (test_flujo_sintetico.TestFlujoSintetico.test_core4_melband_11_y_4_configuracion_y_reporte) ... ok
+test_core4_rechaza_identificadores_y_opciones_no_autorizados (test_flujo_sintetico.TestFlujoSintetico.test_core4_rechaza_identificadores_y_opciones_no_autorizados) ... ok
+test_core4_rechaza_tipo_de_identidad_malformado (test_flujo_sintetico.TestFlujoSintetico.test_core4_rechaza_tipo_de_identidad_malformado) ... ok
+test_core4_valida_conjunto_completo_por_modelo (test_flujo_sintetico.TestFlujoSintetico.test_core4_valida_conjunto_completo_por_modelo) ... ok
+test_corruptos_y_geometria_real_incompatible (test_flujo_sintetico.TestFlujoSintetico.test_corruptos_y_geometria_real_incompatible) ... ok
+test_determinismo_y_ausencia_de_ganancia_en_flujo (test_flujo_sintetico.TestFlujoSintetico.test_determinismo_y_ausencia_de_ganancia_en_flujo) ... ok
+test_incomplete_duplicate_rate_length_and_missing_evidence (test_flujo_sintetico.TestFlujoSintetico.test_incomplete_duplicate_rate_length_and_missing_evidence) ... ok
+test_k_cero_y_uno_suspenden_la_rama_con_informe (test_flujo_sintetico.TestFlujoSintetico.test_k_cero_y_uno_suspenden_la_rama_con_informe) ... ok
+test_mix_silencioso_bloquea_ambas_ramas (test_flujo_sintetico.TestFlujoSintetico.test_mix_silencioso_bloquea_ambas_ramas) ... ok
+test_via_b_suspende_solo_sdi_si_stft_no_es_valida (test_flujo_sintetico.TestFlujoSintetico.test_via_b_suspende_solo_sdi_si_stft_no_es_valida) ... ok
+test_via_b_suspende_y_conserva_metricas_si_falla_roundtrip (test_flujo_sintetico.TestFlujoSintetico.test_via_b_suspende_y_conserva_metricas_si_falla_roundtrip) ... ok
+test_via_b_wav_reporte_bordes_e_independencia_lr (test_flujo_sintetico.TestFlujoSintetico.test_via_b_wav_reporte_bordes_e_independencia_lr) ... ok
+test_mascara_proyectada_con_dft_directa_y_bordes (test_referencias_sinteticas.TestReferenciasSinteticas.test_mascara_proyectada_con_dft_directa_y_bordes) ... ok
+test_media_onda_y_pesos_iguales_por_canal (test_referencias_sinteticas.TestReferenciasSinteticas.test_media_onda_y_pesos_iguales_por_canal) ... ok
+test_silencio_baja_energia_y_roundtrip (test_referencias_sinteticas.TestReferenciasSinteticas.test_silencio_baja_energia_y_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 1.490s
+
+OK
