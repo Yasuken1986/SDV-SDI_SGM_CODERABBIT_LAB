@@ -1,0 +1,12 @@
+test_admision_incompatible (test_consenso.TestC2.test_admision_incompatible) ... ok
+test_fallo_de_roundtrip_aislado (test_consenso.TestC2.test_fallo_de_roundtrip_aislado) ... ok
+test_fallos_stft_aislados (test_consenso.TestC2.test_fallos_stft_aislados) ... ok
+test_flujo_completo_y_reproducible (test_consenso.TestC2.test_flujo_completo_y_reproducible) ... ok
+test_independencia_canales_y_ramas (test_consenso.TestC2.test_independencia_canales_y_ramas) ... ok
+test_mascara_rango_y_perdida_de_detalle_minoritario (test_consenso.TestC2.test_mascara_rango_y_perdida_de_detalle_minoritario) ... ok
+test_mediana_orden_y_atipicos (test_consenso.TestC2.test_mediana_orden_y_atipicos) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.931s
+
+OK
