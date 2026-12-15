@@ -1,4 +1,4 @@
-"""C2: mediana de cinco máscaras proyectadas por canal, con archivos locales."""
+"""C2: consenso de cinco máscaras proyectadas por canal, con archivos locales."""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ import numpy as np
 import soundfile as sf
 
 from experimentos.consenso_1 import consenso as c1
+from experimentos.consenso_2 import huber
 
 TARGET_SCOPE = {"sdv": "instrumental_full", "sdi": "full_vocal_with_reverb"}
 SPECIALIST = {"sdv": "142", "sdi": "143"}
@@ -21,7 +22,7 @@ def median_mask(masks):
     return np.median(masks, axis=0)
 
 
-def projected(transform, mix, guides, epsilon):
+def projected(transform, mix, guides, epsilon, *, sigma_min=None, diagnostics=None):
     output = np.empty_like(mix)
     for channel in range(2):
         x = transform.pad_signal(mix[:, channel])
@@ -32,7 +33,11 @@ def projected(transform, mix, guides, epsilon):
             denominator = np.abs(spectrum) ** 2 + epsilon
             masks = [np.clip((transform.analyze(stem, start) * spectrum.conj()).real
                              / denominator, 0, 1) for stem in stems]
-            transform.accumulate(result, start, (1 - median_mask(masks)) * spectrum)
+            if sigma_min is None:
+                mask = median_mask(masks)
+            else:
+                mask = huber.aggregate(masks, sigma_min, diagnostics["LR"[channel]])
+            transform.accumulate(result, start, (1 - mask) * spectrum)
         output[:, channel] = transform.crop(result)
     return output
 
@@ -78,10 +83,16 @@ def load_branch(root, rows, branch, mix_info, reviews):
 
 
 def render_branch(config, mix, guides, state):
-    c1.require(set(config) == CONFIG_KEYS and config["fusion_domain"] == "mask_stft"
+    method = config.get("robust_method")
+    keys = CONFIG_KEYS | {"sigma_min"} if method == "huber_irls" else CONFIG_KEYS
+    c1.require(set(config) == keys and config["fusion_domain"] == "mask_stft"
                and config["mask_extraction_mode"] == "projected_real"
-               and config["robust_method"] == "median",
-               "se requiere mask_stft/projected_real/median")
+               and method in ("median", "huber_irls"),
+               "se requiere mask_stft/projected_real con median o huber_irls (sigma_min obligatorio)")
+    sigma_min = None
+    if method == "huber_irls":
+        sigma_min = c1.number(config["sigma_min"], "sigma_min")
+        c1.require(sigma_min > 0, "sigma_min debe ser estrictamente positivo")
     params = c1.mapping(config["stft_params"], "stft_params")
     c1.require(set(params) == {"n_fft", "hop_length", "analysis_window", "synthesis_window",
                                "center_padding"}, "stft_params incompletos o desconocidos")
@@ -92,7 +103,15 @@ def render_branch(config, mix, guides, state):
                              "cola": True, "nola": True}
     state["roundtrip"] = {}
     transform.roundtrip(mix, state["roundtrip"])
-    return projected(transform, mix, guides, epsilon)
+    if sigma_min is None:
+        return projected(transform, mix, guides, epsilon)
+    diagnostics = {channel: dict.fromkeys(huber.COUNTERS, 0) for channel in "LR"}
+    state["huber_irls"] = {
+        "delta": huber.DELTA, "mad_factor": huber.MAD_FACTOR, "prior": [huber.PRIOR] * 5,
+        "sigma_min": sigma_min, "max_iters": huber.MAX_ITERS, "tol": huber.TOL,
+        "den_eps": huber.DEN_EPS, "channels": diagnostics,
+    }
+    return projected(transform, mix, guides, epsilon, sigma_min=sigma_min, diagnostics=diagnostics)
 
 
 def render(config_path, output_dir, *, trusted_review_path=None):
@@ -170,7 +189,7 @@ def render(config_path, output_dir, *, trusted_review_path=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="C2: mediana de máscaras proyectadas")
+    parser = argparse.ArgumentParser(description="C2: consenso de máscaras proyectadas")
     parser.add_argument("config")
     parser.add_argument("output_dir")
     parser.add_argument("--trusted-review-path")

@@ -1,0 +1,22 @@
+test_admision_incompatible (test_consenso.TestC2.test_admision_incompatible) ... ok
+test_duplicados_internos_bloquean_solo_la_rama_afectada (test_consenso.TestC2.test_duplicados_internos_bloquean_solo_la_rama_afectada) ... ok
+test_fallo_de_roundtrip_aislado (test_consenso.TestC2.test_fallo_de_roundtrip_aislado) ... ok
+test_fallos_stft_aislados (test_consenso.TestC2.test_fallos_stft_aislados) ... ok
+test_flujo_completo_y_reproducible (test_consenso.TestC2.test_flujo_completo_y_reproducible) ... ok
+test_flujo_espectral_con_oraculo_dft (test_consenso.TestC2.test_flujo_espectral_con_oraculo_dft) ... ok
+test_hash_compartido_entre_ramas_bloquea_ambas (test_consenso.TestC2.test_hash_compartido_entre_ramas_bloquea_ambas) ... ok
+test_independencia_canales_y_ramas (test_consenso.TestC2.test_independencia_canales_y_ramas) ... ok
+test_mascara_rango_y_perdida_de_detalle_minoritario (test_consenso.TestC2.test_mascara_rango_y_perdida_de_detalle_minoritario) ... ok
+test_mediana_orden_y_atipicos (test_consenso.TestC2.test_mediana_orden_y_atipicos) ... ok
+test_independencia_y_fallo_stft_aislado (test_huber.TestFlujoHuber.test_independencia_y_fallo_stft_aislado) ... ok
+test_integracion_dft_y_oraculo_por_bin (test_huber.TestFlujoHuber.test_integracion_dft_y_oraculo_por_bin) ... ok
+test_rechaza_piso_invalido_en_una_sola_rama (test_huber.TestFlujoHuber.test_rechaza_piso_invalido_en_una_sola_rama) ... ok
+test_convergencia_con_raiz_independiente_y_atenuacion (test_huber.TestHuber.test_convergencia_con_raiz_independiente_y_atenuacion) ... ok
+test_denominador_y_candidato_invalidos (test_huber.TestHuber.test_denominador_y_candidato_invalidos) ... ok
+test_mad_cero_y_sensibilidad_del_piso (test_huber.TestHuber.test_mad_cero_y_sensibilidad_del_piso) ... ok
+test_no_convergencia_compara_objetivo_y_empate (test_huber.TestHuber.test_no_convergencia_compara_objetivo_y_empate) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.688s
+
+OK
