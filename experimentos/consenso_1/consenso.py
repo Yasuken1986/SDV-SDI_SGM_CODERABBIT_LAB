@@ -1,5 +1,6 @@
 """C1: two arithmetic references on locally supplied stereo WAV files."""
 
+import argparse
 import hashlib
 import io
 import json
@@ -18,6 +19,14 @@ CORE4 = {
     "M02_MEL": "MelBand Roformer",
     "M03_POLAR124": "BS PolarFormer 124 bands",
     "M04_SUB": "Sub Roformer",
+}
+# Referencia aprobada de C1; son identificadores declarados, no una consulta
+# ni una garantía de disponibilidad actual en el catálogo del proveedor.
+CORE4_CONFIG = {
+    "M01_BS124": (40, ("171",), {"add_opt2": "2", "add_opt3": "0"}),
+    "M02_MEL": (48, ("11", "4"), {"add_opt2": "2"}),
+    "M03_POLAR124": (123, ("163",), {"add_opt2": "2"}),
+    "M04_SUB": (146, ("189",), {}),
 }
 SUBTYPES = {"PCM_16", "PCM_24", "FLOAT"}
 ROLES = {"sdv": "instrumental", "sdi": "vocal"}
@@ -290,6 +299,23 @@ def duplicates(manifests):
     return {branch for owners in keys.values() if len(owners) > 1 for branch in owners}
 
 
+def core4_config_valid(model_id, config):
+    """Compare approved identifiers without changing the stored JSON types."""
+    if not isinstance(model_id, str) or model_id not in CORE4_CONFIG or not isinstance(config, dict):
+        return False
+    sep, options, required = CORE4_CONFIG[model_id]
+    if type(config.get("mvsep_sep_type")) is not int or config["mvsep_sep_type"] != sep:
+        return False
+
+    def matches(value, expected):
+        return (type(value) is str and value == expected) or (
+            type(value) is int and str(value) == expected
+        )
+
+    return (any(matches(config.get("add_opt1"), option) for option in options)
+            and all(matches(config.get(key), value) for key, value in required.items()))
+
+
 def load_branch(root, rows, branch, profile, mix, reviews):
     require(len(rows) >= 2, "se requieren al menos dos estimaciones por rama")
     if profile == "core4":
@@ -301,6 +327,9 @@ def load_branch(root, rows, branch, profile, mix, reviews):
         require(row.get("branch") == branch and row.get("role") == ROLES[branch],
                 f"{name}: rama o rol incompatible")
         require(row.get("domain_origin") == "waveform_file", f"{name}: origen incompatible")
+        if profile == "core4":
+            require(core4_config_valid(row.get("model_id"), row.get("mvsep_config")),
+                    f"{name}: configuración no corresponde a Core-4 aprobado")
         _, data, info = audio(root, row)
         require(info["sha256"] != mix["sha256"], f"{name}: coincide con el Mix Original")
         require(all(info[key] == mix[key] for key in ("sample_rate", "frames", "duration_seconds")),
@@ -509,6 +538,7 @@ def render(config_path, output_dir, *, trusted_review_path=None):
         mix_descriptor = mapping(config.get("mix_original"), "Mix")
         _, mix, info = audio(root, mix_descriptor)
         report["mix_original"] = {**info, "file_path": field(mix_descriptor, "file_path")}
+        report["validation"]["mix_integrity"] = "PASS"
     except (Blocked, OSError, sf.LibsndfileError) as exc:
         for state in report["branches"].values():
             state.update(status="BLOCKED", reason=str(exc))
@@ -540,6 +570,11 @@ def render(config_path, output_dir, *, trusted_review_path=None):
             entries, guides = load_branch(root, rows, branch, profile, info, reviews)
             state["inputs"] = entries
             state["weights_shared_lr"] = [1 / len(entries)] * len(entries)
+            state["validations"] = {
+                "cardinality_and_duplicates": "PASS",
+                "wav_geometry_finiteness_and_hashes": "PASS",
+                "provenance_and_temporal_review": "PASS_LIMITED",
+            }
             loaded[branch] = (entries, guides)
         except (Blocked, OSError, sf.LibsndfileError) as exc:
             state.update(status="BLOCKED", reason=str(exc))
@@ -567,6 +602,7 @@ def render(config_path, output_dir, *, trusted_review_path=None):
                 state.update(status="BLOCKED", reason=str(exc))
         report["diagnostic_residual"] = diagnostics(mix, outputs)
         report["mix_correlation_lr"] = correlate(mix) if mix is not None else None
+        report["status"] = ("PASS_LIMITED" if set(outputs) == set(ROLES) else "BLOCKED")
         (target / "report.json").write_text(
             json.dumps(report, allow_nan=False, indent=2) + "\n",
             encoding="utf-8",
@@ -575,3 +611,17 @@ def render(config_path, output_dir, *, trusted_review_path=None):
         shutil.rmtree(target)
         raise
     return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Consenso C1 de dos ramas a partir de archivos locales")
+    parser.add_argument("config", help="configuración JSON del caso")
+    parser.add_argument("output_dir", help="directorio de salida nuevo")
+    parser.add_argument("--trusted-review-path", help="registro independiente externo al caso")
+    args = parser.parse_args(argv)
+    report = render(args.config, args.output_dir, trusted_review_path=args.trusted_review_path)
+    return 0 if report["status"] == "PASS_LIMITED" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
