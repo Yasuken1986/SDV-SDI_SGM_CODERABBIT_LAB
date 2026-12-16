@@ -40,8 +40,7 @@ import soundfile as sf
 import consenso_inv1 as io
 from motor_base import OLA, stft
 
-VERSION = "0.1.0-pilot"
-CONFIG_CONVEXITY_TOL = 1e-12
+VERSION = "0.2.0-soft-gating"
 SCOPES = {"instrumental": "instrumental_full", "vocal": "full_vocal_with_reverb"}
 ROLES = (("sdv", "instrumental", "inst_estimates"), ("sdi", "vocal", "voc_estimates"))
 MASK_EPSILONS = {
@@ -77,10 +76,10 @@ def _entries(raw, fields, label):
     return obj
 
 
-def _config_mass(values, label):
+def _config_mass(values, label, tau_config):
     """Convexidad declarada: |Σ−1| ≤ τ_config; normalizar solo tras admitir."""
     total = math.fsum(values)
-    if not math.isfinite(total) or total <= 0 or abs(total - 1.0) > CONFIG_CONVEXITY_TOL:
+    if not math.isfinite(total) or total <= 0 or abs(total - 1.0) > tau_config:
         raise ValueError(f"{label}: suma no convexa.")
     return total
 
@@ -95,11 +94,14 @@ def _global_config(raw, role):
         raise ValueError(f"{mask_mode} requiere {epsilon_key} explícito.")
     required = {"fusion_domain", "adaptive_mode", "mask_extraction_mode", epsilon_key,
                 "band_scheme", "band_edges_hz", "vocal_band_hz", "energy_floors_and_scales",
-                "transient_params", "gating_params", "safety_fallback"}
+                "transient_params", "gating_params", "safety_fallback", "tau_config"}
     optional = {"prior_weights", "stereo_gating_mode", "model_profiles", "penalty_convex_weights",
                 "complementarity_ref"}
+    if "tau_config" not in c:
+        raise ValueError("tau_config: se requiere una tolerancia explícita por rama.")
     if not required <= set(c) <= required | optional:
         raise ValueError("Campos de rama incompatibles con el piloto de Inv. 3.")
+    tau_config = _number(c["tau_config"], "tau_config")
     if (c["fusion_domain"] != "mask_stft" or c["adaptive_mode"] != "subband_soft_gating" or
             c.get("stereo_gating_mode", "independent_lr_gating") != "independent_lr_gating" or
             c["band_scheme"] != "custom_hz_edges"):
@@ -165,12 +167,13 @@ def _global_config(raw, role):
     penalties = {k: _number(penalties[k], f"penalty_convex_weights.{k}", high=1.0)
                  for k in sorted(penalties)}
     if penalties:
-        total = _config_mass(penalties.values(), "penalty_convex_weights")
+        total = _config_mass(penalties.values(), "penalty_convex_weights", tau_config)
         penalties = {k: v / total for k, v in penalties.items()}
     effective = {**c, "stereo_gating_mode": "independent_lr_gating", "band_edges_hz": edges,
                  "vocal_band_hz": [lo, hi], epsilon_key: _number(c[epsilon_key], epsilon_key, strict=True),
                  "energy_floors_and_scales": scales, "transient_params": transient,
-                 "gating_params": gates, "safety_fallback": safety, "penalty_convex_weights": penalties}
+                 "gating_params": gates, "safety_fallback": safety, "penalty_convex_weights": penalties,
+                 "tau_config": tau_config}
     return effective, cuts, vocal_bins
 
 
@@ -544,7 +547,7 @@ def _weights_config(config, ids, declared_ids, bands):
                 if not isinstance(row, list) or len(row) != 3:
                     raise ValueError(f"{label}: se requieren tres afinidades.")
                 values = [_number(v, f"{label}[{d}]", high=1.0) for d, v in enumerate(row)]
-                total = _config_mass(values, label)
+                total = _config_mass(values, label, config["tau_config"])
                 profiles[i, b] = [value / total for value in values]
     return prior, profiles
 
@@ -990,7 +993,8 @@ def render_consensus(manifest_path, out_dir):
             "den_eps": {"hpss": "piso aditivo en escala magnitud espectral elevada a gamma",
                         "gating": "piso adimensional del denominador; no tolerancia de suma"},
             "tolerances": {
-                "tau_config": CONFIG_CONVEXITY_TOL,
+                "tau_config_by_branch": {name: summary["config"]["tau_config"]
+                                         for name, summary in summaries.items()},
                 "config_rule": "perfiles y penalizaciones: suma finita positiva, abs(suma-1)<=tau_config",
                 "prior_rule": "abs(suma-1)<=min(sum_tol,1e-12); cada prior estrictamente positivo",
                 "operational_rule": "sum_tol: abs(suma-1)<=sum_tol y pesos finitos en [0,1]",
