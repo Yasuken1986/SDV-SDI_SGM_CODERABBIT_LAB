@@ -52,6 +52,27 @@ class Kernels(unittest.TestCase):
         self.assertIsNone(d["blocks"][0]["omega"])
         self.assertEqual(d["blocks"][0]["prior_cells"], 1)
 
+    def test_disagreement_includes_block_without_observations(self):
+        x = np.array([[0j, 0j], [0j, 0j], [2j, 0j], [0j, 0j]])
+        stems = np.zeros((4, 2, 3), dtype=complex)
+        stems[2, 0] = [-2j, 2j, 9j]
+        c = CONFIG | {"analysis_window_frames": 2, "band_edges_bins": [0, 2],
+                      "projected_epsilon_power": 1.0}
+        report = {}
+        process_channel(x, stems, c, np.array([[.25, .25, .5]]), ["a", "b", "c"], report)
+        empty, mixed = report["blocks"]
+        self.assertEqual(empty["support"], "no_observations")
+        self.assertIsNone(empty["omega"])
+        absent = dict(valid=0, D=None, u_dis=None, denominator=None, reason="no_observations")
+        self.assertEqual(empty["disagreement"], [dict(frame=i, **absent) for i in (0, 1)])
+        self.assertEqual(mixed["disagreement"][1], dict(frame=3, **absent))
+        present = mixed["disagreement"][0]
+        self.assertEqual((present["frame"], present["valid"], present["reason"]), (2, 1, None))
+        expected_d = 14/75  # Variance across projected, clipped masks [0, .8, 1].
+        self.assertAlmostEqual(present["D"], expected_d)
+        self.assertAlmostEqual(present["denominator"], expected_d + c["tau_unc"])
+        self.assertAlmostEqual(present["u_dis"], expected_d/(expected_d + c["tau_unc"]))
+
     def test_covariance_and_correlations(self):
         masks = np.array([[0, .5, 1], [1, .5, 0]])
         a, reg = covariance(masks, .25, .01)
@@ -191,6 +212,32 @@ class Execution(unittest.TestCase):
         b, _ = sf.read(self.root/"changed"/"SDV.wav")
         np.testing.assert_array_equal(a[:, 0], b[:, 0])
         self.assertTrue(np.any(a[:, 1] != b[:, 1]))
+
+    def test_indefinite_r_reg_uses_prior_even_with_positive_hessian(self):
+        cfg, _ = fixture(self.root)
+        r_reg = np.array([[1., .9, .9], [.9, 1., -.9], [.9, -.9, 1.]])
+        for branch in cfg.values():
+            branch["gamma_prior"] = 1.
+        dump(self.root/"config.json", cfg)
+        self.assertLess(np.linalg.eigvalsh(r_reg)[0], 0)
+        np.linalg.cholesky(2*(r_reg + np.eye(3)))
+        self.assertLess(np.linalg.cond(r_reg), cfg["branch_sdv"]["max_cov_cond"])
+        with patch("consenso.correlation", return_value=r_reg), patch("consenso.solve_qp") as qp:
+            report = self.run_fixture()
+        qp.assert_not_called()
+        self.assertEqual(report["status"], "FALLBACK_PRIOR")
+        for state in report["branches"].values():
+            self.assertEqual(state["status"], "FALLBACK_PRIOR")
+            self.assertTrue((self.root/"out"/state["wav"]).is_file())
+            blocks = [b for c in state["channels"].values() for b in c["blocks"] if b["valid"]]
+            self.assertTrue(blocks)
+            for block in blocks:
+                self.assertIs(block["r_reg_positive_definite"], False)
+                self.assertEqual(block["fallback_cause"],
+                                 "regularized_correlation_not_positive_definite")
+                self.assertEqual(block["weights_origin"], "prior")
+                self.assertEqual(block["weights"], state["prior"][block["band"]])
+                self.assertEqual(block["prior_cells"], block["valid"])
 
     def test_reg_guard_and_exact_range_failed(self):
         cfg, m = fixture(self.root)

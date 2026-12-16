@@ -59,4 +59,49 @@ Suite definitiva: **15 PASS / 0 FAIL / 0 BLOCKED / 0 NOT_EXECUTED** entre las pr
 | reg_guard_and_exact_range_failed | Condición de R_reg excedida en SDV; máscara combinada exacta >1 en SDI aunque el prior supera validación de masa | PASS; FALLBACK_PRIOR y FAILED respectivamente, precedencia FAILED |
 | write_failure_isolated | Fallo simulado de escritura en SDV | PASS; informe FAILED, SDI SUCCESS y su WAV íntegro |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d30190970f271862bf8886094288876fa9d707fbd2fed0060064552b8f41e75e -->
+
 La admisión valida bytes SHA-256 y geometría, identidad y declaraciones sintéticas de pertenencia, alineación y polaridad. El manifiesto es una declaración local; no autentica procedencia externa. Ω describe discrepancias condicionadas a celdas fiables y no equivale a covarianza de errores. El cálculo enumera conjuntos activos dentro del presupuesto y usa suma de productos exacta para certificar el rango de la máscara; no hay afirmación de rendimiento a escala de canciones. La prueba de reproducibilidad se limita al entorno indicado. No se ejecutó MVSEP, separación real, evaluación perceptual ni integración. **C7: NOT_EXECUTED.**
+
+## Seguimiento de las observaciones de Cris
+
+Base de esta corrección: `e1ffe7da12aec211d2b3e976a9d59c161a1c3d92`. Rama: `coderabbit/c4-1b/a1252bd4`. El enlace de entrega fija el nuevo SHA.
+
+1. **Definitud positiva.** Se comprueba por Cholesky sobre `R_reg` antes de invocar el QP. Si falla, `r_reg_positive_definite=false` y el motivo es `regularized_correlation_not_positive_definite`. Se aplica el prior validado; si la rama concluye con WAV válido, queda en `FALLBACK_PRIOR`. Las comprobaciones de condición, Hessiano y KKT conservan su función.
+2. **Desacuerdo.** El informe incluye un registro por trama y banda de cada canal, también cuando el bloque entero carece de observaciones. Cada registro contiene `D`, `u_dis`, `denominator`, `valid` y `reason`. Sin observaciones, `valid=0`, los tres valores son nulos y `reason=no_observations`. Cuando hay observaciones se conserva la fórmula y el motivo es nulo.
+
+Archivos modificados: `experimentos/consenso_4/consenso.py`, `experimentos/consenso_4/tests/test_consenso.py` y este informe.
+
+**Ejecución actual: 17 PASS / 0 FAIL / 0 BLOCKED / 0 NOT_EXECUTED** entre las pruebas seleccionadas: dos nuevas y las quince de regresión. Las dos nuevas comprobaron, respectivamente, el respaldo sin invocar el QP ante una matriz indefinida con Hessiano positivo y la presencia de todos los registros del desacuerdo, con y sin datos.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=experimentos/consenso_4 OPENBLAS_NUM_THREADS=1 \
+  /tmp/c3-operativo-venv/bin/python -m unittest discover -s experimentos/consenso_4/tests -v
+```
+
+| Prueba | Resultado |
+| --- | --- |
+| `test_admission_and_branch_isolation` | PASS |
+| `test_channel_independence` | PASS |
+| `test_exact_null_channel` | PASS |
+| `test_fallback_and_low_energy` | PASS |
+| `test_indefinite_r_reg_uses_prior_even_with_positive_hessian` | PASS |
+| `test_no_observations` | PASS |
+| `test_reg_guard_and_exact_range_failed` | PASS |
+| `test_success_reproducible` | PASS |
+| `test_write_failure_isolated` | PASS |
+| `test_covariance_and_correlations` | PASS |
+| `test_disagreement_includes_block_without_observations` | PASS |
+| `test_exact_mask_range` | PASS |
+| `test_prior` | PASS |
+| `test_projection_and_classification` | PASS |
+| `test_qp_certificate` | PASS |
+| `test_schema` | PASS |
+| `test_stft_geometry` | PASS |
+
+Audio real, MVSEP, evaluación perceptual y C7: **NOT_EXECUTED**. No hubo integración.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -192,24 +192,23 @@ def process_channel(x, stems, config, priors, ids, report):
                      exact_null_bins=(np.argwhere(exact_null[area]) + [start, lo]).tolist(),
                      omega=None, omega_reg=None, r_reg=None, r_diff=None, ess=None)
             report["blocks"].append(b)
-            if not count:
-                b["support"] = "no_observations"
-                continue
             masks = projected(stems[area][valid], x[area][valid], p[valid],
-                              config["projected_epsilon_power"])
+                              config["projected_epsilon_power"]) if count else None
             offset = 0
             b["disagreement"] = []
             for local_frame, selected in enumerate(valid.sum(axis=1).tolist()):
-                item = dict(frame=start+local_frame, valid=selected, value=None, denominator=None)
+                item = dict(frame=start+local_frame, valid=selected, D=None, u_dis=None,
+                            denominator=None, reason="no_observations")
                 if selected:
                     rows = masks[offset:offset+selected]
                     d = float(np.mean((rows-rows.mean(axis=1, keepdims=True))**2))
                     den = d + config["tau_unc"]
-                    item.update(denominator=den, value=d/den)
-                else:
-                    item["reason"] = "no_observations"
+                    item.update(D=d, u_dis=d/den, denominator=den, reason=None)
                 b["disagreement"].append(item)
                 offset += selected
+            if not count:
+                b["support"] = "no_observations"
+                continue
             prior = priors[band]
             candidate = None
             if not (enough_cells and enough_power):
@@ -221,15 +220,25 @@ def process_channel(x, stems, config, priors, ids, report):
                 if not (np.isfinite(a).all() and np.isfinite(reg).all()):
                     raise FloatingPointError("nonfinite_covariance")
                 r = correlation(reg, config["den_eps"])
+                positive_definite = None
+                if r is not None:
+                    try:
+                        np.linalg.cholesky(r)
+                        positive_definite = True
+                    except np.linalg.LinAlgError:
+                        positive_definite = False
                 diff, value, tag = ess(a, config["deg_variance_tol"], config["den_eps"])
                 cond = condition(r) if r is not None else None
                 b.update(omega=a.tolist(), omega_reg=reg.tolist(), omega_divisor=count,
                          r_reg=None if r is None else r.tolist(),
                          r_diff=None if diff is None else diff.tolist(), ess=value, ess_status=tag,
                          omega_reg_condition=condition(reg), r_reg_condition=cond,
+                         r_reg_positive_definite=positive_definite,
                          shrinkage_delta=config["shrinkage_delta"])
                 if r is None:
                     cause = "regularized_correlation_denominator"
+                elif not positive_definite:
+                    cause = "regularized_correlation_not_positive_definite"
                 elif cond is None or cond > config["max_cov_cond"]:
                     cause = "regularized_correlation_condition"
                 else:
