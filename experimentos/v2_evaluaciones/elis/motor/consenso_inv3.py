@@ -760,14 +760,18 @@ class _FallbackTrace:
         self.indices, self.vectors, self.events = {}, [], []
         self.bin_count = self.band_events = 0
 
-    def _vector(self, weights, b):
-        values = tuple(float(x) for x in weights[:, b])
+    def _vector(self, model_vector):
+        values = tuple(float(x) for x in model_vector)
         if values not in self.indices:
             self.indices[values] = len(self.vectors)
             self.vectors.append(list(values))
         return self.indices[values]
 
-    def record(self, frame, channel, weights, reasons, invalid, cuts):
+    def record(self, frame, channel, effective_bin_weights, reasons, invalid, cuts):
+        """Registrar columnas [modelo, bin] tras aplicar todos los reemplazos."""
+        bin_count = int(cuts[-1])
+        if effective_bin_weights.shape != (len(self.ids), bin_count) or invalid.shape != (bin_count,):
+            raise ValueError("La traza requiere pesos efectivos por modelo y bin, no por banda.")
         affected = invalid.copy()
         for reason, band in reasons:
             if band >= 0:
@@ -779,13 +783,13 @@ class _FallbackTrace:
             else:
                 stage = "interpolation"
                 bins = np.flatnonzero(invalid)
-            for b in bins:
-                index = int(b)
+            for frequency_bin in bins:
+                bin_index = int(frequency_bin)
+                band_index = band if band >= 0 else int(np.searchsorted(cuts, bin_index, side="right") - 1)
                 self.events.append({
                     "branch": self.branch, "channel": channel, "frame": frame,
-                    "band": band if band >= 0 else int(np.searchsorted(cuts, index, side="right") - 1),
-                    "bin": index, "stage": stage, "cause": reason, "weight_type": "interpolated_prior",
-                    "effective_vector": self._vector(weights, index),
+                    "band": band_index, "bin": bin_index, "stage": stage, "cause": reason, "weight_type": "interpolated_prior",
+                    "effective_vector": self._vector(effective_bin_weights[:, bin_index]),
                     "config_sha256": self.config_sha256,
                 })
         self.bin_count += int(np.count_nonzero(affected))
@@ -864,15 +868,16 @@ def _synthesize(directory, name, role, mix, branch):
                         f, risks = _indicators(mix_frame, estimates, mags[c, :, t],
                                               harmonics[c, :, t], percussion[c, :, t],
                                               cuts, vocal_bins, state, config, role)
-                        weights, reasons, invalid = _gating(
+                        effective_bin_weights, reasons, invalid = _gating(
                             f, risks, profiles, state, config, hz, centers, prior_bins)
-                    for _, b in reasons:
-                        if b >= 0:
-                            weights[:, cuts[b]:cuts[b+1]] = prior_bins[:, cuts[b]:cuts[b+1]]
+                    for _, band_index in reasons:
+                        if band_index >= 0:
+                            band_slice = slice(cuts[band_index], cuts[band_index + 1])
+                            effective_bin_weights[:, band_slice] = prior_bins[:, band_slice]
                     if reasons:
-                        trace.record(first + t, ("L", "R")[c], weights, reasons, invalid, cuts)
+                        trace.record(first + t, ("L", "R")[c], effective_bin_weights, reasons, invalid, cuts)
                     masks = _mask(np.broadcast_to(mix_frame, estimates.shape), estimates, config)
-                    removal = np.sum(weights * masks, axis=0)
+                    removal = np.sum(effective_bin_weights * masks, axis=0)
                     retained[c, :, t] = mix_frame * (1 - removal)
             output.push(retained)
         identity.flush()
