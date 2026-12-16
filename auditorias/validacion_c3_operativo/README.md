@@ -2,7 +2,13 @@
 
 # C3 — primer incremento operativo
 
-Esta rama implementa `mask_stft/subband_soft_gating` con `projected_real` o `magnitude_ratio`, bandas declaradas e independencia L/R y SDV/SDI. El HPSS es centrado y el suavizado temporal de pesos es causal. No implementa Top-M, DES, Viterbi ni compuerta vocal; la interpretación de M frente a K permanece abierta.
+Esta rama implementa `mask_stft/subband_soft_gating` con `projected_real` o `magnitude_ratio`, bandas declaradas e independencia L/R y SDV/SDI. El HPSS es centrado y el suavizado temporal de pesos es causal. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:465b145ab28acf4aa51e70df0822ec9eb96cd9bed68176ee9845157f3a11d894 -->
+
+No implementa Top-M, DES, Viterbi ni compuerta vocal. La decisión del propietario sobre M/K resuelve D-11 y está documentada en [M/K y tau_config](M_K_Y_TAU_CONFIG.md); no constituye una implementación de DES.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Requisitos y configuración
 
@@ -19,7 +25,21 @@ El manifiesto exige `mix_original`, `inst_estimates`, `voc_estimates`, `branch_s
 
 <!-- coderabbit-ai-generated-section:v1:ca6b23f1a0afacb2c4d34887b1e281842521aa410f6dfaa7f1a6f158347c5026 -->
 
-Para comenzar con fixtures sintéticos, usa el [perfil inicial de ejemplo](config_ramas_ejemplo.json), que declara `tau_config=1e-12` en ambas ramas. Es un fragmento de manifiesto y un punto de partida provisional, pendiente de validación experimental. Cada rama debe declarar su valor finito y no negativo: el motor lo verifica antes de abrir el Mix y no asigna un valor por defecto. Se aplica a perfiles y penalizaciones; el prior explícito conserva `min(sum_tol, 1e-12)` y los pesos operativos conservan `sum_tol`. Véanse la [justificación, las pruebas de borde y la reserva M/K](M_K_Y_TAU_CONFIG.md).
+Para comenzar con fixtures sintéticos, usa el [perfil inicial de ejemplo](config_ramas_ejemplo.json), que declara `tau_config=1e-12` en ambas ramas. Es un fragmento de manifiesto y un punto de partida provisional, pendiente de validación experimental. Cada rama debe declarar su valor finito y no negativo: el motor lo verifica antes de abrir el Mix y no asigna un valor por defecto. Se aplica a perfiles y penalizaciones; el prior explícito conserva `min(sum_tol, 1e-12)` y los pesos operativos conservan `sum_tol`. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6f18f6e19a76cdfa7210bbd8ea1c9e692e2e0f5fa488c0b34ac40e7a1203f680 -->
+
+Véanse la justificación y las pruebas de borde en el informe.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2fb34996d69bb92b1ec67aca8e11859e44c0e4ed7e9cf524ce87d6cecf014514 -->
+
+[La decisión M/K](M_K_Y_TAU_CONFIG.md).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

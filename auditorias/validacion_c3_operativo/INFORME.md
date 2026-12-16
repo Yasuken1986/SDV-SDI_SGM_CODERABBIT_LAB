@@ -59,6 +59,12 @@ Los **48 PASS originales y ocho PASS adicionales** proceden de las campañas ant
 ## Reservas
 
 - `tau_config` no tiene valor implícito; `1e-12` en los fixtures es únicamente una entrada de prueba.
-- M/K, Top-M y las modalidades DES/Viterbi no se implementan ni se resuelven en este incremento.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a5b142b36b82a47049062aa6bb1c2bf2b5dc368c2aeb68d1cbf0be2f37116c8d -->
+
+- En este incremento no se implementaron Top-M ni DES/Viterbi. La decisión M/K fue ratificada posteriormente por el propietario; véase [D-11](M_K_Y_TAU_CONFIG.md). Esa decisión documental no cambia el resultado de esta validación histórica.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - La trazabilidad y alineación dependen de registros: no demuestran alineación acústica. Los umbrales y perfiles no están calibrados.
 - Audio real, modelos, MVSEP, evaluación auditiva y C7: `NOT_EXECUTED`. Los resultados sintéticos no autorizan declarar validación perceptual ni aprobación global.
