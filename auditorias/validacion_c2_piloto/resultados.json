@@ -1,0 +1,78 @@
+{
+  "pilot": "C2_MEDIAN_MASK_KERNEL — SYNTHETIC PILOT",
+  "base": "3d5b8847e55817c302f82bae2dbb89c3f7846b6c",
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "python": "3.14.4",
+    "numpy": "2.5.5"
+  },
+  "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=experimentos/consenso_2 /tmp/c3-operativo-venv/bin/python -m unittest discover -s experimentos/consenso_2/tests -v",
+  "test_counts": {
+    "PASS": 13,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_EXECUTED": 0
+  },
+  "tests": [
+    {
+      "name": "test_determinismo",
+      "status": "PASS"
+    },
+    {
+      "name": "test_independencia_entre_ramas",
+      "status": "PASS"
+    },
+    {
+      "name": "test_independencia_lr",
+      "status": "PASS"
+    },
+    {
+      "name": "test_invariante_a_permutaciones_de_k",
+      "status": "PASS"
+    },
+    {
+      "name": "test_mediana_k3",
+      "status": "PASS"
+    },
+    {
+      "name": "test_mediana_k4_promedia_los_dos_centros",
+      "status": "PASS"
+    },
+    {
+      "name": "test_mediana_k5",
+      "status": "PASS"
+    },
+    {
+      "name": "test_no_muta_ni_comparte_almacenamiento",
+      "status": "PASS"
+    },
+    {
+      "name": "test_rechaza_datos_no_reales_o_enmascarados",
+      "status": "PASS"
+    },
+    {
+      "name": "test_rechaza_dimensiones_incompatibles",
+      "status": "PASS"
+    },
+    {
+      "name": "test_rechaza_k_insuficiente",
+      "status": "PASS"
+    },
+    {
+      "name": "test_rechaza_nan_e_inf",
+      "status": "PASS"
+    },
+    {
+      "name": "test_rechaza_valores_fuera_de_rango",
+      "status": "PASS"
+    }
+  ],
+  "out_of_scope": {
+    "WAV": "NOT_EXECUTED",
+    "audio_real": "NOT_EXECUTED",
+    "MVSEP": "NOT_EXECUTED",
+    "modelos": "NOT_EXECUTED",
+    "evaluacion_perceptual": "NOT_EXECUTED",
+    "C7": "NOT_EXECUTED"
+  }
+}
