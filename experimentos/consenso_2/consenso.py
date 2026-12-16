@@ -10,7 +10,7 @@ import numpy as np
 import soundfile as sf
 
 from experimentos.consenso_1 import consenso as c1
-from experimentos.consenso_2 import huber
+from experimentos.consenso_2 import huber, tukey
 
 TARGET_SCOPE = {"sdv": "instrumental_full", "sdi": "full_vocal_with_reverb"}
 SPECIALIST = {"sdv": "142", "sdi": "143"}
@@ -22,7 +22,7 @@ def median_mask(masks):
     return np.median(masks, axis=0)
 
 
-def projected(transform, mix, guides, epsilon, *, sigma_min=None, diagnostics=None):
+def projected(transform, mix, guides, epsilon, *, sigma_min=None, diagnostics=None, estimator=huber):
     output = np.empty_like(mix)
     for channel in range(2):
         x = transform.pad_signal(mix[:, channel])
@@ -36,7 +36,7 @@ def projected(transform, mix, guides, epsilon, *, sigma_min=None, diagnostics=No
             if sigma_min is None:
                 mask = median_mask(masks)
             else:
-                mask = huber.aggregate(masks, sigma_min, diagnostics["LR"[channel]])
+                mask = estimator.aggregate(masks, sigma_min, diagnostics["LR"[channel]])
             transform.accumulate(result, start, (1 - mask) * spectrum)
         output[:, channel] = transform.crop(result)
     return output
@@ -84,13 +84,14 @@ def load_branch(root, rows, branch, mix_info, reviews):
 
 def render_branch(config, mix, guides, state):
     method = config.get("robust_method")
-    keys = CONFIG_KEYS | {"sigma_min"} if method == "huber_irls" else CONFIG_KEYS
+    iterative = method in ("huber_irls", "tukey_biweight")
+    keys = CONFIG_KEYS | {"sigma_min"} if iterative else CONFIG_KEYS
     c1.require(set(config) == keys and config["fusion_domain"] == "mask_stft"
                and config["mask_extraction_mode"] == "projected_real"
-               and method in ("median", "huber_irls"),
-               "se requiere mask_stft/projected_real con median o huber_irls (sigma_min obligatorio)")
+               and (method == "median" or iterative),
+               "se requiere mask_stft/projected_real con median, huber_irls o tukey_biweight (IRLS requiere sigma_min)")
     sigma_min = None
-    if method == "huber_irls":
+    if iterative:
         sigma_min = c1.number(config["sigma_min"], "sigma_min")
         c1.require(sigma_min > 0, "sigma_min debe ser estrictamente positivo")
     params = c1.mapping(config["stft_params"], "stft_params")
@@ -105,6 +106,15 @@ def render_branch(config, mix, guides, state):
     transform.roundtrip(mix, state["roundtrip"])
     if sigma_min is None:
         return projected(transform, mix, guides, epsilon)
+    if method == "tukey_biweight":
+        diagnostics = {channel: dict.fromkeys(tukey.COUNTERS, 0) for channel in "LR"}
+        state[method] = {
+            "c": tukey.C, "mad_factor": tukey.MAD_FACTOR, "prior": [tukey.PRIOR] * 5,
+            "sigma_min": sigma_min, "max_iters": tukey.MAX_ITERS, "tol": tukey.TOL,
+            "den_eps": tukey.DEN_EPS, "channels": diagnostics,
+        }
+        return projected(transform, mix, guides, epsilon, sigma_min=sigma_min,
+                         diagnostics=diagnostics, estimator=tukey)
     diagnostics = {channel: dict.fromkeys(huber.COUNTERS, 0) for channel in "LR"}
     state["huber_irls"] = {
         "delta": huber.DELTA, "mad_factor": huber.MAD_FACTOR, "prior": [huber.PRIOR] * 5,
