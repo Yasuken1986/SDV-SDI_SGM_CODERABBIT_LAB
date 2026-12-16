@@ -28,6 +28,13 @@ CORE4_CONFIG = {
     "M03_POLAR124": (123, ("163",), {"add_opt2": "2"}),
     "M04_SUB": (146, ("189",), {}),
 }
+# Ficha consolidada C1 V2, §6.1: etiquetas observadas de salida por rama.
+CORE4_STEMS = {
+    "M01_BS124": {"sdv": "other", "sdi": "vocals"},
+    "M02_MEL": {"sdv": "other", "sdi": "vocals"},
+    "M03_POLAR124": {"sdv": "instrumental", "sdi": "vocals"},
+    "M04_SUB": {"sdv": "instrum", "sdi": "vocals"},
+}
 SUBTYPES = {"PCM_16", "PCM_24", "FLOAT"}
 ROLES = {"sdv": "instrumental", "sdi": "vocal"}
 REVIEW_CHECKS = (
@@ -337,6 +344,13 @@ def load_branch(root, rows, branch, profile, mix, reviews):
         require(all(info[key] == mix[key] for key in ("sample_rate", "frames", "duration_seconds")),
                 f"{name}: frecuencia, frames o duración distintos del Mix")
         link = evidence(root, row, info, mix, ROLES[branch], reviews)
+        if profile == "core4":
+            model_id = link["model"]["model_id"]
+            stem = link["source_output_name"]
+            expected = CORE4_STEMS.get(model_id, {}).get(branch)
+            require(expected is not None and stem == expected,
+                    f"{name}: stem Core-4 incompatible para {model_id} en {branch.upper()} "
+                    f"({ROLES[branch]}): observado {stem!r}, esperado {expected!r}")
         entries.append({"id": name, "file_path": field(row, "file_path"),
                         "audio": info, "provenance": link})
         guides.append(data)

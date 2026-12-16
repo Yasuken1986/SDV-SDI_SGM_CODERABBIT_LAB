@@ -25,25 +25,39 @@ CORE_OPTIONS = [
     {"mvsep_sep_type": 123, "add_opt1": "163", "add_opt2": "2"},
     {"mvsep_sep_type": 146, "add_opt1": "189"},
 ]
+CORE_STEMS = {"sdv": ("other", "other", "instrumental", "instrum"), "sdi": ("vocals",) * 4}
 
 
-def apply_core_options(fixture, melband="11"):
+def apply_core_options(fixture, melband="11", *, stem_overrides=None):
     for branch in ("sdv", "sdi"):
         for idx, row in enumerate(fixture.rows[branch]):
             options = dict(CORE_OPTIONS[idx])
             if idx == 1:
                 options["add_opt1"] = melband
             row["mvsep_config"] = options
+            stem = (stem_overrides or {}).get((branch, idx), CORE_STEMS[branch][idx])
+            row["source_output_name"] = stem
             rec = fixture.records[branch][idx]
             review = fixture.reviews[idx + (4 if branch == "sdi" else 0)]
             for kind in ("request", "response"):
                 path = fixture.case / rec[kind]["artifact"]["file_path"]
                 data = json.loads(path.read_text())
                 data["mvsep_config"] = options
+                if kind == "response":
+                    data["output"]["name"] = stem
                 historico.dump(path, data)
                 rec[kind]["artifact"] = historico.desc(path)
                 review[kind + "_sha256"] = historico.desc(path)["sha256"]
             review["binding"]["mvsep_config"] = options
+            review["binding"]["source_output_name"] = stem
+            checks = review["checks"]
+            support = fixture.trust / next(iter(checks.values()))["artifact"]["file_path"]
+            data = json.loads(support.read_text())
+            for entry in data.values():
+                entry["output"] = stem
+            historico.dump(support, data)
+            for check in checks.values():
+                check["artifact"] = historico.desc(support)
 
 
 class TestFlujoSintetico(unittest.TestCase):
@@ -68,12 +82,41 @@ class TestFlujoSintetico(unittest.TestCase):
                     self.assertEqual(state["status"], "PASS_LIMITED")
                     self.assertEqual(state["weights_shared_lr"], [0.25] * 4)
                     self.assertEqual(len(state["inputs"]), 4)
+                    self.assertEqual(tuple(x["provenance"]["source_output_name"]
+                                           for x in state["inputs"]), CORE_STEMS[branch])
                     self.assertTrue(all("sha256" in x["audio"] for x in state["inputs"]))
                     self.assertIn("configuration", state)
                     self.assertEqual(state["validations"]["provenance_and_temporal_review"],
                                      "PASS_LIMITED")
                 self.assertEqual(set(report["diagnostic_residual"]), {"L", "R"})
                 self.assertEqual(report["mix_original"]["sha256"], f.cfg["mix_original"]["sha256"])
+
+    def test_core4_bloquea_stem_incorrecto_aunque_la_procedencia_coincida(self):
+        invalid_stems = {"sdv": ("instrumental", "vocals", "instrum", "other"),
+                         "sdi": ("other", "Vocals", "vocals ", "instrumental")}
+        for branch, stems in invalid_stems.items():
+            sibling = "sdi" if branch == "sdv" else "sdv"
+            for idx, stem in enumerate(stems):
+                with self.subTest(branch=branch, model=idx, stem=stem):
+                    f = self.fixture(f"bad-stem-{branch}-{idx}", core=True)
+                    apply_core_options(f, stem_overrides={(branch, idx): stem})
+                    report = f.run({})
+                    historico.status(report, **{branch: "stem Core-4 incompatible", sibling: None})
+                    reason = report["branches"][branch]["reason"]
+                    self.assertIn(f.rows[branch][idx]["model_id"], reason)
+                    self.assertIn(branch.upper(), reason)
+                    self.assertIn(f"observado {stem!r}, esperado {CORE_STEMS[branch][idx]!r}", reason)
+                    self.assertFalse((f.output / f"{branch.upper()}.wav").exists())
+                    self.assertTrue((f.output / f"{sibling.upper()}.wav").is_file())
+
+    def test_custom_no_aplica_el_mapa_core4(self):
+        f = self.fixture("custom-non-core4-stems", core=True)
+        f.cfg["profile"] = "custom"
+        apply_core_options(f, stem_overrides={("sdv", 0): "synthetic-instrumental",
+                                              ("sdi", 0): "synthetic-vocal"})
+        report = f.run({})
+        self.assertEqual(report["status"], "PASS_LIMITED")
+        historico.status(report, sdv=None, sdi=None)
 
     def test_core4_rechaza_identificadores_y_opciones_no_autorizados(self):
         for i, (key, value) in enumerate((("mvsep_sep_type", 41), ("add_opt1", "999"),
