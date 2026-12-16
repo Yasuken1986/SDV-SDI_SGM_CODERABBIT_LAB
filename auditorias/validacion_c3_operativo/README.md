@@ -15,7 +15,13 @@ python3 -m venv /tmp/c3-venv
 
 El manifiesto exige `mix_original`, `inst_estimates`, `voc_estimates`, `branch_sdv` y `branch_sdi`. Las rutas y referencias de procedencia y alineación son relativas al manifiesto y deben pertenecer a su directorio. Se comprueban integridad SHA-256, geometría WAV, identidad, sesión o hash de Mix, linaje, evidencia temporal y colisiones. El piloto usa 44.100 Hz, FFT 4096 y salto 1024; las entradas son estéreo y las guías se exigen FLOAT. La verificación de alineación es documental, no acústica.
 
-Cada rama requiere un `tau_config` numérico, finito y no negativo explícito. Se usa para validar perfiles y penalizaciones antes de abrir el Mix; no reemplaza `sum_tol`, y el prior explícito conserva `min(sum_tol, 1e-12)`. Los manifiestos anteriores sin `tau_config` se rechazan: no hay migración automática. [Config de ejemplo](config_ramas_ejemplo.json): fragmento de ramas, no manifiesto autónomo; su `1e-12` es un valor de prueba, no calibración ni nueva aprobación.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ca6b23f1a0afacb2c4d34887b1e281842521aa410f6dfaa7f1a6f158347c5026 -->
+
+Para comenzar con fixtures sintéticos, usa el [perfil inicial de ejemplo](config_ramas_ejemplo.json), que declara `tau_config=1e-12` en ambas ramas. Es un fragmento de manifiesto y un punto de partida provisional, pendiente de validación experimental. Cada rama debe declarar su valor finito y no negativo: el motor lo verifica antes de abrir el Mix y no asigna un valor por defecto. Se aplica a perfiles y penalizaciones; el prior explícito conserva `min(sum_tol, 1e-12)` y los pesos operativos conservan `sum_tol`. Véanse la [justificación, las pruebas de borde y la reserva M/K](M_K_Y_TAU_CONFIG.md).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 `prior_weights` ausente significa uniforme sobre los admitidos; un mapa explícito cubre los IDs declarados y debe ser positivo, finito y convexo por banda. Con dos entradas admitidas se exige un expediente que documente la complementariedad del par exacto; con menos de dos se suspende la rama.
 
