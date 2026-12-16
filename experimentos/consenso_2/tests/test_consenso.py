@@ -1,6 +1,8 @@
 """Synthetic-only C2 fixtures and end-to-end checks."""
 import copy
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -107,13 +109,16 @@ class Fixture:
         return {**descriptor(path), "sample_rate": rate, "duration_seconds": len(samples) / rate,
                 "frames": len(samples), "channels": samples.shape[1], "subtype": "FLOAT"}
 
-    def run(self):
+    def write_inputs(self):
         for branch, rows in self.rows.items():
             for i, (row, record) in enumerate(zip(rows, self.records[branch])):
                 row["evidence"] = dump(self.case / f"{branch}{i}-evidence.json", record)
             self.cfg["branch_" + branch]["manifest"] = dump(self.case / (branch + ".json"), {"estimates": rows})
         dump(self.config, self.cfg)
         dump(self.registry, {"version": 1, "reviews": self.reviews})
+
+    def run(self):
+        self.write_inputs()
         return self.read_run(self.out)
 
     def read_run(self, output):
@@ -126,6 +131,52 @@ class Fixture:
         header = sf.info(path)
         assert (header.frames, header.channels, header.samplerate, header.subtype) == (N, 2, SR, "FLOAT")
         return sf.read(path, always_2d=True)[0]
+
+
+class TestC2CLI(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.fixture = Fixture(Path(temp.name))
+        for branch in ("sdv", "sdi"):
+            self.fixture.cfg["branch_" + branch]["config"].update(
+                robust_method="huber_irls", sigma_min=0.025)
+
+    def run_cli(self, expected_code):
+        fixture = self.fixture
+        fixture.write_inputs()
+        result = subprocess.run(
+            [sys.executable, "-m", "experimentos.consenso_2.consenso",
+             str(fixture.config), str(fixture.out), "--trusted-review-path", str(fixture.registry)],
+            cwd=Path(__file__).resolve().parents[3], capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, expected_code, (result.stdout, result.stderr))
+        return json.loads((fixture.out / "report.json").read_text(encoding="utf-8"))
+
+    def assert_wav_geometry(self, branch):
+        header = sf.info(self.fixture.out / f"{branch}.wav")
+        self.assertEqual((header.format, header.subtype, header.frames, header.channels, header.samplerate),
+                         ("WAV", "FLOAT", N, 2, SR))
+
+    def test_cli_ejecucion_sintetica_valida(self):
+        report = self.run_cli(0)
+        self.assertEqual((report["consensus"], report["profile"], report["status"]),
+                         ("C2", "core5", "PASS_LIMITED"))
+        for branch in ("SDV", "SDI"):
+            state = report["branches"][branch.lower()]
+            self.assertEqual((state["status"], state["K"], state["output"]),
+                             ("PASS_LIMITED", 5, f"{branch}.wav"))
+            self.assert_wav_geometry(branch)
+
+    def test_cli_bloqueo_por_sigma_min(self):
+        self.fixture.cfg["branch_sdv"]["config"]["sigma_min"] = 0
+        report = self.run_cli(2)
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertEqual(report["branches"]["sdv"]["status"], "BLOCKED")
+        self.assertIn("sigma_min", report["branches"]["sdv"]["reason"])
+        self.assertFalse((self.fixture.out / "SDV.wav").exists())
+        self.assertEqual(report["branches"]["sdi"]["status"], "PASS_LIMITED")
+        self.assert_wav_geometry("SDI")
 
 
 class TestC2(unittest.TestCase):
