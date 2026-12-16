@@ -1,0 +1,46 @@
+{
+  "profile": "core5",
+  "mix_original": {
+    "file_path": "mix.wav",
+    "sha256": "REEMPLAZAR_SHA256_MIX",
+    "frames": 77,
+    "channels": 2,
+    "sample_rate": 8000,
+    "duration_seconds": 0.009625,
+    "subtype": "FLOAT"
+  },
+  "branch_sdv": {
+    "manifest": {"file_path": "sdv.json", "sha256": "REEMPLAZAR_SHA256_SDV"},
+    "config": {
+      "fusion_domain": "mask_stft",
+      "mask_extraction_mode": "projected_real",
+      "robust_method": "huber_irls",
+      "sigma_min": 0.025,
+      "epsilon": 1e-15,
+      "stft_params": {
+        "n_fft": 16,
+        "hop_length": 4,
+        "analysis_window": "sqrt_hann_periodic",
+        "synthesis_window": "sqrt_hann_periodic",
+        "center_padding": "zero"
+      }
+    }
+  },
+  "branch_sdi": {
+    "manifest": {"file_path": "sdi.json", "sha256": "REEMPLAZAR_SHA256_SDI"},
+    "config": {
+      "fusion_domain": "mask_stft",
+      "mask_extraction_mode": "projected_real",
+      "robust_method": "tukey_biweight",
+      "sigma_min": 0.025,
+      "epsilon": 1e-15,
+      "stft_params": {
+        "n_fft": 16,
+        "hop_length": 4,
+        "analysis_window": "sqrt_hann_periodic",
+        "synthesis_window": "sqrt_hann_periodic",
+        "center_padding": "zero"
+      }
+    }
+  }
+}
