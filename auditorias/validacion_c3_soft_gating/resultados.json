@@ -1,0 +1,183 @@
+{
+  "base": "68c472a0f9085676e2be7725e149c31a9ed3f1be",
+  "counts": {
+    "PASS": 9,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_EXECUTED": 0
+  },
+  "tests": [
+    {
+      "name": "test_denominator_fallback_and_tau_config_scope",
+      "status": "PASS"
+    },
+    {
+      "name": "test_extreme_softmax_and_prior_beta_zero",
+      "status": "PASS"
+    },
+    {
+      "name": "test_fallback_trace_matches_effective_bin_not_candidate",
+      "status": "PASS"
+    },
+    {
+      "name": "test_frequency_edges_and_causal_ema",
+      "status": "PASS"
+    },
+    {
+      "name": "test_invalid_interpolation_is_traced_without_replacing_band",
+      "status": "PASS"
+    },
+    {
+      "name": "test_oracle_and_reproducibility",
+      "status": "PASS"
+    },
+    {
+      "name": "test_penalties_deterministic_and_independent",
+      "status": "PASS"
+    },
+    {
+      "name": "test_prior_selection_by_id_and_complementarity",
+      "status": "PASS"
+    },
+    {
+      "name": "test_rejects_bad_structure_not_fallback",
+      "status": "PASS"
+    }
+  ],
+  "sample": {
+    "report": {
+      "status": "PASS_LIMITED",
+      "reason": null,
+      "branch": "branch_sdv",
+      "model_order": [
+        "A",
+        "B",
+        "C"
+      ],
+      "tau_config": 1e-12,
+      "config_sha256": "c1e664c5cb50bc5d9c3f613cc693779ca097721a8c378dcb8ea2c64dde7dca3d",
+      "configuration_adjustment_masses": {},
+      "fallbacks": [
+        {
+          "branch": "branch_sdv",
+          "channel": "L",
+          "frame": 1,
+          "band": 1,
+          "bin": 2,
+          "stage": "instant",
+          "reason": "invalid_indicator",
+          "weight_type": "interpolated_prior",
+          "vector_ref": 0,
+          "config_sha256": "c1e664c5cb50bc5d9c3f613cc693779ca097721a8c378dcb8ea2c64dde7dca3d"
+        },
+        {
+          "branch": "branch_sdv",
+          "channel": "L",
+          "frame": 1,
+          "band": 1,
+          "bin": 3,
+          "stage": "instant",
+          "reason": "invalid_indicator",
+          "weight_type": "interpolated_prior",
+          "vector_ref": 0,
+          "config_sha256": "c1e664c5cb50bc5d9c3f613cc693779ca097721a8c378dcb8ea2c64dde7dca3d"
+        }
+      ],
+      "weight_vectors": [
+        [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      ]
+    },
+    "config": {
+      "branch": "branch_sdv",
+      "declared_ids": [
+        "A",
+        "B",
+        "C"
+      ],
+      "admitted_ids": [
+        "A",
+        "B",
+        "C"
+      ],
+      "channels": [
+        "L",
+        "R"
+      ],
+      "fusion_domain": "mask_stft",
+      "mask_extraction_mode": "projected_real",
+      "band_edges_hz": [
+        0,
+        10,
+        20,
+        30
+      ],
+      "bin_hz": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ],
+      "descriptor_ids": [
+        "u",
+        "v"
+      ],
+      "softmax_temperature": 1.0,
+      "alpha_reg": 1.0,
+      "alpha_pen": 1.0,
+      "band_smooth_radius": 0,
+      "temporal_ema": 0.0,
+      "smoothing_causality": "causal_ema",
+      "den_eps": 1e-15,
+      "sum_tol": 1e-12,
+      "model_profiles": {
+        "A": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0
+          ]
+        ],
+        "B": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "repeated_equal": true,
+    "array_sha256": {
+      "mask": "961e9a456c37e55e4f4a238c294f569f6bc41812c685cbc410b40024d342102e",
+      "instant": "b22bcba485c686630f90e4f1c447aa90d3ff390e05c1bcbe1d5618cf845df8dc",
+      "smoothed": "b22bcba485c686630f90e4f1c447aa90d3ff390e05c1bcbe1d5618cf845df8dc",
+      "interpolated": "ab97c16743c8bb2a93c0dfc372c357b079e7e74b88c1c97f444b69d5c36c418b",
+      "applied": "ab97c16743c8bb2a93c0dfc372c357b079e7e74b88c1c97f444b69d5c36c418b"
+    }
+  },
+  "outside_scope": {
+    "C7": "NOT_EXECUTED",
+    "audio_real": "NOT_EXECUTED"
+  }
+}
