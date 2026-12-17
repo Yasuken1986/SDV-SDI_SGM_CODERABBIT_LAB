@@ -66,8 +66,8 @@ def _validate_context(context):
     return dtype
 
 
-def adaptar_mascaras(contexto, guias):
-    """Return (mask, report). Strict-lot admission is solely a synthetic pilot policy."""
+def admitir_mascaras(contexto, guias):
+    """Return (stack, report). Strict-lot admission is solely a synthetic pilot policy."""
     dtype = _validate_context(contexto)
     if not isinstance(guias, (list, tuple)):
         raise ValueError("guides_must_be_sequence")
@@ -145,11 +145,16 @@ def adaptar_mascaras(contexto, guias):
         return None, report
 
     stack = np.stack([g["mask"] for g in accepted], axis=0)
-    result = mediana_mascaras(stack)
     for item in decisions:
         item["status"] = "ADMITTED"
     report.update(status="PASS_LIMITED", k_admitted=valid,
                   accepted_guide_ids=[g["guide_id"] for g in accepted],
                   admitted_metadata=[{k: deepcopy(g[k]) for k in sorted(GUIDE_KEYS - {"mask"})}
                                      for g in accepted])
-    return result, report
+    return stack, report
+
+
+def adaptar_mascaras(contexto, guias):
+    """Preserve the original median adapter interface."""
+    stack, report = admitir_mascaras(contexto, guias)
+    return (None if stack is None else mediana_mascaras(stack)), report
