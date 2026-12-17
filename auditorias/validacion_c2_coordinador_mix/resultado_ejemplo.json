@@ -1,0 +1,105 @@
+{
+  "same_mix": {
+    "status": "PASS_LIMITED",
+    "mix_identity": {
+      "status": "VALIDATED",
+      "compared_fields": [
+        "mix_sha256",
+        "channels",
+        "sample_rate",
+        "sample_count"
+      ],
+      "issues": [],
+      "scope": "synthetic_declared_not_authenticated"
+    },
+    "branches": {
+      "branch_sdv": {
+        "declared_branch": "branch_sdv",
+        "status": "PASS_LIMITED",
+        "reason": null,
+        "mask_available": true,
+        "mix": {
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "sample_rate": 48000,
+          "sample_count": 12345
+        },
+        "issues": []
+      },
+      "branch_sdi": {
+        "declared_branch": "branch_sdi",
+        "status": "PASS_LIMITED",
+        "reason": null,
+        "mask_available": true,
+        "mix": {
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "sample_rate": 48000,
+          "sample_count": 12345
+        },
+        "issues": []
+      }
+    }
+  },
+  "different_mix": {
+    "status": "BLOCKED",
+    "mix_identity": {
+      "status": "REJECTED",
+      "compared_fields": [
+        "mix_sha256",
+        "channels",
+        "sample_rate",
+        "sample_count"
+      ],
+      "issues": [
+        {
+          "field": "mix_sha256",
+          "reason": "mix_identity_mismatch",
+          "branch_sdv": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "branch_sdi": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "scope": "synthetic_declared_not_authenticated"
+    },
+    "branches": {
+      "branch_sdv": {
+        "declared_branch": "branch_sdv",
+        "status": "PASS_LIMITED",
+        "reason": null,
+        "mask_available": true,
+        "mix": {
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "sample_rate": 48000,
+          "sample_count": 12345
+        },
+        "issues": []
+      },
+      "branch_sdi": {
+        "declared_branch": "branch_sdi",
+        "status": "PASS_LIMITED",
+        "reason": null,
+        "mask_available": true,
+        "mix": {
+          "mix_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "sample_rate": 48000,
+          "sample_count": 12345
+        },
+        "issues": []
+      }
+    }
+  }
+}

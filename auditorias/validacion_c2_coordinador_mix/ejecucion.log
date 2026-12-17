@@ -1,0 +1,18 @@
+test_canales_o_metadatos_invalidos (test_coordinador_mix.CoordinadorTest.test_canales_o_metadatos_invalidos) ... ok
+test_configuraciones_distintas (test_coordinador_mix.CoordinadorTest.test_configuraciones_distintas) ... ok
+test_frecuencia_distinta (test_coordinador_mix.CoordinadorTest.test_frecuencia_distinta) ... ok
+test_hash_distinto (test_coordinador_mix.CoordinadorTest.test_hash_distinto) ... ok
+test_independencia_y_entradas_inalteradas (test_coordinador_mix.CoordinadorTest.test_independencia_y_entradas_inalteradas) ... ok
+test_mascara_ausente_en_resultado_valido (test_coordinador_mix.CoordinadorTest.test_mascara_ausente_en_resultado_valido) ... ok
+test_mismo_mix (test_coordinador_mix.CoordinadorTest.test_mismo_mix) ... ok
+test_numero_de_muestras_distinto (test_coordinador_mix.CoordinadorTest.test_numero_de_muestras_distinto) ... ok
+test_rama_ausente (test_coordinador_mix.CoordinadorTest.test_rama_ausente) ... ok
+test_ramas_intercambiadas (test_coordinador_mix.CoordinadorTest.test_ramas_intercambiadas) ... ok
+test_reproducibilidad_y_campos_no_declarados (test_coordinador_mix.CoordinadorTest.test_reproducibilidad_y_campos_no_declarados) ... ok
+test_sdi_bloqueada (test_coordinador_mix.CoordinadorTest.test_sdi_bloqueada) ... ok
+test_sdv_bloqueada (test_coordinador_mix.CoordinadorTest.test_sdv_bloqueada) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.026s
+
+OK
