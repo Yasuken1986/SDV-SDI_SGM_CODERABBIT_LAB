@@ -1,0 +1,112 @@
+{
+  "estimates": [
+    {
+      "id": "REPLACE_ID_SDV_M01_BS124",
+      "branch": "sdv",
+      "role": "instrumental",
+      "domain_origin": "waveform_file",
+      "file_path": "audio/REPLACE_SDV_M01_BS124.wav",
+      "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [REAL_DOWNLOAD_SHA256_SDV_M01_BS124]",
+      "channels": 2,
+      "frames": 517,
+      "sample_rate": 8000,
+      "duration_seconds": 0.064625,
+      "subtype": "PCM_16",
+      "model_id": "M01_BS124",
+      "model_name": "BS Roformer 124 bands",
+      "model_family": "REPLACE_WITH_OBSERVED_FAMILY",
+      "mvsep_job_id": "REPLACE_WITH_OBSERVED_JOB_FOR_M01_BS124",
+      "mvsep_config": {
+        "mvsep_sep_type": 40,
+        "add_opt1": "171",
+        "add_opt2": "2",
+        "add_opt3": "0"
+      },
+      "source_output_name": "other",
+      "evidence": {
+        "file_path": "evidence/REPLACE_SDV_M01_BS124.json",
+        "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [SHA256_OF_EVIDENCE_RECORD_SDV_M01_BS124]"
+      }
+    },
+    {
+      "id": "REPLACE_ID_SDV_M02_MEL",
+      "branch": "sdv",
+      "role": "instrumental",
+      "domain_origin": "waveform_file",
+      "file_path": "audio/REPLACE_SDV_M02_MEL.wav",
+      "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [REAL_DOWNLOAD_SHA256_SDV_M02_MEL]",
+      "channels": 2,
+      "frames": 517,
+      "sample_rate": 8000,
+      "duration_seconds": 0.064625,
+      "subtype": "PCM_16",
+      "model_id": "M02_MEL",
+      "model_name": "MelBand Roformer",
+      "model_family": "REPLACE_WITH_OBSERVED_FAMILY",
+      "mvsep_job_id": "REPLACE_WITH_OBSERVED_JOB_FOR_M02_MEL",
+      "mvsep_config": {
+        "mvsep_sep_type": 48,
+        "add_opt1": "11",
+        "add_opt2": "2"
+      },
+      "source_output_name": "other",
+      "evidence": {
+        "file_path": "evidence/REPLACE_SDV_M02_MEL.json",
+        "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [SHA256_OF_EVIDENCE_RECORD_SDV_M02_MEL]"
+      }
+    },
+    {
+      "id": "REPLACE_ID_SDV_M03_POLAR124",
+      "branch": "sdv",
+      "role": "instrumental",
+      "domain_origin": "waveform_file",
+      "file_path": "audio/REPLACE_SDV_M03_POLAR124.wav",
+      "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [REAL_DOWNLOAD_SHA256_SDV_M03_POLAR124]",
+      "channels": 2,
+      "frames": 517,
+      "sample_rate": 8000,
+      "duration_seconds": 0.064625,
+      "subtype": "PCM_16",
+      "model_id": "M03_POLAR124",
+      "model_name": "BS PolarFormer 124 bands",
+      "model_family": "REPLACE_WITH_OBSERVED_FAMILY",
+      "mvsep_job_id": "REPLACE_WITH_OBSERVED_JOB_FOR_M03_POLAR124",
+      "mvsep_config": {
+        "mvsep_sep_type": 123,
+        "add_opt1": "163",
+        "add_opt2": "2"
+      },
+      "source_output_name": "instrumental",
+      "evidence": {
+        "file_path": "evidence/REPLACE_SDV_M03_POLAR124.json",
+        "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [SHA256_OF_EVIDENCE_RECORD_SDV_M03_POLAR124]"
+      }
+    },
+    {
+      "id": "REPLACE_ID_SDV_M04_SUB",
+      "branch": "sdv",
+      "role": "instrumental",
+      "domain_origin": "waveform_file",
+      "file_path": "audio/REPLACE_SDV_M04_SUB.wav",
+      "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [REAL_DOWNLOAD_SHA256_SDV_M04_SUB]",
+      "channels": 2,
+      "frames": 517,
+      "sample_rate": 8000,
+      "duration_seconds": 0.064625,
+      "subtype": "PCM_16",
+      "model_id": "M04_SUB",
+      "model_name": "Sub Roformer",
+      "model_family": "REPLACE_WITH_OBSERVED_FAMILY",
+      "mvsep_job_id": "REPLACE_WITH_OBSERVED_JOB_FOR_M04_SUB",
+      "mvsep_config": {
+        "mvsep_sep_type": 146,
+        "add_opt1": "189"
+      },
+      "source_output_name": "instrum",
+      "evidence": {
+        "file_path": "evidence/REPLACE_SDV_M04_SUB.json",
+        "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [SHA256_OF_EVIDENCE_RECORD_SDV_M04_SUB]"
+      }
+    }
+  ]
+}

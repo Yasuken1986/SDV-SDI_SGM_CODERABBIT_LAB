@@ -1,0 +1,41 @@
+{
+  "profile": "core4",
+  "mix_original": {
+    "file_path": "audio/REPLACE_MIX.wav",
+    "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [REAL_MIX_SHA256]",
+    "channels": 2,
+    "frames": 517,
+    "sample_rate": 8000,
+    "duration_seconds": 0.064625,
+    "subtype": "PCM_16"
+  },
+  "branch_sdv": {
+    "manifest": {
+      "file_path": "manifest-sdv.example.json",
+      "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [SHA256_OF_COMPLETED_SDV_MANIFEST]"
+    },
+    "config": {
+      "fusion_domain": "waveform",
+      "weighting_scheme": "arithmetic"
+    }
+  },
+  "branch_sdi": {
+    "manifest": {
+      "file_path": "manifest-sdi.example.json",
+      "sha256": "EXAMPLE_ONLY — UNVERIFIED — NOT VALID FOR REAL EXECUTION [SHA256_OF_COMPLETED_SDI_MANIFEST]"
+    },
+    "config": {
+      "fusion_domain": "mask_stft",
+      "weighting_scheme": "arithmetic",
+      "mask_extraction_mode": "projected_real",
+      "epsilon": 1e-8,
+      "stft_params": {
+        "n_fft": 64,
+        "hop_length": 16,
+        "analysis_window": "sqrt_hann_periodic",
+        "synthesis_window": "sqrt_hann_periodic",
+        "center_padding": "zero"
+      }
+    }
+  }
+}
