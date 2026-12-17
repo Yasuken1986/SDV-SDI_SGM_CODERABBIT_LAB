@@ -1,0 +1,24 @@
+3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] Linux-6.18.67-x86_64-with-glibc2.43
+Commit: f03c64c64c918b5e7ecb18229ea463249a0589e5; SHA-256: 737b62087d26191d4625a5f7b729bae200648caac937a71b723dc27672b6ae10
+Entorno binary64: {'binary64': True, 'nearest_even': True, 'gradual_subnormals': True}
+N01: PASS (3 observaciones)
+N02: PASS (2 observaciones)
+N03: PASS (1 observaciones)
+N04: PASS (1 observaciones)
+N05: PASS (8 observaciones)
+N06: PASS (6 observaciones)
+N07: PASS (1 observaciones)
+N08: PASS (7 observaciones)
+N09: PASS (5 observaciones)
+N10: PASS (2 observaciones)
+N11a: PASS (1 observaciones)
+N11b: PASS (1 observaciones)
+N11c: PASS (1 observaciones)
+N11d: PASS (1 observaciones)
+N12: PASS (6 observaciones)
+N13: PASS (7 observaciones)
+N14: PASS (11 observaciones)
+N15: PASS (10 observaciones)
+N16a: PASS (2 observaciones)
+N16b: PASS (2 observaciones)
+{'PASS': 20, 'FAIL': 0, 'BLOCKED': 0, 'NOT_EXECUTED': 0, 'PASS_LIMITED': 0}

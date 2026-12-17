@@ -1,0 +1,4740 @@
+{
+  "commit": "f03c64c64c918b5e7ecb18229ea463249a0589e5",
+  "module_sha256": "737b62087d26191d4625a5f7b729bae200648caac937a71b723dc27672b6ae10",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "os": "Linux-6.18.67-x86_64-with-glibc2.43",
+  "binary64_checks": {
+    "binary64": true,
+    "nearest_even": true,
+    "gradual_subnormals": true
+  },
+  "cases": {
+    "N01": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "subnormales",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  },
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  },
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0000000000001p-1022",
+              "bits_be": "0000000000000001"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0000000000001p-1022",
+              "bits_be": "0000000000000001"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "primero negativo",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "primero positivo",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0p+0",
+              "bits_be": "0000000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0p+0",
+              "bits_be": "0000000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N02": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "masa bruta normal o extrema",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "masa bruta normal o extrema",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.fffffffffffffp+1023",
+                    "bits_be": "7fefffffffffffff"
+                  },
+                  {
+                    "hex": "0x1.fffffffffffffp+1023",
+                    "bits_be": "7fefffffffffffff"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N03": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "pesos desiguales",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+1",
+                    "bits_be": "4008000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N04": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "un activo y cero negativo",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N05": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "0x1.4000000000000p+2",
+                    "bits_be": "4014000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "inf",
+                    "bits_be": "7ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "-inf",
+                    "bits_be": "fff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "0x1.4000000000000p+2",
+                    "bits_be": "4014000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "inf",
+                    "bits_be": "7ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo finito o no finito",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "-inf",
+                    "bits_be": "fff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+2",
+              "bits_be": "4010000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N06": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "inf",
+                    "bits_be": "7ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "-inf",
+                    "bits_be": "fff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  7
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "tipo inactivo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  7
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_LOG_RATIO_TYPE",
+            "index": 2
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_LOG_RATIO_TYPE",
+            "index": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "inactivo inv\u00e1lido anterior al activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  7,
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_LOG_RATIO_TYPE",
+            "index": 0
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_LOG_RATIO_TYPE",
+            "index": 0
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N07": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "masa nula precede log-ratios",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "inf",
+                    "bits_be": "7ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "ZERO_WEIGHT_MASS"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "ZERO_WEIGHT_MASS"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N08": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "peso inv\u00e1lido precede log-ratio activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "peso inv\u00e1lido precede log-ratio activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "peso inv\u00e1lido precede log-ratio activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "inf",
+                    "bits_be": "7ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "peso inv\u00e1lido precede log-ratio activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-inf",
+                    "bits_be": "fff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "peso inv\u00e1lido precede log-ratio activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  1
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "peso inv\u00e1lido precede log-ratio activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  true
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "peso inv\u00e1lido precede log-ratio activo inv\u00e1lido",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  "1"
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_WEIGHT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N09": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "forma o cardinalidad precede pesos",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": []
+              },
+              {
+                "type": "tuple",
+                "items": []
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "forma o cardinalidad precede pesos",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  1
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "forma o cardinalidad precede pesos",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  false
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "forma o cardinalidad precede pesos",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              "no secuencia admitida",
+              {
+                "type": "tuple",
+                "items": [
+                  false,
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "forma o cardinalidad precede pesos",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  }
+                ]
+              },
+              null
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_INPUT_LENGTH"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N10": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "u activo redondea a cero",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "WEIGHT_PRECISION_LIMIT",
+            "index": 1
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "WEIGHT_PRECISION_LIMIT",
+            "index": 1
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "alpha activo redondea a cero",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "WEIGHT_PRECISION_LIMIT",
+            "index": 2
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "WEIGHT_PRECISION_LIMIT",
+            "index": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N11a": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "extremos opuestos",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "-0x1.fffffffffffffp+1023",
+                    "bits_be": "ffefffffffffffff"
+                  },
+                  {
+                    "hex": "0x1.fffffffffffffp+1023",
+                    "bits_be": "7fefffffffffffff"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0p+0",
+              "bits_be": "0000000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0p+0",
+              "bits_be": "0000000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x0.0p+0",
+            "bits_be": "0000000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N11b": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "desbordamiento",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.fffffffffffffp+1023",
+                    "bits_be": "7fefffffffffffff"
+                  },
+                  {
+                    "hex": "0x1.ffffffffffffep+1023",
+                    "bits_be": "7feffffffffffffe"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p-53",
+                    "bits_be": "3ca0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "NONFINITE_AGGREGATE"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "NONFINITE_AGGREGATE"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N11c": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "productos subnormales",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  },
+                  {
+                    "hex": "0x0.0000000000001p-1022",
+                    "bits_be": "0000000000000001"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0000000000001p-1022",
+              "bits_be": "0000000000000001"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x0.0p+0",
+              "bits_be": "0000000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x0.0000000000001p-1022",
+            "bits_be": "0000000000000001"
+          },
+          "absolute_error_rational": "1/202402253307310618352495346718917307049556649764142118356901358027430339567995346891960383701437124495187077864316811911389808737385793476867013399940738509921517424276566361364466907742093216341239767678472745068562007483424692698618103355649159556340810056512358769552333414615230502532186327508646006263307707741093494784",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N11d": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "cancelaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p-51",
+                    "bits_be": "3cc8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x1.0000000000000p-104",
+            "bits_be": "3970000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N12": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "\u00e9xito con cero negativo primera invocaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "\u00e9xito con cero negativo segunda invocaci\u00f3n planificada",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "-0x0.0p+0",
+                    "bits_be": "8000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "\u00e9xito con cero negativo",
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "-0x0.0p+0",
+              "bits_be": "8000000000000000"
+            },
+            "active_count": 1,
+            "declared_count": 2
+          },
+          "checks": {
+            "same_bits_and_diagnosis": true
+          }
+        },
+        {
+          "label": "error primera invocaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "error segunda invocaci\u00f3n planificada",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "error",
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "checks": {
+            "same_bits_and_diagnosis": true
+          }
+        }
+      ]
+    },
+    "N13": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "permutar pares N03",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  },
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.8000000000000p+1",
+                    "bits_be": "4008000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "permutar pares N11d: (0, 1, 2)",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p-51",
+                    "bits_be": "3cc8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x1.0000000000000p-104",
+            "bits_be": "3970000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "permutar pares N11d: (0, 2, 1)",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p-51",
+                    "bits_be": "3cc8000000000000"
+                  },
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x1.0000000000000p-104",
+            "bits_be": "3970000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "permutar pares N11d: (1, 0, 2)",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p-51",
+                    "bits_be": "3cc8000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x1.0000000000000p-104",
+            "bits_be": "3970000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "permutar pares N11d: (1, 2, 0)",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p-51",
+                    "bits_be": "3cc8000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x1.0000000000000p-104",
+            "bits_be": "3970000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "permutar pares N11d: (2, 0, 1)",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.8000000000000p-51",
+                    "bits_be": "3cc8000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x1.0000000000000p-104",
+            "bits_be": "3970000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "permutar pares N11d: (2, 1, 0)",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.8000000000000p-51",
+                    "bits_be": "3cc8000000000000"
+                  },
+                  {
+                    "hex": "-0x1.0000000000000p+0",
+                    "bits_be": "bff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p-52",
+              "bits_be": "3cb0000000000000"
+            },
+            "active_count": 3,
+            "declared_count": 3
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "reference_shape": true,
+            "absolute_bound": true,
+            "reference_value": true,
+            "convexity": true
+          },
+          "exception": null,
+          "tolerance": {
+            "hex": "0x1.0000000000000p-104",
+            "bits_be": "3970000000000000"
+          },
+          "absolute_error_rational": "0",
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N14": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "SDV-L original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+0",
+              "bits_be": "3ff0000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+0",
+              "bits_be": "3ff0000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDV-R original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-L original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-R original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+3",
+                    "bits_be": "4020000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-R despu\u00e9s de la perturbaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+3",
+                    "bits_be": "4020000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-R conserva su resultado",
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "same_bits_and_diagnosis": true
+          }
+        },
+        {
+          "label": "SDI-L despu\u00e9s de la perturbaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-L conserva su resultado",
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "same_bits_and_diagnosis": true
+          }
+        },
+        {
+          "label": "SDV-R despu\u00e9s de la perturbaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDV-R conserva su resultado",
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "same_bits_and_diagnosis": true
+          }
+        },
+        {
+          "label": "SDV-L despu\u00e9s de la perturbaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.4000000000000p+3",
+                    "bits_be": "4024000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+3",
+                    "bits_be": "4028000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.6000000000000p+3",
+              "bits_be": "4026000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.6000000000000p+3",
+              "bits_be": "4026000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N15": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "SDV-L original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x0.0p+0",
+                    "bits_be": "0000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+0",
+              "bits_be": "3ff0000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.0000000000000p+0",
+              "bits_be": "3ff0000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDV-R original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.8000000000000p+1",
+              "bits_be": "4008000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-L original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-R original",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+3",
+                    "bits_be": "4020000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDV-R error antes de las dem\u00e1s llamadas",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "nan",
+                    "bits_be": "7ff8000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "INVALID_ACTIVE_LOG_RATIO",
+            "index": 0
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-R despu\u00e9s de la perturbaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+3",
+                    "bits_be": "4020000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-R conserva su resultado",
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.c000000000000p+2",
+              "bits_be": "401c000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "same_bits_and_diagnosis": true
+          }
+        },
+        {
+          "label": "SDI-L despu\u00e9s de la perturbaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+2",
+                    "bits_be": "4010000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        },
+        {
+          "label": "SDI-L conserva su resultado",
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.4000000000000p+2",
+              "bits_be": "4014000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "same_bits_and_diagnosis": true
+          }
+        },
+        {
+          "label": "SDV-L despu\u00e9s de la perturbaci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.4000000000000p+3",
+                    "bits_be": "4024000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+3",
+                    "bits_be": "4028000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.6000000000000p+3",
+              "bits_be": "4026000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "actual": {
+            "status": "SUCCESS",
+            "log_aggregate": {
+              "hex": "0x1.6000000000000p+3",
+              "bits_be": "4026000000000000"
+            },
+            "active_count": 2,
+            "declared_count": 2
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": null,
+          "fsum_arguments": []
+        }
+      ]
+    },
+    "N16a": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "agregado finito fuera del intervalo",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "NUMERIC_INVARIANT_FAIL"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "NUMERIC_INVARIANT_FAIL"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true,
+            "injection_call_sequence": true,
+            "production_signature": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": {
+            "type": "tuple",
+            "items": [
+              2,
+              {
+                "hex": "0x1.fffffffffffffp+0",
+                "bits_be": "3fffffffffffffff"
+              }
+            ]
+          },
+          "fsum_arguments": [
+            {
+              "type": "tuple",
+              "items": [
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                },
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                }
+              ]
+            },
+            {
+              "type": "tuple",
+              "items": [
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                },
+                {
+                  "hex": "0x1.8000000000000p+1",
+                  "bits_be": "4008000000000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "agregado finito fuera del intervalo",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "NUMERIC_INVARIANT_FAIL"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "NUMERIC_INVARIANT_FAIL"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true,
+            "injection_call_sequence": true,
+            "production_signature": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": {
+            "type": "tuple",
+            "items": [
+              2,
+              {
+                "hex": "0x1.8000000000001p+2",
+                "bits_be": "4018000000000001"
+              }
+            ]
+          },
+          "fsum_arguments": [
+            {
+              "type": "tuple",
+              "items": [
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                },
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                }
+              ]
+            },
+            {
+              "type": "tuple",
+              "items": [
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                },
+                {
+                  "hex": "0x1.8000000000000p+1",
+                  "bits_be": "4008000000000000"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "N16b": {
+      "status": "PASS",
+      "observations": [
+        {
+          "label": "masa inv\u00e1lida; no se llama a la reducci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "WEIGHT_NORMALIZATION_FAILURE"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "WEIGHT_NORMALIZATION_FAILURE"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true,
+            "injection_call_sequence": true,
+            "production_signature": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": {
+            "type": "tuple",
+            "items": [
+              1,
+              {
+                "hex": "inf",
+                "bits_be": "7ff0000000000000"
+              }
+            ]
+          },
+          "fsum_arguments": [
+            {
+              "type": "tuple",
+              "items": [
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                },
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "masa inv\u00e1lida; no se llama a la reducci\u00f3n",
+          "inputs": {
+            "type": "tuple",
+            "items": [
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+1",
+                    "bits_be": "4000000000000000"
+                  },
+                  {
+                    "hex": "0x1.8000000000000p+2",
+                    "bits_be": "4018000000000000"
+                  }
+                ]
+              },
+              {
+                "type": "tuple",
+                "items": [
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  },
+                  {
+                    "hex": "0x1.0000000000000p+0",
+                    "bits_be": "3ff0000000000000"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": {
+            "status": "ERROR",
+            "code": "WEIGHT_NORMALIZATION_FAILURE"
+          },
+          "actual": {
+            "status": "ERROR",
+            "code": "WEIGHT_NORMALIZATION_FAILURE"
+          },
+          "checks": {
+            "input_unchanged": true,
+            "normal_return": true,
+            "exact_result": true,
+            "no_partial_aggregate": true,
+            "injection_call_sequence": true,
+            "production_signature": true
+          },
+          "exception": null,
+          "tolerance": null,
+          "absolute_error_rational": null,
+          "injected_fsum_return": {
+            "type": "tuple",
+            "items": [
+              1,
+              {
+                "hex": "0x0.0p+0",
+                "bits_be": "0000000000000000"
+              }
+            ]
+          },
+          "fsum_arguments": [
+            {
+              "type": "tuple",
+              "items": [
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                },
+                {
+                  "hex": "0x1.0000000000000p+0",
+                  "bits_be": "3ff0000000000000"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "counts": {
+    "PASS": 20,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_EXECUTED": 0,
+    "PASS_LIMITED": 0
+  }
+}
