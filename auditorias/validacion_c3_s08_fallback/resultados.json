@@ -1,0 +1,243 @@
+{
+  "counts": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_EXECUTED": 0,
+    "PASS": 11
+  },
+  "evidence": {
+    "S08": {
+      "blocked_reason": "exact_fixture_risk_1_is_outside_half_open_domain",
+      "local_reduction": "PASS",
+      "observations": [
+        {
+          "fixture_config_bytes_sha256": "0b1fb8b9ef2b616c089e660ae0e8b4ef5b0fe68dd16a2b3dca5c55206cc921af",
+          "key_order": [
+            "e_decay",
+            "e_proj",
+            "e_quad"
+          ],
+          "local_float64_hex": "0x1.0000000000000p-1",
+          "report": {
+            "branch": "branch_sdv",
+            "config_sha256": "b89711861d84ed07a35767af45db2a5f8585b82e30eeb4f34cf7f66787cb9036",
+            "configuration_adjustment_masses": {},
+            "fallbacks": [
+              {
+                "band": 1,
+                "bin": 2,
+                "branch": "branch_sdv",
+                "channel": "L",
+                "config_sha256": "b89711861d84ed07a35767af45db2a5f8585b82e30eeb4f34cf7f66787cb9036",
+                "frame": 1,
+                "reason": "invalid_indicator",
+                "stage": "instant",
+                "vector_ref": 0,
+                "weight_type": "interpolated_prior"
+              },
+              {
+                "band": 1,
+                "bin": 3,
+                "branch": "branch_sdv",
+                "channel": "L",
+                "config_sha256": "b89711861d84ed07a35767af45db2a5f8585b82e30eeb4f34cf7f66787cb9036",
+                "frame": 1,
+                "reason": "invalid_indicator",
+                "stage": "instant",
+                "vector_ref": 0,
+                "weight_type": "interpolated_prior"
+              }
+            ],
+            "model_order": [
+              "A",
+              "B",
+              "C"
+            ],
+            "reason": null,
+            "status": "PASS_LIMITED",
+            "tau_config": 1e-12,
+            "weight_vectors": [
+              [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+              ]
+            ]
+          }
+        },
+        {
+          "fixture_config_bytes_sha256": "909eb4583283d376dace67ac9e5d363b4429c2e6276a9272433924923000e451",
+          "key_order": [
+            "e_proj",
+            "e_quad",
+            "e_decay"
+          ],
+          "local_float64_hex": "0x1.0000000000000p-1",
+          "report": {
+            "branch": "branch_sdv",
+            "config_sha256": "b89711861d84ed07a35767af45db2a5f8585b82e30eeb4f34cf7f66787cb9036",
+            "configuration_adjustment_masses": {},
+            "fallbacks": [
+              {
+                "band": 1,
+                "bin": 2,
+                "branch": "branch_sdv",
+                "channel": "L",
+                "config_sha256": "b89711861d84ed07a35767af45db2a5f8585b82e30eeb4f34cf7f66787cb9036",
+                "frame": 1,
+                "reason": "invalid_indicator",
+                "stage": "instant",
+                "vector_ref": 0,
+                "weight_type": "interpolated_prior"
+              },
+              {
+                "band": 1,
+                "bin": 3,
+                "branch": "branch_sdv",
+                "channel": "L",
+                "config_sha256": "b89711861d84ed07a35767af45db2a5f8585b82e30eeb4f34cf7f66787cb9036",
+                "frame": 1,
+                "reason": "invalid_indicator",
+                "stage": "instant",
+                "vector_ref": 0,
+                "weight_type": "interpolated_prior"
+              }
+            ],
+            "model_order": [
+              "A",
+              "B",
+              "C"
+            ],
+            "reason": null,
+            "status": "PASS_LIMITED",
+            "tau_config": 1e-12,
+            "weight_vectors": [
+              [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+              ]
+            ]
+          }
+        }
+      ],
+      "observed_decision": "PASS",
+      "unsorted_control_float64_hex": "0x1.0000000000001p-1",
+      "valid_cell_end_to_end": "BLOCKED"
+    },
+    "fallback": {
+      "applied_prior": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "candidate_instant_and_smoothed": "unavailable",
+      "npy_sha256": {
+        "applied": "48fc9deb4593c9e250103c42355de4b57ecfcf9b14aefcf4d712ed8dbb796cf9",
+        "instant": "add8201fc9b5d4fdf46f195a46e32abc8ee0a208e54700747fe3a64740076780",
+        "interpolated": "48fc9deb4593c9e250103c42355de4b57ecfcf9b14aefcf4d712ed8dbb796cf9",
+        "mask": "3f6a62aca62ae387e6c0a41195d60670310c39ece283e3a7302b736e666b7a5f",
+        "smoothed": "add8201fc9b5d4fdf46f195a46e32abc8ee0a208e54700747fe3a64740076780"
+      },
+      "report": {
+        "branch": "branch_sdv",
+        "config_sha256": "c1e664c5cb50bc5d9c3f613cc693779ca097721a8c378dcb8ea2c64dde7dca3d",
+        "configuration_adjustment_masses": {},
+        "fallbacks": [
+          {
+            "band": 1,
+            "bin": 2,
+            "branch": "branch_sdv",
+            "channel": "L",
+            "config_sha256": "c1e664c5cb50bc5d9c3f613cc693779ca097721a8c378dcb8ea2c64dde7dca3d",
+            "frame": 1,
+            "reason": "invalid_indicator",
+            "stage": "instant",
+            "vector_ref": 0,
+            "weight_type": "interpolated_prior"
+          },
+          {
+            "band": 1,
+            "bin": 3,
+            "branch": "branch_sdv",
+            "channel": "L",
+            "config_sha256": "c1e664c5cb50bc5d9c3f613cc693779ca097721a8c378dcb8ea2c64dde7dca3d",
+            "frame": 1,
+            "reason": "invalid_indicator",
+            "stage": "instant",
+            "vector_ref": 0,
+            "weight_type": "interpolated_prior"
+          }
+        ],
+        "model_order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "reason": null,
+        "status": "PASS_LIMITED",
+        "tau_config": 1e-12,
+        "weight_vectors": [
+          [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333
+          ]
+        ]
+      },
+      "report_sha256": "3fc2d800026b3fa8f9d6ea18f07ec81cac5f07b46126198fcbbe1ef3b2460f9c",
+      "serialized_equal": true,
+      "structured_equal": true
+    }
+  },
+  "numpy": "2.5.5",
+  "platform": "x86_64",
+  "python": "3.14.4",
+  "tested_head": "7a3e1dcca87bb4e421f71d754569c8506953889c",
+  "tests": [
+    {
+      "name": "ComplementaryTests.test_fallback_structured_and_serialized_reproducibility",
+      "status": "PASS"
+    },
+    {
+      "name": "ComplementaryTests.test_s08_binary64_and_observable_fallback",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_denominator_fallback_and_tau_config_scope",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_extreme_softmax_and_prior_beta_zero",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_fallback_trace_matches_effective_bin_not_candidate",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_frequency_edges_and_causal_ema",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_invalid_interpolation_is_traced_without_replacing_band",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_oracle_and_reproducibility",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_penalties_deterministic_and_independent",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_prior_selection_by_id_and_complementarity",
+      "status": "PASS"
+    },
+    {
+      "name": "GatingTests.test_rejects_bad_structure_not_fallback",
+      "status": "PASS"
+    }
+  ]
+}

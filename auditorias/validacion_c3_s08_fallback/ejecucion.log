@@ -1,0 +1,16 @@
+test_fallback_structured_and_serialized_reproducibility (__main__.ComplementaryTests.test_fallback_structured_and_serialized_reproducibility) ... ok
+test_s08_binary64_and_observable_fallback (__main__.ComplementaryTests.test_s08_binary64_and_observable_fallback) ... ok
+test_denominator_fallback_and_tau_config_scope (test_soft_gating.GatingTests.test_denominator_fallback_and_tau_config_scope) ... ok
+test_extreme_softmax_and_prior_beta_zero (test_soft_gating.GatingTests.test_extreme_softmax_and_prior_beta_zero) ... ok
+test_fallback_trace_matches_effective_bin_not_candidate (test_soft_gating.GatingTests.test_fallback_trace_matches_effective_bin_not_candidate) ... ok
+test_frequency_edges_and_causal_ema (test_soft_gating.GatingTests.test_frequency_edges_and_causal_ema) ... ok
+test_invalid_interpolation_is_traced_without_replacing_band (test_soft_gating.GatingTests.test_invalid_interpolation_is_traced_without_replacing_band) ... ok
+test_oracle_and_reproducibility (test_soft_gating.GatingTests.test_oracle_and_reproducibility) ... ok
+test_penalties_deterministic_and_independent (test_soft_gating.GatingTests.test_penalties_deterministic_and_independent) ... ok
+test_prior_selection_by_id_and_complementarity (test_soft_gating.GatingTests.test_prior_selection_by_id_and_complementarity) ... ok
+test_rejects_bad_structure_not_fallback (test_soft_gating.GatingTests.test_rejects_bad_structure_not_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.199s
+
+OK
