@@ -186,3 +186,84 @@ class ConsensoRobustoTest(unittest.TestCase):
             guide["mix_sha256"] = "d"*64
         sdi = self.invoke(context, guides)
         self.assertEqual(coordinar_ramas(sdv, sdi)["mix_identity"]["status"], "REJECTED")
+
+
+class ReporteCorrectivoTest(unittest.TestCase):
+    def run_case(self, values, method="median", params=None):
+        return consensuar_rama(*fixture(values=values), fusion_domain="mask_stft",
+                               robust_method=method, params=params or {})
+
+    def assert_statuses(self, report, legacy, admission, execution, convergence):
+        self.assertEqual(
+            [report[k] for k in ("status", "admission_status", "consensus_execution_status",
+                                "irls_convergence_status")],
+            [legacy, admission, execution, convergence],
+        )
+
+    def test_no_irls(self):
+        mask, report = self.run_case([0., .25, 1.])
+        self.assertIsNotNone(mask)
+        self.assert_statuses(report, "PASS_LIMITED", "PASS_LIMITED", "COMPLETED", "NOT_APPLICABLE")
+
+    def test_convergencia_completa(self):
+        mask, report = self.run_case([.25]*5, "huber_irls", H)
+        self.assert_statuses(report, "PASS_LIMITED", "PASS_LIMITED", "COMPLETED", "FULL_CONVERGENCE")
+        self.assertEqual(report["irls_counts"], {"converged": mask.size})
+        self.assertEqual(report["irls_events"], [])
+
+    def test_fallback_valido(self):
+        mask, report = self.run_case([0., .125, .875, 1.], "tukey_biweight_irls", dict(T, c_T=.01))
+        self.assertEqual(mask[0, 0, 0], .5)
+        self.assert_statuses(report, "PASS_LIMITED", "PASS_LIMITED", "COMPLETED", "PARTIAL_FALLBACK")
+        self.assertEqual(report["irls_fallback_zero_weight"], mask.size)
+        mask, report = self.run_case([0., 0., 0., 1., 1.], "huber_irls", dict(H, max_iters=1))
+        self.assertIsNotNone(mask)
+        self.assert_statuses(report, "PASS_LIMITED", "PASS_LIMITED", "COMPLETED", "PARTIAL_FALLBACK")
+        self.assertGreater(report["irls_non_converged"], 0)
+
+    def test_tukey_empate_bloqueado(self):
+        with patch("consenso_robusto._objective", return_value=1.):
+            mask, report = self.run_case([0., 0., 0., .25, .5], "tukey_biweight_irls",
+                                         dict(T, max_iters=1))
+        self.assertIsNone(mask)
+        self.assert_statuses(report, "BLOCKED", "PASS_LIMITED", "BLOCKED", None)
+        self.assertEqual(report["reason"], "tukey_objective_tie")
+        self.assertEqual(report["irls_non_converged"], 1)
+
+    def test_intermedio_invalido_bloqueado(self):
+        mask, report = self.run_case([0., 0., 1.], "huber_irls",
+                                     dict(H, sigma_min=np.nextafter(0., 1.).item()))
+        self.assertIsNone(mask)
+        self.assert_statuses(report, "BLOCKED", "PASS_LIMITED", "BLOCKED", None)
+        self.assertEqual(report["reason"], "invalid_intermediate")
+        self.assertEqual(report["irls_fallback_zero_weight"], 0)
+
+    def test_ultimo_iterado_no_finito(self):
+        with patch("consenso_robusto._update", return_value=np.inf):
+            mask, report = self.run_case([0., 0., 1.], "huber_irls", dict(H, max_iters=1))
+        self.assertEqual(mask[0, 0, 0], 0.)
+        self.assert_statuses(report, "PASS_LIMITED", "PASS_LIMITED", "COMPLETED", "PARTIAL_FALLBACK")
+        self.assertEqual(report["irls_counts"], {"last_iterate_nonfinite": mask.size})
+        self.assertEqual(report["irls_non_converged"], mask.size)
+        self.assertTrue(all(not event["converged"] for event in report["irls_events"]))
+
+    def test_compatibilidad_admision_configuracion_y_coordinador(self):
+        mask, admitted = self.run_case([0., .25, 1.])
+        blocked_mask, blocked = self.run_case([0., 1.], "huber_irls", H)
+        self.assertIsNone(blocked_mask)
+        self.assert_statuses(blocked, "BLOCKED", "BLOCKED", "BLOCKED", None)
+        self.assertEqual(blocked["reason"], "insufficient_k")
+        absent_mask, bad_config = self.run_case([0., .25, 1.], "huber_irls", {})
+        self.assertIsNone(absent_mask)
+        self.assert_statuses(bad_config, "BLOCKED", "PASS_LIMITED", "BLOCKED", None)
+        self.assertEqual(bad_config["reason"], "parameter_keys")
+        invalid_method = np.array(["huber_irls", "median"])
+        absent_mask, invalid = self.run_case([0., .25, 1.], invalid_method)
+        self.assertIsNone(absent_mask)
+        self.assert_statuses(invalid, "BLOCKED", "PASS_LIMITED", "BLOCKED", "NOT_APPLICABLE")
+        self.assertEqual(admitted["accepted_guide_ids"], ["g0", "g1", "g2"])
+        self.assertEqual(admitted["k_admitted"], 3)
+        self.assertIsNone(admitted["reason"])
+        sdi = consensuar_rama(*fixture(branch="branch_sdi"), fusion_domain="mask_stft",
+                              robust_method="median", params={})
+        self.assertEqual(coordinar_ramas((mask, admitted), sdi)["status"], "PASS_LIMITED")

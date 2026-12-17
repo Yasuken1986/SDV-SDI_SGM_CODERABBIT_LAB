@@ -39,4 +39,56 @@ PYTHONPATH=experimentos/consenso_2 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREAD
 sha256sum -c auditorias/validacion_c2_robusto_v0_1/SHA256SUMS
 ```
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fe03893dff16d50ea1ff01b5817916e71f1c3011392e2031168d955d2fa484b6 -->
+
 [SHA-256 de fuentes y artefactos](SHA256SUMS). Se modificó `adaptador_mascaras.py`; se añadieron `consenso_robusto.py`, `tests/test_consenso_robusto.py`, este informe, ambos logs y el inventario de hashes. No se modificaron C1, otros consensos ni los documentos contractuales. No se evaluaron rendimiento masivo, audio real, WAV, percepción, modelos, MVSEP, integración ni C7. **C7: NOT_EXECUTED.**
+
+## Resolución correctiva — estados de admisión, ejecución y convergencia
+
+**Base y padre directo:** `9318d69a08aa6966e49bde5ee9a4b3b5fbb332d0` (padre histórico de esa implementación: `c67b5515fcceac3ab9b9a3a9b0998c7b03fa4694`). Rama de entrega: `coderabbit/c2-reporte-irls/a1252bd4`. El commit que introduce esta sección puede identificarse mediante `git log -1 --format=%H -- auditorias/validacion_c2_robusto_v0_1/INFORME.md` desde el commit publicado; su diff es contra el padre directo indicado.
+
+| Campo | Significado |
+| --- | --- |
+| `admission_status` | Copia el estado del adaptador antes de calcular: `PASS_LIMITED` para el lote admitido o `BLOCKED` para el lote rechazado. |
+| `consensus_execution_status` | `COMPLETED` solo tras verificar una máscara publicable; en los retornos bloqueados es `BLOCKED` y la máscara es `None`. |
+| `irls_convergence_status` | `NOT_APPLICABLE` para métodos sin IRLS. En IRLS completado, `FULL_CONVERGENCE` exige que todas las celdas hayan convergido; `PARTIAL_FALLBACK` indica al menos una celda válida resuelta sin converger. En IRLS bloqueado es `null`: no hay resultado de rama al que asignar convergencia. Los diagnósticos previos se conservan. |
+| `status` | Campo legado: `PASS_LIMITED` indica que se devuelve una máscara dentro del alcance del piloto, incluso si hubo fallback; `BLOCKED` indica ausencia de máscara. El coordinador sigue consumiéndolo. No certifica convergencia ni validación acústica. |
+
+Se conservaron `irls_counts`, `irls_fallback_zero_weight`, `irls_non_converged` e `irls_events`. El diff de producción solo inicializa y finaliza los campos de reporte; no cambia fórmulas, parámetros, tolerancias, guardas ni parada.
+
+### Validación focalizada
+
+Ubuntu 26.04.1, Python 3.14.4, NumPy 2.5.5; solo matrices en memoria. **Corrida final: 7 PASS, 0 FAIL, 0 BLOCKED, 0 NOT_EXECUTED** en la selección. Se hizo una corrida preliminar de los mismos siete métodos (todos pasaron) antes de añadir una comprobación de tipo de método a la cobertura de compatibilidad. Los bloqueos esperados de la función son aserciones que pasaron, no pruebas bloqueadas. Las 52 pruebas históricas no se repitieron.
+
+| Caso focalizado | Resultado |
+| --- | --- |
+| Sin IRLS | PASS: `NOT_APPLICABLE`. |
+| Todas las celdas convergen | PASS: `FULL_CONVERGENCE` y contador igual a la cantidad de celdas. |
+| Fallback válido o candidato no convergido | PASS: máscara disponible y `PARTIAL_FALLBACK`. |
+| Empate Tukey inyectado en el arnés | PASS: `BLOCKED`, diagnóstico de empate, sin máscara ni convergencia. |
+| Intermedio inválido con escala subnormal | PASS: `BLOCKED`, sin máscara y sin diagnóstico de denominador bajo. |
+| Último iterado no finito inyectado en el arnés | PASS: mediana inicial, eventos no convergentes y `PARTIAL_FALLBACK`. |
+| Compatibilidad | PASS: estados anteriores, motivos, admisión fallida frente a configuración inválida y consumo por el coordinador. |
+
+```bash
+p=experimentos/consenso_2
+PYTHONPATH="$p:$p/tests" PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 \
+  /tmp/c3-s08-venv/bin/python -m unittest -v test_consenso_robusto.ReporteCorrectivoTest
+sha256sum -c auditorias/validacion_c2_robusto_v0_1/SHA256SUMS
+```
+
+Archivos modificados: `experimentos/consenso_2/consenso_robusto.py`, `experimentos/consenso_2/tests/test_consenso_robusto.py`, este informe y [`SHA256SUMS`](SHA256SUMS). Solo se recalcularon las tres entradas correspondientes a los archivos editados; se comprobaron también los hashes anteriores. No se ejecutaron audio, WAV, modelos, MVSEP, evaluación auditiva, integración ni C7. **C7: NOT_EXECUTED.**
+
+### Investigación 2 — corrección pendiente en el repositorio fuente
+
+Verifiqué en `G-mini_v2/main` fijado a `9025a4e951763216c53e8af00cd30da59b5886ac` que el [encabezado de Investigación 2](https://github.com/Yasuken1986/G-mini_v2/blob/9025a4e951763216c53e8af00cd30da59b5886ac/public/investigaciones/Investigacion_2_Consensos_Robustos.md#L1-L8) dice «en investigación», mientras que el [índice](https://github.com/Yasuken1986/G-mini_v2/blob/9025a4e951763216c53e8af00cd30da59b5886ac/public/investigaciones/README.md#L11-L15) ya registra aprobación documental tras H9–H14. Esta tarea solo publica en LAB; el archivo fuente de `G-mini_v2` queda sin cambiar. La sustitución preparada afecta únicamente a la línea de estado:
+
+```markdown
+**Estado:** **`aprobado documentalmente`** — cierre documental tras auditoría técnica y resolución de H9–H14; **no ejecutado sobre audio real**, **no evaluado auditivamente**, **no implementado como motor de producción** y **sin autorización de validación acústica**.
+```
+
+No se propone editar el índice ni repetir la auditoría H9–H14.
+
+<!-- /coderabbit-ai-generated:v1 -->

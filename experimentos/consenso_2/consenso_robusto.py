@@ -127,7 +127,10 @@ def consensuar_rama(contexto, guias, *, fusion_domain, robust_method, params):
     if fusion_domain != "mask_stft" or contexto.get("mask_extraction_mode") != "projected_real":
         raise ValueError("requires_mask_stft_projected_real")
     stack, report = admitir_mascaras(contexto, guias)
-    report.update(fusion_domain=fusion_domain, robust_method=robust_method)
+    uses_irls = isinstance(robust_method, str) and robust_method in _IRLS
+    report.update(fusion_domain=fusion_domain, robust_method=robust_method,
+                  admission_status=report["status"], consensus_execution_status="BLOCKED",
+                  irls_convergence_status=None if uses_irls else "NOT_APPLICABLE")
     if stack is None:
         return None, report
     try:
@@ -182,6 +185,11 @@ def consensuar_rama(contexto, guias, *, fusion_domain, robust_method, params):
     if not np.isfinite(result).all() or np.any((result < 0) | (result > 1)):
         report.update(status="BLOCKED", reason="invalid_output")
         return None, report
+    report["consensus_execution_status"] = "COMPLETED"
+    if uses_irls:
+        report["irls_convergence_status"] = (
+            "FULL_CONVERGENCE" if counts["converged"] == result.size else "PARTIAL_FALLBACK"
+        )
     return result, report
 
 
