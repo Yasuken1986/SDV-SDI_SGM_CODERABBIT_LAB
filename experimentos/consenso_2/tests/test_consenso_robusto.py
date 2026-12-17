@@ -260,10 +260,23 @@ class ReporteCorrectivoTest(unittest.TestCase):
         invalid_method = np.array(["huber_irls", "median"])
         absent_mask, invalid = self.run_case([0., .25, 1.], invalid_method)
         self.assertIsNone(absent_mask)
-        self.assert_statuses(invalid, "BLOCKED", "PASS_LIMITED", "BLOCKED", "NOT_APPLICABLE")
+        self.assert_statuses(invalid, "BLOCKED", "PASS_LIMITED", "BLOCKED", None)
         self.assertEqual(admitted["accepted_guide_ids"], ["g0", "g1", "g2"])
         self.assertEqual(admitted["k_admitted"], 3)
         self.assertIsNone(admitted["reason"])
         sdi = consensuar_rama(*fixture(branch="branch_sdi"), fusion_domain="mask_stft",
                               robust_method="median", params={})
         self.assertEqual(coordinar_ramas((mask, admitted), sdi)["status"], "PASS_LIMITED")
+
+    def test_metodo_o_configuracion_rechazados_no_clasifican(self):
+        for method, params, reason in (
+            ("unknown", {}, "robust_method"),
+            ("median", {"tol": 1e-5}, "parameter_keys"),
+            ("trimmed_mean", {"p_low": 1, "p_high": 1}, "invalid_trim_counts"),
+            ("huber_irls", {}, "parameter_keys"),
+        ):
+            with self.subTest(method=method):
+                mask, report = self.run_case([0., .25, 1.], method, params)
+                self.assertIsNone(mask)
+                self.assert_statuses(report, "BLOCKED", "PASS_LIMITED", "BLOCKED", None)
+                self.assertEqual(report["reason"], reason)

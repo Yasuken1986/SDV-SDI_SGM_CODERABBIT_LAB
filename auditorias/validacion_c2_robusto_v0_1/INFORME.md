@@ -89,6 +89,58 @@ Verifiqué en `G-mini_v2/main` fijado a `9025a4e951763216c53e8af00cd30da59b5886a
 **Estado:** **`aprobado documentalmente`** — cierre documental tras auditoría técnica y resolución de H9–H14; **no ejecutado sobre audio real**, **no evaluado auditivamente**, **no implementado como motor de producción** y **sin autorización de validación acústica**.
 ```
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cfe537c5f34db32e7d70859aac6319a17c206ab78157f93c19073e8c61bd2a8e -->
+
 No se propone editar el índice ni repetir la auditoría H9–H14.
+
+## Corrección final — métodos inválidos y configuraciones rechazadas
+
+**Base y padre directo:** `365605c35a8cbb2b526339f4fec9ba573174feac`. Rama: `coderabbit/c2-clasificacion-final/a1252bd4`. Esta sección amplía la corrección anterior; la descripción de sus resultados es histórica.
+
+`irls_convergence_status` empieza en `null` y se clasifica solo cuando existe una máscara válida y la ejecución queda en `COMPLETED`. Por tanto, un método inválido o una configuración rechazada devuelve `BLOCKED`, sin máscara y con convergencia `null`. Para un método no IRLS completado se conserva `NOT_APPLICABLE`; las dos categorías IRLS completadas y los campos legados se conservan. No se cambiaron las operaciones del cálculo, sus tolerancias ni el fallback.
+
+### Resultados focalizados
+
+| Prueba | Resultado |
+| --- | --- |
+| `test_no_irls` | PASS: método válido completado, `NOT_APPLICABLE`. |
+| `test_convergencia_completa` | PASS: convergencia completa y contador coherente. |
+| `test_fallback_valido` | PASS: máscara disponible y `PARTIAL_FALLBACK`, incluido candidato no convergido. |
+| `test_metodo_o_configuracion_rechazados_no_clasifican` | PASS: identificador desconocido, parámetros extra en mediana, núcleo de recorte insuficiente e IRLS sin parámetros; todos bloqueados sin máscara, con `null`. |
+| `test_compatibilidad_admision_configuracion_y_coordinador` | PASS: se conservan estados, motivo, IDs admitidos, cardinalidad y uso por el coordinador; los tipos inválidos no reciben `NOT_APPLICABLE`. |
+
+Se cargó además en un módulo aislado el texto del núcleo obtenido mediante `git show 365605c35a8cbb2b526339f4fec9ba573174feac:experimentos/consenso_2/consenso_robusto.py`. Con los mismos datos de `fixture`, la comparación contra el archivo corregido verificó `dtype`, forma, `tobytes()` y reporte completo en siete ejecuciones válidas: mediana `[0,.25,1]`; recortada simétrica `(1,1)`, asimétrica `(0,1)` y winsorizada `(1,1)`, todas sobre `[0,.125,.375,.625,1]`; Huber convergente con cinco valores `.25`, Huber con `max_iters=1` sobre `[0,0,0,1,1]`, y Tukey con `c_T=.01` sobre `[0,.125,.875,1]`. Los parámetros restantes fueron los `H` y `T` de las pruebas. Los siete cotejos dieron igualdad exacta en esas fixtures; no se extrapola a otras entradas.
+
+Comando de las cinco pruebas desde la raíz, Python 3.14.4 y NumPy 2.5.5:
+
+```bash
+p=experimentos/consenso_2
+export PYTHONPATH="$p:$p/tests" PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
+c=test_consenso_robusto.ReporteCorrectivoTest
+/tmp/c3-s08-venv/bin/python -m unittest -v \
+  "$c.test_no_irls" "$c.test_convergencia_completa" "$c.test_fallback_valido" \
+  "$c.test_metodo_o_configuracion_rechazados_no_clasifican" \
+  "$c.test_compatibilidad_admision_configuracion_y_coordinador"
+sha256sum -c auditorias/validacion_c2_robusto_v0_1/SHA256SUMS
+```
+
+Se modificaron solo el núcleo, su archivo de pruebas, este informe y [el inventario SHA‑256](SHA256SUMS). Se recalcularon las entradas de los tres archivos editados y se verificó el inventario completo sin reemplazar los hashes de archivos intactos. No se volvieron a ejecutar las campañas históricas. No hubo integración, WAV, audio real, modelos, MVSEP ni evaluación auditiva. **C7: NOT_EXECUTED.**
+
+### G-mini_v2 — propuesta completa, aún pendiente de publicación
+
+Se verificó que `main` continúa en `9025a4e951763216c53e8af00cd30da59b5886ac`. La edición del archivo fuente requiere una tarea con escritura configurada en `G-mini_v2`: esta tarea publica solo en LAB. Siguen pendientes los siguientes cambios localizados sobre [Investigación 2](https://github.com/Yasuken1986/G-mini_v2/blob/9025a4e951763216c53e8af00cd30da59b5886ac/public/investigaciones/Investigacion_2_Consensos_Robustos.md):
+
+| Pasaje | Sustitución propuesta |
+| --- | --- |
+| Línea 7, encabezado | **Estado: aprobado documentalmente** tras auditoría técnica y resolución de H9–H14; no implementado como motor de producción, no ejecutado sobre audio real ni probado auditivamente. |
+| Línea 340, sección 8 | **8. Etapa 8 — Cierre documental aprobado tras correcciones H9–H14**. |
+| Líneas 345–348, sección 8.1 | **Investigación 2:** aprobado documentalmente tras auditoría técnica y correcciones H9–H14. **Investigación 3:** el cierre de Investigación 2 ya no bloquea su posición en la secuencia documental. **Evaluación real y auditiva de Investigación 2:** no ejecutada / no evaluada. **Motor de producción:** no implementado. |
+| Línea 364, nota final | *Investigación 2 aprobada documentalmente tras la auditoría técnica y las correcciones H9–H14. No implementada como motor de producción ni ejecutada sobre audio real o probada auditivamente. No hay método ganador declarado. La calibración empírica queda pendiente de la fase experimental autorizada.* |
+
+Se conserva tal cual la sección 8.3 de calibración y el resto del contenido técnico. No se modifica el índice ni se reabre la auditoría.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
