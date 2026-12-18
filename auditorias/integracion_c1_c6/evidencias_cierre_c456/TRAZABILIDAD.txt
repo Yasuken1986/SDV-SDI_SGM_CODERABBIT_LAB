@@ -1,0 +1,15 @@
+Generado por CodeRabbit.
+Tarea fuente: a1252bd4-b70c-407d-9698-299cb64f6bd8
+Repositorio: Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB
+Base técnica exacta: 8e13a4a5b9f2a9de4e9922e72f9d54fac9acf77d
+Candidato local: f492b2bcda1abaeebd072f43a470d01cd3987579
+Árbol esperado: ba985a4480594d78a80a983a97995248a21c5f54
+Informe publicado: https://github.com/Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB/blob/634ff11d0a82c7a19841030cee6dfe919e43ebb8/auditorias/integracion_c1_c6/INFORME_CIERRE_OPERATIVO_C4_C5_C6.md
+Validación sintética Linux: 8 pruebas nuevas y 2 regresiones focalizadas, 10 PASS, salida 0; 5,857 s.
+Revisión Android/Termux de estas conexiones: NOT_EXECUTED.
+Música real, MVSEP, modelos y C7: NOT_EXECUTED.
+Aislamiento frente a procesos del mismo UID: false.
+Publicación del código: pendiente de publicador autorizado en una rama nueva verificada desde la base técnica.
+Verificación sin modificar el checkout: usar un GIT_INDEX_FILE nuevo, git read-tree de la base,
+git apply --cached --check c456.patch, git apply --cached c456.patch y comparar git write-tree
+con el árbol esperado. Conservar ramas anteriores y devolver aquí el enlace de la PR.

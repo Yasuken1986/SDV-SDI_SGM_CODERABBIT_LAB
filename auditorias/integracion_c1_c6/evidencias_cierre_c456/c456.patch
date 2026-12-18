@@ -1,0 +1,450 @@
+From f492b2bcda1abaeebd072f43a470d01cd3987579 Mon Sep 17 00:00:00 2001
+From: Yasuken1986 <289523998+Yasuken1986@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 21:45:48 +0000
+Subject: [PATCH] =?UTF-8?q?Conectar=20C4=20y=20H3=20revisados=20y=20la=20s?=
+ =?UTF-8?q?=C3=ADntesis=20sint=C3=A9tica=20C5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-authored-by: coderabbitai[bot] <136622811+coderabbitai[bot]@users.noreply.github.com>
+---
+ experimentos/consenso_4/consenso.py           |   6 +
+ experimentos/integracion_c1_c6/consensos.py   |  41 ++++
+ experimentos/integracion_c1_c6/revisados.py   | 121 ++++++++++
+ .../tests/test_cierre_c456.py                 | 211 ++++++++++++++++++
+ 4 files changed, 379 insertions(+)
+ create mode 100644 experimentos/integracion_c1_c6/revisados.py
+ create mode 100644 experimentos/integracion_c1_c6/tests/test_cierre_c456.py
+
+diff --git a/experimentos/consenso_4/consenso.py b/experimentos/consenso_4/consenso.py
+index 3ba06355ab297480e529deaceea1f99bdfc98898..74d1a9bfd055ad25dcc858b33d29864523ebe9ef 100644
+--- a/experimentos/consenso_4/consenso.py
++++ b/experimentos/consenso_4/consenso.py
+@@ -350,6 +350,12 @@ def render_branch(name, config, entries, root, mix_entry, mix, rate, output, rep
+     stem = BRANCHES[name]
+     ids, guides = admit(root, entries, "instrumental" if stem == "SDV" else "vocal",
+                         mix_entry, mix, rate, report)
++    return render_admitted_branch(name, config, ids, guides, mix, rate, output, report)
++
++
++def render_admitted_branch(name, config, ids, guides, mix, rate, output, report):
++    """Render verified, ordered guides with an already validated configuration."""
++    stem = BRANCHES[name]
+     prior, origin = prior_weights(config, ids)
+     report.update(config=config, model_order=ids, prior=prior.tolist(), prior_origin=origin,
+                   band_edges_hz=[i*rate/config["stft"]["n_fft"] for i in config["band_edges_bins"]],
+diff --git a/experimentos/integracion_c1_c6/consensos.py b/experimentos/integracion_c1_c6/consensos.py
+index f7ace93d8e4c57321bdc797c89087624acf789ac..b9d06909979ad9923e721a1d03e9ee318173f82b 100644
+--- a/experimentos/integracion_c1_c6/consensos.py
++++ b/experimentos/integracion_c1_c6/consensos.py
+@@ -2,8 +2,10 @@
+ 
+ import hashlib
+ import json
++import os
+ from dataclasses import asdict
+ from pathlib import Path
++import stat
+ import subprocess
+ import sys
+ 
+@@ -260,12 +262,51 @@ def _array_methods(method, request, root, report):
+             *(aggregates.get(name) for name in BRANCHES))
+ 
+ 
++def _private_output_parent(destination, *inputs):
++    """Open the private parent without accepting links or overlap with inputs."""
++    path = Path(destination)
++    if path.name in ("", ".", ".."):
++        raise ValueError("new_destination_required")
++    parent = path.parent.absolute()
++    target = parent / path.name
++    if parent != parent.resolve(strict=True) or any(
++            target.is_relative_to(p) or p.is_relative_to(target) for p in inputs):
++        raise ValueError("destination_must_not_overlap_inputs_or_follow_links")
++    fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++    try:
++        info = os.fstat(fd)
++        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
++            raise ValueError("private_destination_parent_required")
++    except BaseException:
++        os.close(fd)
++        raise
++    return target, fd
++
++
+ def run_synthetic(method, request, destination):
+     """Run one method, return and write report.json; destination must be new."""
+     if method not in ("c1", "c2", "c3", "c4", "c5", "c6"):
+         raise ValueError("unknown_consensus")
+     if not isinstance(request, dict) or request.get("synthetic_fixture") is not True:
+         raise ValueError("synthetic_fixture_required")
++    if method == "c5" and "c5_mode" in request:
++        required = {"synthetic_fixture", "c5_mode", "case_root", "mix",
++                    "wav_estimates", "trusted_review", "branches", "output_subtype"}
++        if request["c5_mode"] != "certified_synthesis" or set(request) != required:
++            raise ValueError("invalid_c5_certified_synthesis_request")
++        # Import lazily: sintesis -> preparacion -> consensos. C5 owns its
++        # destination, failure report and dual transaction, including collisions.
++        from experimentos.consenso_5.sintesis import synthesize
++
++        target, fd = _private_output_parent(destination,
++                                            Path(request["case_root"]).resolve(strict=True),
++                                            Path(request["trusted_review"]).resolve().parent)
++        try:
++            return synthesize(request["case_root"], request["mix"], request["wav_estimates"],
++                              request["trusted_review"], request["branches"], target,
++                              output_subtype=request["output_subtype"])
++        finally:
++            os.close(fd)
+     root = Path(destination).resolve()
+     root.mkdir(exist_ok=False)
+     report = dict(schema="c1_c6_synthetic_v1", method=method, C7="NOT_EXECUTED",
+diff --git a/experimentos/integracion_c1_c6/revisados.py b/experimentos/integracion_c1_c6/revisados.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..00dd3e24978fe7284eea7af22e3144a4df7ad8e0
+--- /dev/null
++++ b/experimentos/integracion_c1_c6/revisados.py
+@@ -0,0 +1,121 @@
++"""Reviewed C4 and experimental C6; no real-audio campaign entry point."""
++import os
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++import numpy as np
++import soundfile as sf
++
++from experimentos.consenso_1 import consenso as c1
++from experimentos.consenso_1.adaptador_termux import publish
++from experimentos.consenso_4 import consenso as c4
++from experimentos.integracion_c1_c6.consensos import (
++    BRANCHES, _bind_identity, _c6, _digest, _geometry, _grid, _inspect_export,
++    _json, _private_output_parent, _render_mask, _transform,
++)
++from experimentos.integracion_c1_c6.preparacion import WavPreparation, _ReviewedCase, _exact_fields
++
++_INPUT_ERRORS = (ValueError, KeyError, TypeError, OSError, sf.LibsndfileError)
++_DSP_ERRORS = (*_INPUT_ERRORS, ArithmeticError, np.linalg.LinAlgError)
++
++
++def _c4_branch(case, name, spec, stage, state):
++    c4.check_config(spec)
++    entries, guides = case.admit(name, 3)
++    ids = [e["provenance"]["model"]["model_id"] for e in entries]
++    c4.prior_weights(spec, ids)
++    state.update(admission="PASS_LIMITED", inputs=entries)
++    native = state["native"] = {}
++    signal = c4.render_admitted_branch(name, spec, ids, guides, case.mix,
++                                      case.info["sample_rate"], stage, native)
++    if signal is None:
++        state.update(status="FAIL" if native["status"] == "FAILED" else "BLOCKED",
++                     reason=native["incidents"])
++        return
++    state["export"] = _inspect_export(stage, stage / native["wav"], case.info, native["wav_sha256"])
++    if state["export"]["subtype"] != "DOUBLE":
++        raise ValueError("unexpected_c4_output_subtype")
++    state["status"] = "PASS_LIMITED"
++
++
++def _c6_branch(case, name, spec, stage, state):
++    state["stage"] = "preparation"
++    prepared, diagnostic = case.prepare("c6", name, spec)
++    state.update(admission="PASS_LIMITED", preparation=diagnostic)
++    info = case.mix_info
++    transform = _transform(prepared["stft_params"], info)
++    key, shape = _grid(transform, prepared["stft_params"], info)
++    _bind_identity(prepared["context"], name, info, key)
++    state.update(stage="processing", grid_id=key)
++    mask = _c6(prepared, name, state)
++    state["stage"] = "export"
++    state["export"] = _render_mask(stage, name, case.mix, info, transform, shape, mask)
++    state["status"] = "PASS_LIMITED"
++
++
++def _execute(method, manifest_path, config_path, review_path, stage):
++    manifest_bytes = manifest_path.read_bytes()
++    config_bytes = config_path.read_bytes()
++    manifest = c1.parse(manifest_bytes, "reviewed manifest")
++    config = c1.parse(config_bytes, "reviewed configuration")
++    _exact_fields(manifest, ("admission_mode", "mix", "branches"), "invalid_reviewed_manifest")
++    c1.require(manifest["admission_mode"] == "reviewed_real", "reviewed_manifest_required")
++    _exact_fields(manifest["branches"], BRANCHES, "invalid_branch_slots")
++    _exact_fields(config, BRANCHES, "invalid_config_slots")
++    case_type = _ReviewedCase if method == "c4" else WavPreparation
++    case = (case_type(manifest_path.parent, manifest["mix"], manifest["branches"], review_path)
++            if method == "c4" else case_type(manifest_path.parent, manifest["mix"],
++                                            manifest["branches"], trusted_review_path=review_path))
++    info = case.info if method == "c4" else case.mix_info
++    report = dict(method=method, variant="h3" if method == "c6" else "c4_1b",
++                  scope="reviewed", C7="NOT_EXECUTED", aislamiento_mismo_uid=False,
++                  mix=dict(sha256=info["sha256"], **_geometry(info)),
++                  manifest_sha256=_digest(manifest_bytes), config_sha256=_digest(config_bytes),
++                  branches={})
++    handle = _c4_branch if method == "c4" else _c6_branch
++    for name in BRANCHES:
++        state = report["branches"][name] = dict(admission=None)
++        try:
++            handle(case, name, config[name], stage, state)
++        except _DSP_ERRORS as exc:
++            # Rejections before C4 DSP / in H3 preparation are not exports.
++            # Runtime I/O failures from export are not classified as admission.
++            status = ("FAIL" if state.get("stage") in ("processing", "export")
++                      or state["admission"] is not None or isinstance(exc, ArithmeticError)
++                      else "BLOCKED")
++            state.pop("export", None)
++            state.update(status=status, reason=str(exc) or type(exc).__name__)
++            if method == "c4" and "native" in state:
++                state["native"].update(status="FAILED", reason=state["reason"])
++            name_wav = stage / f"{name.removeprefix('branch_').upper()}.wav"
++            name_wav.unlink(missing_ok=True)
++    statuses = {state["status"] for state in report["branches"].values()}
++    report["status"] = ("FAIL" if "FAIL" in statuses else
++                        "PASS_LIMITED" if statuses == {"PASS_LIMITED"} else "BLOCKED")
++    return report
++
++
++def run_reviewed(method, *, manifest, configuration, trusted_review, destination, variant=None):
++    """Run one reviewed route in a private destination; absence of H3 opt-in blocks."""
++    if not ((method == "c4" and variant is None) or (method == "c6" and variant == "h3")):
++        raise ValueError("reviewed_requires_c4_or_explicit_experimental_h3")
++    manifest, configuration, review = (Path(p).resolve(strict=True)
++                                       for p in (manifest, configuration, trusted_review))
++    path, fd = _private_output_parent(destination, manifest.parent, configuration, review.parent)
++    parent = path.parent
++    try:
++        if os.path.lexists(path):
++            raise FileExistsError(path)
++        with TemporaryDirectory(prefix=".c456-", dir=parent) as temp:
++            stage = Path(temp)
++            report = _execute(method, manifest, configuration, review, stage)
++            report_path = stage / "report.json"
++            payload = _json(report) + "\n"
++            report_path.write_text(payload, encoding="utf-8")
++            if report_path.read_text(encoding="utf-8") != payload:
++                raise OSError("report_readback_mismatch")
++            # One promotion without replacement of the verified inventory. No fallback.
++            publish(fd, stage.name, fd, path.name)
++            return report
++    finally:
++        os.close(fd)
+diff --git a/experimentos/integracion_c1_c6/tests/test_cierre_c456.py b/experimentos/integracion_c1_c6/tests/test_cierre_c456.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..040a82dda3295b882c4e98668e57709dd47ecdeb
+--- /dev/null
++++ b/experimentos/integracion_c1_c6/tests/test_cierre_c456.py
+@@ -0,0 +1,211 @@
++"""New bridge-only tests. All input WAVs are generated in temporary directories."""
++from copy import deepcopy
++import hashlib
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++import soundfile as sf
++
++from experimentos.consenso_4 import consenso as c4
++from experimentos.consenso_4.tests.fixtures import CONFIG
++from experimentos.consenso_5 import sintesis
++from experimentos.consenso_5.tests import test_sintesis as c5_fixture
++from experimentos.integracion_c1_c6 import revisados
++from experimentos.integracion_c1_c6.consensos import BRANCHES, run_synthetic
++from experimentos.integracion_c1_c6.preparacion import admit_c4_manifest
++from experimentos.integracion_c1_c6.tests.test_preparacion import _seal, _spec
++from test_flujo_sintetico import historico
++import test_integracion_avg_wave as avg_fixtures
++
++
++def hashes(root):
++    return {p.relative_to(root): hashlib.sha256(p.read_bytes()).hexdigest()
++            for p in root.rglob("*") if p.is_file()}
++
++
++class Cierre(unittest.TestCase):
++    def setUp(self):
++        tmp = TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root = Path(tmp.name)
++
++    def reviewed(self, method, tag, *, invalid=False, perturb=False):
++        f = historico.Fixture(self.root / tag, core=True)
++        if perturb:
++            stem = f.stems["sdv"][0].copy()
++            stem[:, 0] //= -2
++            avg_fixtures.IntegracionAvgWave.replace_audio(self, f, "sdv", 0, stem)
++        rows = _seal(f)
++        if invalid:
++            rows["branch_sdv"][0]["sha256"] = "0" * 64
++        manifest = f.case / "reviewed.json"
++        config_path = f.case / "c456.json"
++        config = {n: _spec("c6", n) if method == "c6" else deepcopy(CONFIG) for n in BRANCHES}
++        if method == "c4":
++            for name in BRANCHES:
++                config[name]["qp"]["max_active_sets"] = 15
++        historico.dump(manifest, dict(admission_mode="reviewed_real",
++                                    mix=f.cfg["mix_original"], branches=rows))
++        historico.dump(config_path, config)
++        kwargs = dict(manifest=manifest, configuration=config_path, trusted_review=f.registry)
++        if method == "c6":
++            kwargs["variant"] = "h3"
++        return f, kwargs, config
++
++    def verify(self, dest, report):
++        self.assertEqual(json.loads((dest / "report.json").read_text()), report)
++        self.assertEqual(report["C7"], "NOT_EXECUTED")
++        for name in ("SDV.wav", "SDI.wav"):
++            data, rate = sf.read(dest / name, always_2d=True)
++            self.assertEqual(data.shape, (report["mix"]["frames"], 2))
++            self.assertEqual(rate, report["mix"]["sample_rate"])
++            self.assertTrue(np.isfinite(data).all())
++
++    def test_c4_admission_distinct_then_real_interface_on_artificial_data(self):
++        f, kwargs, config = self.reviewed("c4", "c4")
++        before = hashes(f.case), hashes(f.trust)
++        with patch.object(c4, "process_channel", side_effect=AssertionError("DSP")):
++            admission = admit_c4_manifest(kwargs["manifest"], config, trusted_review_path=f.registry)
++        self.assertEqual(admission["processing"], "NOT_EXECUTED")
++        dest = self.root / "c4-out"
++        report = revisados.run_reviewed("c4", destination=dest, **kwargs)
++        self.assertEqual(report["status"], "PASS_LIMITED", report)
++        self.verify(dest, report)
++        for name in BRANCHES:
++            branch = report["branches"][name]
++            self.assertIn(branch["native"]["status"], {"SUCCESS", "FALLBACK_PRIOR"})
++            self.assertEqual(set(branch["native"]["channels"]), {"L", "R"})
++            self.assertEqual(hashes(dest)[Path(branch["export"]["path"])], branch["export"]["sha256"])
++        self.assertEqual((hashes(f.case), hashes(f.trust)), before)
++        f2, changed, _ = self.reviewed("c4", "c4-changed", perturb=True)
++        other = self.root / "c4-other"
++        self.assertEqual(revisados.run_reviewed("c4", destination=other, **changed)["status"],
++                         "PASS_LIMITED")
++        self.assertIsolated(dest, other)
++
++    def assertIsolated(self, first, second):
++        self.assertEqual((first / "SDI.wav").read_bytes(), (second / "SDI.wav").read_bytes())
++        a, _ = sf.read(first / "SDV.wav")
++        b, _ = sf.read(second / "SDV.wav")
++        self.assertFalse(np.array_equal(a[:, 0], b[:, 0]))
++        np.testing.assert_array_equal(a[:, 1], b[:, 1])
++
++    def test_c6_explicit_h3_reuses_scores_and_exports_without_cross_talk(self):
++        f, kwargs, _ = self.reviewed("c6", "c6")
++        dest = self.root / "c6-out"
++        with self.assertRaisesRegex(ValueError, "explicit_experimental_h3"):
++            revisados.run_reviewed("c6", destination=dest, **(kwargs | {"variant": None}))
++        self.assertFalse(dest.exists())
++        with patch.object(revisados, "_c6", wraps=revisados._c6) as aggregate:
++            report = revisados.run_reviewed("c6", destination=dest, **kwargs)
++        self.assertEqual(report["status"], "PASS_LIMITED", report)
++        self.verify(dest, report)
++        self.assertEqual(aggregate.call_count, 2)
++        for call in aggregate.call_args_list:
++            spec = call.args[0]
++            self.assertGreaterEqual(spec["total_scores"].shape[0], 3)
++            self.assertTrue(np.any(spec["total_scores"][..., 1:, :] != spec["total_scores"][..., :-1, :]))
++        for b in report["branches"].values():
++            self.assertEqual(b["consensus"]["synthesis_status"], "NOT_EXECUTED")
++        rep = self.root / "repeat"
++        self.assertEqual(revisados.run_reviewed("c6", destination=rep, **kwargs), report)
++        self.assertEqual(hashes(rep), hashes(dest))
++        _, changed, _ = self.reviewed("c6", "c6-changed", perturb=True)
++        other = self.root / "c6-other"
++        self.assertEqual(revisados.run_reviewed("c6", destination=other, **changed)["status"], "PASS_LIMITED")
++        self.assertIsolated(dest, other)
++
++    def test_rejected_guide_only_leaves_other_valid_branch(self):
++        for method in ("c4", "c6"):
++            with self.subTest(method=method):
++                _, kwargs, _ = self.reviewed(method, method, invalid=True)
++                dest = self.root / f"{method}-partial"
++                report = revisados.run_reviewed(method, destination=dest, **kwargs)
++                self.assertEqual(report["status"], "BLOCKED", report)
++                self.assertEqual(report["branches"]["branch_sdv"]["status"], "BLOCKED")
++                self.assertEqual(report["branches"]["branch_sdi"]["status"], "PASS_LIMITED")
++                self.assertEqual({p.name for p in dest.iterdir()}, {"SDI.wav", "report.json"})
++
++    def test_reviewed_collision_never_replaces_existing_or_leaks_staging(self):
++        _, kwargs, _ = self.reviewed("c4", "c4")
++        dest = self.root / "occupied"
++        original = revisados.publish
++
++        def collide(src_fd, src, dest_fd, name):
++            dest.mkdir()
++            (dest / "previous").write_bytes(b"untouched")
++            return original(src_fd, src, dest_fd, name)
++
++        with patch.object(revisados, "publish", side_effect=collide):
++            with self.assertRaises(FileExistsError):
++                revisados.run_reviewed("c4", destination=dest, **kwargs)
++        with self.assertRaises(FileExistsError):
++            revisados.run_reviewed("c4", destination=dest, **kwargs)
++        self.assertEqual(list(dest.iterdir()), [dest / "previous"])
++        self.assertEqual((dest / "previous").read_bytes(), b"untouched")
++        self.assertFalse(list(self.root.glob(".c456-*")))
++
++    def test_reviewed_export_failure_preserves_other_branch(self):
++        _, kwargs, _ = self.reviewed("c6", "c6-write")
++        dest = self.root / "c6-partial"
++        render = revisados._render_mask
++
++        def fail_after_write(root, name, *args):
++            record = render(root, name, *args)
++            if name == "branch_sdi":
++                raise OSError("induced failure after temporary WAV")
++            return record
++
++        with patch.object(revisados, "_render_mask", side_effect=fail_after_write):
++            report = revisados.run_reviewed("c6", destination=dest, **kwargs)
++        self.assertEqual(report["status"], "FAIL", report)
++        self.assertEqual(report["branches"]["branch_sdi"]["stage"], "export")
++        self.assertEqual({p.name for p in dest.iterdir()}, {"SDV.wav", "report.json"})
++        self.assertFalse(list(self.root.glob(".c456-*")))
++
++    def test_publication_refuses_linked_and_overlapping_destination(self):
++        f, kwargs, _ = self.reviewed("c4", "c4")
++        link = self.root / "aliased"
++        link.symlink_to(f.case, target_is_directory=True)
++        with self.assertRaisesRegex(ValueError, "overlap_inputs_or_follow_links"):
++            revisados.run_reviewed("c4", destination=link / "written", **kwargs)
++        req = self.c5()
++        with self.assertRaisesRegex(ValueError, "overlap_inputs_or_follow_links"):
++            run_synthetic("c5", req, Path(req["case_root"]) / "written")
++        self.assertFalse((f.case / "written").exists())
++
++    def c5(self):
++        fixture = c5_fixture.Campaign()
++        fixture.setUp()
++        self.addCleanup(fixture.doCleanups)
++        return dict(c5_mode="certified_synthesis", synthetic_fixture=True, case_root=fixture.f.case,
++                    mix=fixture.f.cfg["mix_original"], wav_estimates=fixture.rows, branches=fixture.specs,
++                    trusted_review=fixture.f.registry, output_subtype="PCM_16")
++
++    def test_c5_certified_dispatch_and_native_atomic_collision(self):
++        req = self.c5()
++        dest = self.root / "c5-out"
++        report = run_synthetic("c5", req, dest)
++        self.assertEqual(report["status"], "PASS_LIMITED", report)
++        self.verify(dest, report)
++        previous = hashes(dest)
++        failure = run_synthetic("c5", req, dest)
++        self.assertEqual(failure["code"], "atomic_publish_failed", failure)
++        self.assertNotIn("outputs", failure)
++        self.assertEqual(hashes(dest), previous)
++        self.assertEqual({p.name for p in self.root.iterdir()}, {"c5-out", "c5-out.failure.json"})
++
++    def test_c5_selector_refuses_inactive_unproved_guide_before_cells(self):
++        req = self.c5()
++        del req["wav_estimates"]["branch_sdv"][0]["synthetic_provenance"]
++        dest = self.root / "c5-abort"
++        with patch.object(sintesis.Grid, "analyze", side_effect=AssertionError("STFT")):
++            rejection = run_synthetic("c5", req, dest)
++        self.assertEqual(rejection["code"], "synthetic_scope_rejected", rejection)
++        self.assertEqual(rejection["counts"]["visited"], 0)
++        self.assertFalse(dest.exists())
++        self.assertEqual(list(self.root.iterdir()), [dest.with_name("c5-abort.failure.json")])
+-- 
+2.53.0
+
