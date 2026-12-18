@@ -1,0 +1,12 @@
+experimentos/consenso_5/sintesis.py: OK
+experimentos/consenso_5/tests/test_sintesis.py: OK
+auditorias/cierre_documental_c5/ROUNDTRIP_C5.md: OK
+experimentos/consenso_5/certificador.py: OK
+experimentos/consenso_5/nucleo_log_ratios.py: OK
+auditorias/cierre_documental_c5/ADENDA_PERFIL_SINTESIS_C5_LOG_RATIO_GEOM.md: OK
+auditorias/validacion_c5_integral/INFORME.md: OK
+auditorias/validacion_c5_integral/abortos.json: OK
+auditorias/validacion_c5_integral/report.json: OK
+auditorias/validacion_c5_integral/ejecucion.log: OK
+auditorias/validacion_c5_integral/final.log: OK
+auditorias/validacion_c5_integral/sintesis.patch: OK

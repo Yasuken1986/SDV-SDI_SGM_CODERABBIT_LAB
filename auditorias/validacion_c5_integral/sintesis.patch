@@ -1,0 +1,667 @@
+diff --git a/auditorias/cierre_documental_c5/ROUNDTRIP_C5.md b/auditorias/cierre_documental_c5/ROUNDTRIP_C5.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..108ce0aeaea2d3110949607408772f3ef0364a40
+--- /dev/null
++++ b/auditorias/cierre_documental_c5/ROUNDTRIP_C5.md
+@@ -0,0 +1,15 @@
++<!-- coderabbit-ai-generated:v1 -->
++
++# C5 · Roundtrip ratificado para log_ratio_geom
++
++Complemento de [§1 y §4 del perfil](ADENDA_PERFIL_SINTESIS_C5_LOG_RATIO_GEOM.md) sobre la base `195663f0e88352b46967ed071c8c537cdf6123e4`. Sustituye exclusivamente la reserva sobre la regla de reconstrucción del Mix. Autorización de Cris comunicada por el propietario para síntesis sintética.
++
++Antes de certificar la primera celda, para cada rama y cada canal L/R de su rejilla, verificar NOLA en todas las muestras conservadas, cobertura completa y compatibilidad de análisis y síntesis. Calcular X = STFT(x) y x_rt = iSTFT(X) sin modificar X. Exigir exactamente N muestras finitas. Para x no nulo:
++
++**ε_rt = ‖x − x_rt‖₂ / ‖x‖₂ ≤ 10⁻¹⁰**, adimensional, temporal, binary64, inclusivo.
++
++Si x consta exclusivamente de ceros, exigir ceros exactos en x_rt; error relativo nulo en JSON (`null`, sin cociente). No corregir amplitud, fase, desplazamiento ni alineación. Las normas se escalan internamente por potencias de dos y se combinan mediante mantisas y exponentes; esto no altera las señales. El contrato no exige COLA a WOLA normalizada.
++
++En este piloto: `roundtrip_check=relative_l2_1e-10`, rFFT unilateral sin escala de ida, inversa con 1/N_FFT, misma ventana periódica Hann o raíz de Hann en ambos sentidos, relleno de ceros ⌊N_FFT/2⌋ por lado y extensión derecha hasta completar el último salto. Sumar solapamientos, dividir por la suma local de cuadrados y conservar el intervalo original. Fallo: `stft_roundtrip_failed`, rama, canal, parámetros, error si medible, tolerancia, submotivo y aborto conjunto sin WAV.
++
++Para la retirada modificada Ŝ, medir aparte ‖STFT(iSTFT(Ŝ))−Ŝ‖F/‖Ŝ‖F si su norma supera estrictamente `stft_global_norm_floor`: `delta_stft_status=evaluated`. Si no, `delta_stft=null` y `below_norm_floor`. No asignar umbral ni usar esta métrica para rechazar por inconsistencia. La salida es Mix original menos la retirada reconstruida en tiempo. Se mantienen los límites y el certificador previos. C7: `NOT_EXECUTED`.
+diff --git a/experimentos/consenso_5/sintesis.py b/experimentos/consenso_5/sintesis.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..380d60fd5f7fac1a25ab8bf18b8a2ea9b5d29ada
+--- /dev/null
++++ b/experimentos/consenso_5/sintesis.py
+@@ -0,0 +1,335 @@
++"""C5 log_ratio_geom: síntesis exclusivamente para expedientes sintéticos."""
++import ctypes
++import io
++import json
++import math
++import os
++import shutil
++from functools import cache
++from pathlib import Path
++from tempfile import TemporaryDirectory, mkdtemp
++
++import numpy as np
++import soundfile as sf
++
++from experimentos.consenso_1 import consenso as c1
++from experimentos.integracion_c1_c6.preparacion import BRANCHES, _ReviewedCase
++from . import certificador as cert
++
++
++LIMIT = 1e-10
++PARAMS = ("num_eps", "den_eps_amp", "mix_energy_floor", "Mmax")
++CHANNELS = ("L", "R")
++
++
++def require(ok, reason):
++    if not ok:
++        raise ValueError(reason)
++
++
++class SyntheticCase(_ReviewedCase):
++    """Reuse the reviewed guide chain; C5 permits a completely silent Mix."""
++
++    def __init__(self, root, mix, branches, registry):
++        self.root = Path(root).resolve(strict=True)
++        self.branches = branches
++        require(set(branches) == set(BRANCHES), "branch_slots")
++        self.duplicates = c1.duplicates(branches)
++        _, data = c1.local_bytes(self.root, mix)
++        with sf.SoundFile(io.BytesIO(data)) as wav:
++            require(wav.format == "WAV" and wav.subtype in c1.SUBTYPES
++                    and wav.channels == 2 and wav.frames > 0 and wav.samplerate > 0, "mix_format")
++            self.info = dict(format="WAV", subtype=wav.subtype, channels=2, frames=wav.frames,
++                             sample_rate=wav.samplerate, duration_seconds=wav.frames/wav.samplerate,
++                             sha256=c1.digest(data))
++            self.mix = wav.read(dtype="float64", always_2d=True)
++        for key in sorted(self.info):
++            require(c1.config_identity(mix[key]) == c1.config_identity(self.info[key]), key)
++        require(self.mix.shape == (self.info["frames"], 2) and np.isfinite(self.mix).all(),
++                "invalid_mix_samples")
++        self.reviews = cache(lambda: c1.read_reviews(registry, self.root))
++
++
++def _norm(x):
++    """Euclidean/Frobenius norm as mantissa and power of two, including subnormals."""
++    parts = np.ascontiguousarray(x).view(np.float64)
++    peak = float(np.max(np.abs(parts)))
++    require(math.isfinite(peak), "nonfinite_norm")
++    if not peak:
++        return 0., 0
++    exponent = math.frexp(peak)[1]
++    scaled = np.ldexp(parts, -exponent)
++    mantissa, shift = math.frexp(math.sqrt(math.fsum(float(v)**2 for v in scaled.flat)))
++    return mantissa, exponent + shift
++
++
++def _relative(original, rebuilt, floor):
++    m, e = _norm(original)
++    fm, fe = math.frexp(floor)
++    if not m or (floor and (e, m) <= (fe, fm)):
++        return None
++    with np.errstate(over="ignore"):
++        diff = original - rebuilt
++    extra = 0
++    if not np.isfinite(diff).all():
++        diff = original * .5 - rebuilt * .5
++        extra = 1
++    a, b = _norm(diff)
++    return math.ldexp(a/m, b + extra - e)
++
++
++class Grid:
++    """One-sided unscaled rFFT, same window on analysis and synthesis."""
++
++    def __init__(self, params, frames):
++        require(set(params) == {"n_fft", "hop_length", "window", "padding", "scale"},
++                "stft_params")
++        n, hop = params["n_fft"], params["hop_length"]
++        require(type(n) is int and n >= 2 and type(hop) is int and hop > 0, "fft_or_hop")
++        require(params["padding"] == "center_zero" and params["scale"] == "backward"
++                and params["window"] in ("hann_periodic", "sqrt_hann_periodic"), "stft_profile")
++        self.params = params
++        self.n, self.hop, self.frames = n, hop, frames
++        self.pad = n // 2
++        steps = (frames + 2*self.pad - n + hop - 1) // hop
++        self.length = steps*hop + n
++        self.shape = (steps + 1, n//2 + 1)
++        self.keep = slice(self.pad, self.pad + frames)
++
++    def prepare(self):
++        require(self.hop <= self.n, "coverage_gap")
++        self.window = c1.window(self.params["window"], self.n)
++        self.mass = np.zeros(self.length)
++        for start in range(0, self.length-self.n+1, self.hop):
++            self.mass[start:start+self.n] += self.window**2
++        require(np.all(self.mass[self.keep] > 0), "nola")
++
++    def analyze(self, signal):
++        require(signal.shape == (self.frames,) and np.isfinite(signal).all(), "analysis_input")
++        padded = np.pad(signal, (self.pad, self.length-self.frames-self.pad))
++        frames = np.lib.stride_tricks.sliding_window_view(padded, self.n)[::self.hop]
++        return np.fft.rfft(frames*self.window, norm="backward")
++
++    def inverse(self, spectrum):
++        require(spectrum.shape == self.shape and np.isfinite(spectrum).all(), "invalid_spectrum")
++        require(not spectrum[:, 0].imag.any() and
++                (self.n % 2 or not spectrum[:, -1].imag.any()), "invalid_real_symmetry")
++        out = np.zeros(self.length)
++        for t, frame in enumerate(np.fft.irfft(spectrum, n=self.n, norm="backward")):
++            start = t*self.hop
++            out[start:start+self.n] += frame*self.window
++        return out[self.keep] / self.mass[self.keep]
++
++    def check(self, x, diag):
++        diag.update(stft_params=self.params, shape=list(self.shape), tolerance=LIMIT, error=None)
++        self.prepare()
++        spectrum = self.analyze(x)
++        rebuilt = self.inverse(spectrum)
++        require(rebuilt.shape == x.shape, "length")
++        require(np.isfinite(rebuilt).all(), "nonfinite_roundtrip")
++        if np.any(x):
++            diag["error"] = _relative(x, rebuilt, 0.)
++            require(diag["error"] <= LIMIT, "relative_l2")
++        else:
++            require(not np.any(rebuilt), "silence_changed")
++            diag["silent_exact"] = True
++        diag["nola_covered"] = True
++        return spectrum
++
++
++def _plan(spec, metadata, frames):
++    fields = {*PARAMS, "fusion_representation", "low_energy_fallback_mode", "weights",
++              "stft_global_norm_floor", "stft_params", "roundtrip_check"}
++    require(set(spec) == fields, "branch_schema")
++    for key in sorted(fields):
++        value = spec[key]
++        if key in (*PARAMS, "stft_global_norm_floor"):
++            require(type(value) is float and math.isfinite(value) and value > 0
++                    and (key != "Mmax" or value >= 1), key)
++        elif key == "fusion_representation":
++            require(value == "log_ratio_geom", key)
++        elif key == "low_energy_fallback_mode":
++            require(value == "zero_output", key)
++        elif key == "roundtrip_check":
++            require(value == "relative_l2_1e-10", key)
++        elif key == "stft_params":
++            grid = Grid(value, frames)
++        elif key == "weights":
++            ids = [entry["provenance"]["model"]["model_id"] for entry in metadata]
++            require(isinstance(value, dict) and set(value) == set(ids), "model_ids")
++            weights = [value[i] for i in ids]
++            require(all(type(w) is float and math.isfinite(w) and w >= 0 for w in weights)
++                    and any(weights), "weights")
++    return grid, weights
++
++
++def _event(diag, result, reason, precision, coord):
++    key = f"{result}:{reason}:{precision}"
++    event = diag["events"].setdefault(key, dict(stage="certification", mode="log_ratio_geom",
++        result=result, reason=reason, precision_bits=precision, first=coord, count=0))
++    event["count"] += 1
++
++
++def _retire(x, guides, weights, params, diag, report):
++    out = np.empty_like(x)
++    counts = report["counts"]
++    diag["events"] = {}
++    for t, f in np.ndindex(x.shape):
++        coord = dict(frame=t, bin=f, ordinal=counts["visited"])
++        mix = complex(x[t, f])
++        try:
++            cell = cert.certify_cell(mix, [complex(s[t, f]) if s is not None else None for s in guides], weights, **params)
++            if cell["status"] == "fallback":
++                out[t, f] = cell["retirement"]
++            else:
++                out[t, f] = cert.certified_retirement(mix, cell["gain"])
++        except cert.CellRejected as exc:
++            if exc.code != "log_synthesis_resource_exhausted":
++                report["coordinate"] = coord
++                counts["visited"] += 1
++                counts["rejected"] += 1
++                _event(diag, "rejected", exc.code,
++                       cert.PRECISIONS[-1] if exc.code == "magnitude_precision_limit" else None, coord)
++            raise
++        _event(diag, cell["status"], cell.get("certificate", cell.get("reason")),
++               cell.get("precision_bits"), coord)
++        counts["visited"] += 1
++        counts[cell["status"]] += 1
++    return out
++
++
++def _process(case, specs, output_subtype, report):
++    guides, plans, spectra = {}, {}, {}
++    for name in sorted(BRANCHES):
++        report["branch"] = name
++        entries, guides[name] = case.admit(name, 2)
++        report["branches"][name] = dict(inputs=entries, channels={})
++    report.update(stage="configuration", branch=None)
++    require(output_subtype == case.info["subtype"] and output_subtype in ("PCM_16", "PCM_24"),
++            "synthetic_pcm_matching_mix_required")
++    report["output_subtype"] = output_subtype
++    require(set(specs) == set(BRANCHES), "configuration_slots")
++    for name in sorted(BRANCHES):
++        report["branch"] = name
++        plans[name] = _plan(specs[name], report["branches"][name]["inputs"], len(case.mix))
++    report.update(stage="budget", branch=None, configuration=specs)
++    report["budget"] = cert.budget([(2*math.prod(g.shape), len(w)) for g, w in plans.values()])
++    report["stage"] = "roundtrip"
++    for name in BRANCHES:
++        grid, _ = plans[name]
++        for c, channel in enumerate(CHANNELS):
++            report.update(branch=name, channel=channel)
++            diag = report["branches"][name]["channels"][channel] = {"roundtrip": {}}
++            spectra[name, c] = grid.check(case.mix[:, c], diag["roundtrip"])
++
++    outputs = {}
++    for name in BRANCHES:
++        grid, weights = plans[name]
++        spec = specs[name]
++        params = {k: spec[k] for k in PARAMS}
++        output = outputs[name] = np.empty_like(case.mix)
++        for c, channel in enumerate(CHANNELS):
++            report.update(branch=name, channel=channel, stage="certification")
++            diag = report["branches"][name]["channels"][channel]
++            stems = [grid.analyze(s[:, c]) if w else None for s, w in zip(guides[name], weights)]
++            # Keep declared cardinality and order, even for zero-weight guides.
++            removed = _retire(spectra[name, c], stems, weights, params, diag, report)
++            report["stage"] = "reconstruction"
++            estimate = grid.inverse(removed)
++            require(estimate.shape == (len(case.mix),) and np.isfinite(estimate).all(),
++                    "invalid_estimate")
++            delta = _relative(removed, grid.analyze(estimate), spec["stft_global_norm_floor"])
++            diag.update(delta_stft=delta,
++                        delta_stft_status="below_norm_floor" if delta is None else "evaluated")
++            report["stage"] = "subtraction"
++            output[:, c] = case.mix[:, c] - estimate
++            require(np.isfinite(output[:, c]).all(), "nonfinite_subtraction")
++    return outputs
++
++
++def _publish(source, target):
++    """Linux renameat2(RENAME_NOREPLACE), including an existing empty directory."""
++    rename = ctypes.CDLL(None, use_errno=True).renameat2
++    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
++    rename.restype = ctypes.c_int
++    if rename(-100, os.fsencode(source), -100, os.fsencode(target), 1):
++        errno = ctypes.get_errno()
++        raise OSError(errno, os.strerror(errno))
++
++
++def _write_report(path, report):
++    data = json.dumps(report, allow_nan=False, sort_keys=True, indent=2) + "\n"
++    path.write_text(data, encoding="utf-8")
++    require(path.read_text(encoding="utf-8") == data, "report_readback")
++
++
++def _export(stage, outputs, case, report):
++    exported, files = {}, {}
++    for name in BRANCHES:
++        report.update(stage="export", branch=name, channel=None)
++        short = name.removeprefix("branch_")
++        path = stage / (short.upper() + ".wav")
++        digest, expected = c1.encode(path, outputs[name], case.info)
++        samples, rate = sf.read(path, dtype="float64", always_2d=True)
++        require(rate == case.info["sample_rate"] and np.array_equal(samples, expected)
++                and c1.digest(path.read_bytes()) == digest, "wav_readback")
++        exported[short] = samples
++        files[name] = dict(file=path.name, sha256=digest)
++    report.update(branch=None, stage="report", outputs=files,
++                  residual=c1.diagnostics(case.mix, exported))
++
++
++ERRORS = dict(admission="invalid_synthesis_input", configuration="invalid_synthesis_configuration",
++              roundtrip="stft_roundtrip_failed", reconstruction="reconstruction_failed",
++              subtraction="subtraction_out_of_range", export="output_verification_failed",
++              report="output_verification_failed", publication="atomic_publish_failed",
++              certification="invalid_cell_structure", budget="log_synthesis_resource_limit")
++
++
++def synthesize(root, mix, branches, registry, specs, destination, *, output_subtype):
++    """Publish to a new directory. On failure return the diagnostic even if disk is unavailable."""
++    dest = Path(destination)
++    report = dict(C7="NOT_EXECUTED", scope="synthetic", stage="admission", branches={},
++                  counts=dict(visited=0, normal=0, fallback=0, rejected=0), coordinate=None,
++                  branch=None, channel=None, prefix_complete=False)
++    try:
++        case = SyntheticCase(root, mix, branches, registry)
++        report["mix"] = case.info
++        outputs = _process(case, specs, output_subtype, report)
++        report.update(stage="export", branch=None, channel=None)
++        require(report["counts"]["visited"] == report["budget"]["planned_cells"], "prefix")
++        report["prefix_complete"] = True
++        # Rename the staging directory itself: no cleanup step after commit.
++        stage = Path(mkdtemp(dir=dest.parent))
++        try:
++            _export(stage, outputs, case, report)
++            success = dict(report, status="PASS_LIMITED", stage="complete")
++            _write_report(stage / "report.json", success)
++            report["stage"] = "publication"
++            _publish(stage, dest)
++            return success
++        except BaseException:
++            shutil.rmtree(stage)
++            raise
++    except Exception as exc:
++        code = ERRORS[report["stage"]]
++        if isinstance(exc, cert.CellRejected):
++            code = exc.code
++        elif isinstance(exc, MemoryError):
++            code = "log_synthesis_resource_exhausted"
++        report.pop("outputs", None)
++        if code == "stft_roundtrip_failed":
++            channel = report["branches"][report["branch"]]["channels"][report["channel"]]
++            channel["roundtrip"]["subreason"] = str(exc) or type(exc).__name__
++        report.update(status="BLOCKED", code=code, reason=str(exc) or type(exc).__name__)
++        if "budget" in report:
++            report["prefix_complete"] = report["counts"]["visited"] == report["budget"]["planned_cells"]
++        # Hard link publishes a complete diagnostic without replacing any previous report.
++        try:
++            with TemporaryDirectory(dir=dest.parent) as tmp:
++                path = Path(tmp) / "failure.json"
++                _write_report(path, report)
++                os.link(path, dest.with_name(dest.name + ".failure.json"))
++        except (OSError, ValueError, TypeError, MemoryError) as failure:
++            report["diagnostic_write_error"] = str(failure)
++        return report
+diff --git a/experimentos/consenso_5/tests/test_sintesis.py b/experimentos/consenso_5/tests/test_sintesis.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f295da97b309d3ec613952a1d2479b870f7f6175
+--- /dev/null
++++ b/experimentos/consenso_5/tests/test_sintesis.py
+@@ -0,0 +1,299 @@
++"""Campaña integral C5. Solo expedientes generados en directorios efímeros."""
++import json
++import math
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++import soundfile as sf
++
++from experimentos.consenso_5 import sintesis as s
++from experimentos.integracion_c1_c6.tests.test_preparacion import _seal, historico, avg_fixtures
++
++
++def grid(n, hop, window="hann_periodic"):
++    return dict(n_fft=n, hop_length=hop, window=window, padding="center_zero", scale="backward")
++
++
++PARAMS = dict(num_eps=2.**-28, den_eps_amp=2.**-30, mix_energy_floor=2.**-40, Mmax=2.)
++
++
++class Fourier(unittest.TestCase):
++    def test_roundtrips(self):
++        for n in (1, 16, 37, 61):
++            t = np.arange(n)
++            sine = np.sin(2*np.pi*t/9)
++            for p in (grid(16, 8), grid(15, 4, "sqrt_hann_periodic"), grid(8, 3)):
++                for x in (np.zeros(n), (t == 0)*1., (t == n-1)*1., sine, sine+.5*np.cos(t)):
++                    with self.subTest(params=p, frames=n):
++                        diag = {}
++                        s.Grid(p, n).check(x, diag)
++                        self.assertTrue(diag["nola_covered"])
++                        if np.any(x):
++                            self.assertLessEqual(diag["error"], 1e-10)
++                        else:
++                            self.assertTrue(diag["silent_exact"])
++
++    def test_stable_extremes(self):
++        for value in (math.ulp(0.), float.fromhex("0x1.fffffffffffffp1023")):
++            x = np.full(4, value)
++            self.assertEqual(s._relative(x, -x, 0.), 2.)
++
++    def test_inclusive_limit_and_silence(self):
++        g = s.Grid(grid(8, 4), 2)
++        x = np.array([1., 0.])
++        for error in (1e-10, math.nextafter(1e-10, math.inf)):
++            with patch.object(g, "inverse", return_value=np.array([1., error])):
++                diag = {}
++                if error == 1e-10:
++                    g.check(x, diag)
++                else:
++                    with self.assertRaisesRegex(ValueError, "relative_l2"):
++                        g.check(x, diag)
++                self.assertEqual(diag["error"], error)
++        with patch.object(g, "inverse", return_value=np.array([math.ulp(0.), 0.])):
++            with self.assertRaisesRegex(ValueError, "silence_changed"):
++                g.check(np.zeros(2), {})
++
++    def test_phase_gate_cap_and_range(self):
++        x = np.array([[0j, .25j, .5j, 1j, -1j, 1+1j, 2j]])
++        guides = np.array([[1., 1., 1., .5, 1., 2-2j, 8.]])
++        diag, report = {}, dict(counts=dict(visited=0, normal=0, fallback=0, rejected=0))
++        def run(values):
++            return s._retire(values, [guides, guides], [1., 1.],
++                             dict(PARAMS, mix_energy_floor=.25), diag, report)
++        np.testing.assert_array_equal(run(x), [[0j, 0j, 0j, .5j, -1j, 2+2j, 4j]])
++        self.assertEqual(report["counts"]["fallback"], 3)
++        with self.assertRaisesRegex(s.cert.CellRejected, "energy_out_of_range"):
++            run(np.array([[complex(2.**600)]]))
++        guides = np.array([[float.fromhex("0x1.fffffffffffffp1023")]])
++        with self.assertRaisesRegex(s.cert.CellRejected, "log_gain_above_range"):
++            run(np.array([[.75+0j]]))
++
++
++class Campaign(unittest.TestCase):
++    def setUp(self):
++        temp = TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name)
++        with patch.object(historico, "N", 61):
++            f = self.f = historico.Fixture(self.root, core=True)
++        self.rows = _seal(f)
++        self.specs = {}
++        for branch, p in zip(s.BRANCHES, (grid(16, 8), grid(12, 5, "sqrt_hann_periodic"))):
++            self.specs[branch] = dict(**PARAMS, fusion_representation="log_ratio_geom",
++                low_energy_fallback_mode="zero_output", roundtrip_check="relative_l2_1e-10",
++                stft_global_norm_floor=1e-12, stft_params=p,
++                weights={r["model_id"]: float(i) for i, r in enumerate(self.rows[branch])})
++
++    def run_case(self, name, error=None):
++        dest = self.root / name
++        before = set(self.root.iterdir())
++        report = s.synthesize(self.f.case, self.f.cfg["mix_original"], self.rows,
++                              self.f.registry, self.specs, dest, output_subtype="PCM_16")
++        counts = report["counts"]
++        self.assertEqual(counts["visited"], sum(counts[k] for k in ("normal","fallback","rejected")))
++        if error:
++            self.assertEqual(report.get("code"), error, report.get("reason"))
++            self.assertEqual(report["status"], "BLOCKED")
++            self.assertNotIn("outputs", report)
++            path = self.root / (name+".failure.json")
++            self.assertEqual(set(self.root.iterdir()) - before, {path})
++            self.assertFalse(list(dest.rglob("*.wav")))
++            print(json.dumps(dict(case=name, code=error, stage=report["stage"], reason=report["reason"],
++                branch=report["branch"], channel=report["channel"], coordinate=report["coordinate"],
++                counts=counts, partial_wavs=0, roundtrip=report.get("branches", {}).get(
++                    report["branch"], {}).get("channels", {}).get(report["channel"], {}).get("roundtrip")), sort_keys=True))
++        else:
++            self.assertEqual(report["status"], "PASS_LIMITED", report.get("reason"))
++            self.assertEqual(counts["visited"], report["budget"]["planned_cells"])
++            self.assertEqual(sorted(p.name for p in dest.iterdir()), ["SDI.wav","SDV.wav","report.json"])
++            path = dest / "report.json"
++        self.assertEqual(json.loads(path.read_text()), json.loads(json.dumps(report)))
++        return report
++
++    def test_repeat_and_consistency(self):
++        first = self.run_case("one")
++        self.assertEqual(first, self.run_case("two"))
++        for path in (self.root/"one").iterdir():
++            self.assertEqual(path.read_bytes(), (self.root/"two"/path.name).read_bytes())
++        for branch in s.BRANCHES:
++            for channel in s.CHANNELS:
++                diag = first["branches"][branch]["channels"][channel]
++                self.assertLessEqual(diag["roundtrip"]["error"], 1e-10)
++                self.assertEqual(diag["delta_stft_status"], "evaluated")
++                self.assertGreater(diag["delta_stft"], 0.)
++                self.assertTrue(any("mpfr" in event for event in diag["events"]))
++        print("REPORT_JSON", json.dumps(first, sort_keys=True))
++
++    def test_silent_mix(self):
++        f = self.f
++        path = f.case / "mix.wav"
++        sf.write(path, np.zeros_like(f.mix), historico.SR, subtype="PCM_16")
++        f.cfg["mix_original"].update(historico.desc(path))
++        digest = f.cfg["mix_original"]["sha256"]
++        requests = f.records["sdv"] + f.records["sdi"]
++        for record, review in zip(requests, f.reviews, strict=True):
++            request = record["request"]
++            path = f.case / request["artifact"]["file_path"]
++            historico.dump(path, dict(json.loads(path.read_text()), mix_sha256=digest))
++            request["artifact"] = historico.desc(path)
++            review["request_sha256"] = request["artifact"]["sha256"]
++            review["binding"]["mix_sha256"] = digest
++        self.rows = _seal(f)
++        result = self.run_case("silence")
++        for name in s.BRANCHES:
++            for diag in result["branches"][name]["channels"].values():
++                self.assertTrue(diag["roundtrip"]["silent_exact"])
++            self.assertFalse(sf.read(self.root/"silence"/result["outputs"][name]["file"])[0].any())
++
++    def test_zero_retirement(self):
++        for spec in self.specs.values():
++            spec["mix_energy_floor"] = 1e6
++        result = self.run_case("zero")
++        self.assertEqual(result["counts"]["fallback"], result["counts"]["visited"])
++        for branch in s.BRANCHES:
++            for diag in result["branches"][branch]["channels"].values():
++                self.assertIsNone(diag["delta_stft"])
++                self.assertEqual(diag["delta_stft_status"], "below_norm_floor")
++        for name in ("SDV", "SDI"):
++            np.testing.assert_array_equal(sf.read(self.root/"zero"/(name+".wav"), dtype="int16")[0],
++                                          self.f.mix)
++
++    def test_temporal_subtraction(self):
++        inverse = s.Grid.inverse
++        estimates = []
++        def observe(grid, spectrum):
++            signal = inverse(grid, spectrum)
++            estimates.append(signal.copy())
++            return signal
++        with patch.object(s.Grid, "inverse", observe), patch.object(s.c1, "encode", wraps=s.c1.encode) as writer:
++            self.run_case("subtract")
++        self.assertEqual(len(estimates), 8)
++        for name, start in (("SDV", 4), ("SDI", 6)):
++            original = self.f.mix.astype(float) / 32768
++            expected_float = original - np.column_stack(estimates[start:start+2])
++            np.testing.assert_array_equal(writer.call_args_list[(start-4)//2].args[1], expected_float)
++            expected = np.rint(expected_float*32768)
++            np.testing.assert_array_equal(sf.read(self.root/"subtract"/(name+".wav"), dtype="int16")[0],
++                                          expected)
++
++    def test_isolation(self):
++        self.run_case("baseline")
++        for short, other, channel in (("sdv","sdi",0), ("sdi","sdv",1)):
++            stem = self.f.stems[short][1].copy()
++            stem[:, channel] //= 3
++            replace = avg_fixtures.IntegracionAvgWave.replace_audio
++            replace(self, self.f, short, 1, stem)
++            self.rows = _seal(self.f)
++            self.run_case(short)
++            for output in (short, other):
++                def read(folder):
++                    return sf.read(self.root/folder/(output.upper()+".wav"))[0]
++                a, b = read("baseline"), read(short)
++                if output == other:
++                    np.testing.assert_array_equal(a, b)
++                else:
++                    np.testing.assert_array_equal(a[:,1-channel], b[:,1-channel])
++                    self.assertTrue(np.any(a[:,channel] != b[:,channel]))
++            replace(self, self.f, short, 1, self.f.stems[short][1])
++
++    def test_review_and_config(self):
++        check = self.f.reviews[-1]["checks"]["alignment_and_polarity"]
++        check["result"] = "inconsistent"
++        historico.dump(self.f.registry, self.f.external)
++        r = self.run_case("polarity", "invalid_synthesis_input")
++        self.assertIn("alignment_or_polarity", r["reason"])
++        self.rows = _seal(self.f)
++        spec = self.specs["branch_sdi"]
++        for key, value in (("Mmax", .5), ("num_eps", math.nan), ("den_eps_amp", 0.),
++                           ("fusion_representation", "logit_mask"), ("weights", {})):
++            with patch.dict(spec, {key:value}):
++                self.run_case(key, "invalid_synthesis_configuration")
++        self.rows["branch_sdv"][0]["sha256"] = "f"*64
++        self.run_case("hash", "invalid_synthesis_input")
++
++    def test_nola_and_coverage(self):
++        for hop, reason in ((12,"nola"), (13,"coverage_gap")):
++            self.specs["branch_sdi"]["stft_params"]["hop_length"] = hop
++            r = self.run_case(reason, "stft_roundtrip_failed")
++            self.assertEqual(r["reason"], reason)
++            self.assertEqual(r["counts"]["visited"], 0)
++
++    def test_failure_channels_and_inverse(self):
++        inverse = s.Grid.inverse
++        for fail, reason in ((1,"relative_l2"), (2,"length"), (4,"nonfinite_roundtrip"),
++                             (7,"reconstruction_failed")):
++            calls = 0
++            def inject(grid, x):
++                nonlocal calls
++                calls += 1
++                y = inverse(grid, x)
++                if calls == fail:
++                    if fail == 2:
++                        return y[:-1]
++                    y[0] = math.nan if fail >= 4 else 1.
++                return y
++            with patch.object(s.Grid, "inverse", inject):
++                r = self.run_case(reason, reason if fail == 7 else "stft_roundtrip_failed")
++            self.assertEqual(r["channel"], "L" if fail % 2 else "R")
++            if fail < 5:
++                self.assertEqual(r["counts"]["visited"], 0)
++                self.assertEqual(r["reason"], reason)
++                diag = r["branches"][r["branch"]]["channels"][r["channel"]]["roundtrip"]
++                self.assertEqual(diag["subreason"], reason)
++                self.assertEqual(diag["tolerance"], 1e-10)
++                self.assertEqual(diag["stft_params"], self.specs[r["branch"]]["stft_params"])
++                if fail == 1:
++                    self.assertGreater(diag["error"], 1e-10)
++
++    def test_rejection_prefix(self):
++        real = s.cert.certify_cell
++        calls = 0
++        def reject(*args, **kwargs):
++            nonlocal calls
++            calls += 1
++            if calls == 5:
++                raise s.cert.CellRejected("magnitude_precision_limit")
++            return real(*args, **kwargs)
++        with patch.object(s.cert, "certify_cell", reject):
++            r = self.run_case("precision", "magnitude_precision_limit")
++        self.assertEqual(r["counts"]["visited"], 5)
++        self.assertEqual(r["counts"]["rejected"], 1)
++        self.assertEqual(r["coordinate"], dict(frame=0, bin=4, ordinal=4))
++
++    def test_corrupt_temporary(self):
++        real = s.c1.encode
++        def corrupt(path, values, info):
++            recorded = real(path, values, info)
++            path.write_bytes(path.read_bytes() + b"extra")
++            return recorded
++        with patch.object(s.c1, "encode", corrupt):
++            result = self.run_case("corrupt", "output_verification_failed")
++            self.assertEqual(result["reason"], "wav_readback")
++
++    def test_export_abort(self):
++        real = s.c1.encode
++        def fail(path, values, info):
++            if path.name == "SDI.wav":
++                self.assertTrue((path.parent/"SDV.wav").is_file())
++                self.assertFalse((self.root/"write").exists())
++                raise OSError("synthetic write failure")
++            return real(path, values, info)
++        with patch.object(s.c1, "encode", fail):
++            self.run_case("write", "output_verification_failed")
++
++    def test_publish_abort_and_no_replace(self):
++        def fail(stage, dest):
++            self.assertEqual(len(list(stage.glob("*.wav"))), 2)
++            self.assertTrue((stage/"report.json").is_file())
++            self.assertFalse(dest.exists())
++            raise OSError("synthetic publish failure")
++        with patch.object(s, "_publish", fail):
++            self.run_case("publish", "atomic_publish_failed")
++        dest = self.root/"occupied"
++        dest.mkdir()
++        self.run_case("occupied", "atomic_publish_failed")
++        self.assertEqual(list(dest.iterdir()), [])
