@@ -206,8 +206,8 @@ def h3_des_bounded_aggregation(
         raise ValueError("margin_comp >= 0 and 0 <= lambda_t < 1 required")
     values = _real_array(values, "values")
     scores = _real_array(total_scores, "total_scores")
-    if values.ndim != 4 or values.shape[0] < 3 or values.shape[1] != 2 or 0 in values.shape[2:]:
-        raise ValueError("values must have shape (K>=3,2,T>=1,F>=1)")
+    if values.ndim != 4 or values.shape[0] < 1 or values.shape[1] != 2 or 0 in values.shape[2:]:
+        raise ValueError("values must have shape (K>=1,2,T>=1,F>=1)")
     k, _, frames, bins = values.shape
     if (not isinstance(guide_ids, (list, tuple)) or not isinstance(guide_domains, (list, tuple))
             or len(guide_ids) != k or any(not isinstance(g, str) or not g for g in guide_ids)
