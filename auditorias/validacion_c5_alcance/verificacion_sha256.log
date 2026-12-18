@@ -1,0 +1,9 @@
+experimentos/consenso_5/sintesis.py: OK
+experimentos/consenso_5/certificador.py: OK
+experimentos/consenso_5/nucleo_log_ratios.py: OK
+experimentos/consenso_5/tests/test_sintesis.py: OK
+experimentos/consenso_5/tests/test_alcance_sintetico.py: OK
+auditorias/validacion_c5_alcance/INFORME.md: OK
+auditorias/validacion_c5_alcance/diagnosticos.json: OK
+auditorias/validacion_c5_alcance/ejecucion.log: OK
+auditorias/validacion_c5_alcance/alcance.patch: OK

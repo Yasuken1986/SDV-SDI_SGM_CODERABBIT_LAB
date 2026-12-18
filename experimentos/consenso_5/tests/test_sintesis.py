@@ -81,12 +81,24 @@ class Campaign(unittest.TestCase):
         with patch.object(historico, "N", 61):
             f = self.f = historico.Fixture(self.root, core=True)
         self.rows = _seal(f)
+        self.add_provenance()
         self.specs = {}
         for branch, p in zip(s.BRANCHES, (grid(16, 8), grid(12, 5, "sqrt_hann_periodic"))):
             self.specs[branch] = dict(**PARAMS, fusion_representation="log_ratio_geom",
                 low_energy_fallback_mode="zero_output", roundtrip_check="relative_l2_1e-10",
                 stft_global_norm_floor=1e-12, stft_params=p,
                 weights={r["model_id"]: float(i) for i, r in enumerate(self.rows[branch])})
+
+    def add_provenance(self, mix_recipe="tones", variants=None):
+        mix = self.f.cfg["mix_original"]
+        mix["synthetic_provenance"] = dict(generator=s.SYNTHETIC_GENERATOR,
+                                         recipe=mix_recipe, sha256=mix["sha256"])
+        for branch, rows in self.rows.items():
+            for row in rows:
+                row["synthetic_provenance"] = dict(generator=s.SYNTHETIC_GENERATOR,
+                    recipe=(variants or {}).get(row["id"], "scaled"), sha256=row["sha256"],
+                    mix_sha256=mix["sha256"], branch=branch, guide_id=row["id"],
+                    job_id=row["mvsep_job_id"], model_id=row["model_id"])
 
     def run_case(self, name, error=None):
         dest = self.root / name
@@ -143,6 +155,7 @@ class Campaign(unittest.TestCase):
             review["request_sha256"] = request["artifact"]["sha256"]
             review["binding"]["mix_sha256"] = digest
         self.rows = _seal(f)
+        self.add_provenance(mix_recipe="silence")
         result = self.run_case("silence")
         for name in s.BRANCHES:
             for diag in result["branches"][name]["channels"].values():
@@ -188,6 +201,7 @@ class Campaign(unittest.TestCase):
             replace = avg_fixtures.IntegracionAvgWave.replace_audio
             replace(self, self.f, short, 1, stem)
             self.rows = _seal(self.f)
+            self.add_provenance(variants={f"{short}1": ("scaled_left", "scaled_right")[channel]})
             self.run_case(short)
             for output in (short, other):
                 def read(folder):
@@ -213,7 +227,7 @@ class Campaign(unittest.TestCase):
             with patch.dict(spec, {key:value}):
                 self.run_case(key, "invalid_synthesis_configuration")
         self.rows["branch_sdv"][0]["sha256"] = "f"*64
-        self.run_case("hash", "invalid_synthesis_input")
+        self.run_case("hash", "synthetic_scope_rejected")
 
     def test_nola_and_coverage(self):
         for hop, reason in ((12,"nola"), (13,"coverage_gap")):

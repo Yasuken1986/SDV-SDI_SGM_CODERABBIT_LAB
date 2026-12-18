@@ -27,6 +27,37 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+SYNTHETIC_GENERATOR = "c5_tones_v1"
+
+
+class SyntheticScopeError(ValueError):
+    def __init__(self, asset, reason):
+        self.asset = asset
+        super().__init__(reason)
+
+
+def _synthetic_recipe(descriptor, asset, recipes, **binding):
+    proof = descriptor.get("synthetic_provenance")
+    if not isinstance(proof, dict) or set(proof) != {"generator", "recipe", "sha256", *binding}:
+        raise SyntheticScopeError(asset, "missing_or_incomplete_synthetic_provenance")
+    if proof["generator"] != SYNTHETIC_GENERATOR or proof["recipe"] not in recipes:
+        raise SyntheticScopeError(asset, "unsupported_synthetic_recipe")
+    if proof["sha256"] != descriptor.get("sha256") or any(proof[k] != v for k, v in binding.items()):
+        raise SyntheticScopeError(asset, "synthetic_identity_mismatch")
+    return proof
+
+
+def _fixture_tones(frames):
+    n = np.arange(frames) / frames * 2 * np.pi
+    return np.column_stack((np.rint(6000 * np.sin(7*n)),
+                            np.rint(4000 * np.cos(13*n)))).astype(np.int16)
+
+
+def _verify_samples(signal, expected, asset):
+    if not np.array_equal(signal, expected.astype(np.float64) / 32768):
+        raise SyntheticScopeError(asset, "samples_do_not_match_synthetic_recipe")
+
+
 class SyntheticCase(_ReviewedCase):
     """Reuse the reviewed guide chain; C5 permits a completely silent Mix."""
 
@@ -35,6 +66,7 @@ class SyntheticCase(_ReviewedCase):
         self.branches = branches
         require(set(branches) == set(BRANCHES), "branch_slots")
         self.duplicates = c1.duplicates(branches)
+        proof = _synthetic_recipe(mix, "mix", ("tones", "silence"))
         _, data = c1.local_bytes(self.root, mix)
         with sf.SoundFile(io.BytesIO(data)) as wav:
             require(wav.format == "WAV" and wav.subtype in c1.SUBTYPES
@@ -47,7 +79,36 @@ class SyntheticCase(_ReviewedCase):
             require(c1.config_identity(mix[key]) == c1.config_identity(self.info[key]), key)
         require(self.mix.shape == (self.info["frames"], 2) and np.isfinite(self.mix).all(),
                 "invalid_mix_samples")
+        self.tones = _fixture_tones(self.info["frames"])
+        _verify_samples(self.mix, self.tones if proof["recipe"] == "tones"
+                        else np.zeros_like(self.tones), "mix")
+        self.scope = {"mix": proof, "branches": {}}
         self.reviews = cache(lambda: c1.read_reviews(registry, self.root))
+
+    def admit(self, name, minimum):
+        proofs = []
+        rows = self.branches[name]
+        if not isinstance(rows, list) or not 2 <= len(rows) <= 4:
+            raise SyntheticScopeError(name, "unsupported_synthetic_guide_slots")
+        for row in rows:
+            if not isinstance(row, dict):
+                raise SyntheticScopeError(name, "invalid_synthetic_guide_descriptor")
+            asset = row.get("id") if isinstance(row.get("id"), str) else name
+            if row.get("model_family") != "synthetic":
+                raise SyntheticScopeError(asset, "non_synthetic_model_family")
+            proofs.append(_synthetic_recipe(row, asset, ("scaled", "scaled_left", "scaled_right"),
+                mix_sha256=self.info["sha256"], branch=name, guide_id=row.get("id"),
+                job_id=row.get("mvsep_job_id"), model_id=row.get("model_id")))
+
+        entries, guides = super().admit(name, minimum)
+        for i, (signal, entry, proof) in enumerate(zip(guides, entries, proofs, strict=True)):
+            divisor = (2 if name == "branch_sdv" else 6) + i
+            expected = np.rint(self.tones / divisor).astype(np.int16)
+            if proof["recipe"] != "scaled":
+                expected[:, 0 if proof["recipe"] == "scaled_left" else 1] //= 3
+            _verify_samples(signal, expected, entry["id"])
+        self.scope["branches"][name] = proofs
+        return entries, guides
 
 
 def _norm(x):
@@ -204,7 +265,7 @@ def _process(case, specs, output_subtype, report):
         report["branch"] = name
         entries, guides[name] = case.admit(name, 2)
         report["branches"][name] = dict(inputs=entries, channels={})
-    report.update(stage="configuration", branch=None)
+    report.update(stage="configuration", branch=None, scope="synthetic")
     require(output_subtype == case.info["subtype"] and output_subtype in ("PCM_16", "PCM_24"),
             "synthetic_pcm_matching_mix_required")
     report["output_subtype"] = output_subtype
@@ -289,12 +350,13 @@ ERRORS = dict(admission="invalid_synthesis_input", configuration="invalid_synthe
 def synthesize(root, mix, branches, registry, specs, destination, *, output_subtype):
     """Publish to a new directory. On failure return the diagnostic even if disk is unavailable."""
     dest = Path(destination)
-    report = dict(C7="NOT_EXECUTED", scope="synthetic", stage="admission", branches={},
+    report = dict(C7="NOT_EXECUTED", scope="unverified", stage="admission", branches={},
                   counts=dict(visited=0, normal=0, fallback=0, rejected=0), coordinate=None,
                   branch=None, channel=None, prefix_complete=False)
     try:
         case = SyntheticCase(root, mix, branches, registry)
         report["mix"] = case.info
+        report["synthetic_provenance"] = case.scope
         outputs = _process(case, specs, output_subtype, report)
         report.update(stage="export", branch=None, channel=None)
         require(report["counts"]["visited"] == report["budget"]["planned_cells"], "prefix")
@@ -313,7 +375,10 @@ def synthesize(root, mix, branches, registry, specs, destination, *, output_subt
             raise
     except Exception as exc:
         code = ERRORS[report["stage"]]
-        if isinstance(exc, cert.CellRejected):
+        if isinstance(exc, SyntheticScopeError):
+            code = "synthetic_scope_rejected"
+            report["asset"] = exc.asset
+        elif isinstance(exc, cert.CellRejected):
             code = exc.code
         elif isinstance(exc, MemoryError):
             code = "log_synthesis_resource_exhausted"

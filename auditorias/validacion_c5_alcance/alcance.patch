@@ -1,0 +1,289 @@
+diff --git a/experimentos/consenso_5/sintesis.py b/experimentos/consenso_5/sintesis.py
+index 380d60fd5f7fac1a25ab8bf18b8a2ea9b5d29ada..81e6dc0b665e1df816c8025342bf5ac8a1283443 100644
+--- a/experimentos/consenso_5/sintesis.py
++++ b/experimentos/consenso_5/sintesis.py
+@@ -27,6 +27,37 @@ def require(ok, reason):
+         raise ValueError(reason)
+ 
+ 
++SYNTHETIC_GENERATOR = "c5_tones_v1"
++
++
++class SyntheticScopeError(ValueError):
++    def __init__(self, asset, reason):
++        self.asset = asset
++        super().__init__(reason)
++
++
++def _synthetic_recipe(descriptor, asset, recipes, **binding):
++    proof = descriptor.get("synthetic_provenance")
++    if not isinstance(proof, dict) or set(proof) != {"generator", "recipe", "sha256", *binding}:
++        raise SyntheticScopeError(asset, "missing_or_incomplete_synthetic_provenance")
++    if proof["generator"] != SYNTHETIC_GENERATOR or proof["recipe"] not in recipes:
++        raise SyntheticScopeError(asset, "unsupported_synthetic_recipe")
++    if proof["sha256"] != descriptor.get("sha256") or any(proof[k] != v for k, v in binding.items()):
++        raise SyntheticScopeError(asset, "synthetic_identity_mismatch")
++    return proof
++
++
++def _fixture_tones(frames):
++    n = np.arange(frames) / frames * 2 * np.pi
++    return np.column_stack((np.rint(6000 * np.sin(7*n)),
++                            np.rint(4000 * np.cos(13*n)))).astype(np.int16)
++
++
++def _verify_samples(signal, expected, asset):
++    if not np.array_equal(signal, expected.astype(np.float64) / 32768):
++        raise SyntheticScopeError(asset, "samples_do_not_match_synthetic_recipe")
++
++
+ class SyntheticCase(_ReviewedCase):
+     """Reuse the reviewed guide chain; C5 permits a completely silent Mix."""
+ 
+@@ -35,6 +66,7 @@ class SyntheticCase(_ReviewedCase):
+         self.branches = branches
+         require(set(branches) == set(BRANCHES), "branch_slots")
+         self.duplicates = c1.duplicates(branches)
++        proof = _synthetic_recipe(mix, "mix", ("tones", "silence"))
+         _, data = c1.local_bytes(self.root, mix)
+         with sf.SoundFile(io.BytesIO(data)) as wav:
+             require(wav.format == "WAV" and wav.subtype in c1.SUBTYPES
+@@ -47,8 +79,37 @@ class SyntheticCase(_ReviewedCase):
+             require(c1.config_identity(mix[key]) == c1.config_identity(self.info[key]), key)
+         require(self.mix.shape == (self.info["frames"], 2) and np.isfinite(self.mix).all(),
+                 "invalid_mix_samples")
++        self.tones = _fixture_tones(self.info["frames"])
++        _verify_samples(self.mix, self.tones if proof["recipe"] == "tones"
++                        else np.zeros_like(self.tones), "mix")
++        self.scope = {"mix": proof, "branches": {}}
+         self.reviews = cache(lambda: c1.read_reviews(registry, self.root))
+ 
++    def admit(self, name, minimum):
++        proofs = []
++        rows = self.branches[name]
++        if not isinstance(rows, list) or not 2 <= len(rows) <= 4:
++            raise SyntheticScopeError(name, "unsupported_synthetic_guide_slots")
++        for row in rows:
++            if not isinstance(row, dict):
++                raise SyntheticScopeError(name, "invalid_synthetic_guide_descriptor")
++            asset = row.get("id") if isinstance(row.get("id"), str) else name
++            if row.get("model_family") != "synthetic":
++                raise SyntheticScopeError(asset, "non_synthetic_model_family")
++            proofs.append(_synthetic_recipe(row, asset, ("scaled", "scaled_left", "scaled_right"),
++                mix_sha256=self.info["sha256"], branch=name, guide_id=row.get("id"),
++                job_id=row.get("mvsep_job_id"), model_id=row.get("model_id")))
++
++        entries, guides = super().admit(name, minimum)
++        for i, (signal, entry, proof) in enumerate(zip(guides, entries, proofs, strict=True)):
++            divisor = (2 if name == "branch_sdv" else 6) + i
++            expected = np.rint(self.tones / divisor).astype(np.int16)
++            if proof["recipe"] != "scaled":
++                expected[:, 0 if proof["recipe"] == "scaled_left" else 1] //= 3
++            _verify_samples(signal, expected, entry["id"])
++        self.scope["branches"][name] = proofs
++        return entries, guides
++
+ 
+ def _norm(x):
+     """Euclidean/Frobenius norm as mantissa and power of two, including subnormals."""
+@@ -204,7 +265,7 @@ def _process(case, specs, output_subtype, report):
+         report["branch"] = name
+         entries, guides[name] = case.admit(name, 2)
+         report["branches"][name] = dict(inputs=entries, channels={})
+-    report.update(stage="configuration", branch=None)
++    report.update(stage="configuration", branch=None, scope="synthetic")
+     require(output_subtype == case.info["subtype"] and output_subtype in ("PCM_16", "PCM_24"),
+             "synthetic_pcm_matching_mix_required")
+     report["output_subtype"] = output_subtype
+@@ -289,12 +350,13 @@ ERRORS = dict(admission="invalid_synthesis_input", configuration="invalid_synthe
+ def synthesize(root, mix, branches, registry, specs, destination, *, output_subtype):
+     """Publish to a new directory. On failure return the diagnostic even if disk is unavailable."""
+     dest = Path(destination)
+-    report = dict(C7="NOT_EXECUTED", scope="synthetic", stage="admission", branches={},
++    report = dict(C7="NOT_EXECUTED", scope="unverified", stage="admission", branches={},
+                   counts=dict(visited=0, normal=0, fallback=0, rejected=0), coordinate=None,
+                   branch=None, channel=None, prefix_complete=False)
+     try:
+         case = SyntheticCase(root, mix, branches, registry)
+         report["mix"] = case.info
++        report["synthetic_provenance"] = case.scope
+         outputs = _process(case, specs, output_subtype, report)
+         report.update(stage="export", branch=None, channel=None)
+         require(report["counts"]["visited"] == report["budget"]["planned_cells"], "prefix")
+@@ -313,7 +375,10 @@ def synthesize(root, mix, branches, registry, specs, destination, *, output_subt
+             raise
+     except Exception as exc:
+         code = ERRORS[report["stage"]]
+-        if isinstance(exc, cert.CellRejected):
++        if isinstance(exc, SyntheticScopeError):
++            code = "synthetic_scope_rejected"
++            report["asset"] = exc.asset
++        elif isinstance(exc, cert.CellRejected):
+             code = exc.code
+         elif isinstance(exc, MemoryError):
+             code = "log_synthesis_resource_exhausted"
+diff --git a/experimentos/consenso_5/tests/test_alcance_sintetico.py b/experimentos/consenso_5/tests/test_alcance_sintetico.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..08aa8bb05de0fdd410d51d6bfe80dece3f215e69
+--- /dev/null
++++ b/experimentos/consenso_5/tests/test_alcance_sintetico.py
+@@ -0,0 +1,104 @@
++"""Scope barrier tests; every WAV used here comes from synthetic fixtures."""
++from copy import deepcopy
++import json
++from pathlib import Path
++import unittest
++from unittest.mock import patch
++
++from experimentos.consenso_5.tests.test_sintesis import Campaign as Fixture
++from experimentos.consenso_5.tests.test_sintesis import _seal, avg_fixtures, s
++
++
++class ScopeTests(unittest.TestCase):
++    # Reuse setup without importing the historical campaign into unittest discovery.
++    setUp = Fixture.setUp
++    add_provenance = Fixture.add_provenance
++
++    def run_case(self, name, reason=None):
++        dest = self.root / name
++        before = set(self.root.iterdir())
++        mix = self.f.cfg["mix_original"]
++        if reason is None:
++            report = s.synthesize(self.f.case, mix, self.rows, self.f.registry,
++                                  self.specs, dest, output_subtype="PCM_16")
++            self.assertEqual(report["status"], "PASS_LIMITED", report)
++            self.assertEqual(report["scope"], "synthetic")
++            self.assertEqual(report["synthetic_provenance"]["mix"]["sha256"], mix["sha256"])
++            for branch in s.BRANCHES:
++                proofs = report["synthetic_provenance"]["branches"][branch]
++                self.assertEqual(len(proofs), len(self.rows[branch]))
++            self.assertEqual(sorted(p.name for p in dest.iterdir()),
++                             ["SDI.wav", "SDV.wav", "report.json"])
++        else:
++            with (patch.object(s.Grid, "analyze") as stft,
++                  patch.object(s.cert, "certify_cell") as cert,
++                  patch.object(s.c1, "encode") as encode):
++                report = s.synthesize(self.f.case, mix, self.rows, self.f.registry,
++                                      self.specs, dest, output_subtype="PCM_16")
++                for fn in (stft, cert, encode):
++                    fn.assert_not_called()
++            self.assertEqual(report["status"], "BLOCKED")
++            self.assertEqual(report["code"], "synthetic_scope_rejected")
++            self.assertEqual(report["reason"], reason)
++            self.assertEqual(report["scope"], "unverified")
++            self.assertEqual(report["stage"], "admission")
++            self.assertTrue(all(v == 0 for v in report["counts"].values()))
++            self.assertFalse(dest.exists())
++            self.assertNotIn("outputs", report)
++            failure = self.root / (name + ".failure.json")
++            self.assertEqual(set(self.root.iterdir()) - before, {failure})
++            self.assertEqual(json.loads(failure.read_text()), report)
++        print("SCOPE_JSON", json.dumps(dict(case=name, report=report), sort_keys=True))
++        return report
++
++    def test_nominal_repetition(self):
++        first = self.run_case("first")
++        self.assertEqual(first, self.run_case("second"))
++        old = json.loads(Path("auditorias/validacion_c5_integral/report.json").read_text())
++        self.assertEqual({k: v for k, v in first.items() if k != "synthetic_provenance"}, old)
++        for path in (self.root / "first").iterdir():
++            self.assertEqual(path.read_bytes(), (self.root / "second" / path.name).read_bytes())
++
++    def test_mix_missing(self):
++        self.f.cfg["mix_original"].pop("synthetic_provenance")
++        self.assertEqual(self.run_case("mix_missing", "missing_or_incomplete_synthetic_provenance")
++                         ["asset"], "mix")
++
++    def test_guide_missing_even_at_zero_weight(self):
++        row = self.rows["branch_sdv"][0]
++        self.assertEqual(self.specs["branch_sdv"]["weights"][row["model_id"]], 0.)
++        row.pop("synthetic_provenance")
++        self.assertEqual(self.run_case("guide_missing", "missing_or_incomplete_synthetic_provenance")
++                         ["asset"], row["id"])
++
++    def test_declared_real_and_mixed(self):
++        mix = self.f.cfg["mix_original"]
++        with patch.dict(mix["synthetic_provenance"], generator="real_recording"):
++            self.run_case("real_mix_claim", "unsupported_synthetic_recipe")
++        self.rows["branch_sdi"][1]["model_family"] = "real_model"
++        self.run_case("mixed_guide_claim", "non_synthetic_model_family")
++
++    def test_unknown_and_incomplete(self):
++        row = self.rows["branch_sdi"][1]
++        proof = row["synthetic_provenance"]
++        with patch.dict(proof, recipe="unknown"):
++            self.run_case("unknown", "unsupported_synthetic_recipe")
++        proof.pop("job_id")
++        self.run_case("incomplete", "missing_or_incomplete_synthetic_provenance")
++
++    def test_cross_bundle_claim(self):
++        row = self.rows["branch_sdv"][1]
++        with patch.dict(row["synthetic_provenance"], mix_sha256="a"*64):
++            self.run_case("cross_bundle", "synthetic_identity_mismatch")
++
++    def test_false_claim_with_consistent_hashes_even_at_zero_weight(self):
++        stem = deepcopy(self.f.stems["sdv"][0])
++        stem[0, 0] += 1
++        avg_fixtures.IntegracionAvgWave.replace_audio(self, self.f, "sdv", 0, stem)
++        self.rows = _seal(self.f)
++        self.add_provenance()
++        self.assertEqual(self.run_case("false_claim", "samples_do_not_match_synthetic_recipe")
++                         ["asset"], "sdv0")
++
++
++del Fixture
+diff --git a/experimentos/consenso_5/tests/test_sintesis.py b/experimentos/consenso_5/tests/test_sintesis.py
+index f295da97b309d3ec613952a1d2479b870f7f6175..b361d3afbc08129c7eb2a6ed837be1c8696828a0 100644
+--- a/experimentos/consenso_5/tests/test_sintesis.py
++++ b/experimentos/consenso_5/tests/test_sintesis.py
+@@ -81,6 +81,7 @@ class Campaign(unittest.TestCase):
+         with patch.object(historico, "N", 61):
+             f = self.f = historico.Fixture(self.root, core=True)
+         self.rows = _seal(f)
++        self.add_provenance()
+         self.specs = {}
+         for branch, p in zip(s.BRANCHES, (grid(16, 8), grid(12, 5, "sqrt_hann_periodic"))):
+             self.specs[branch] = dict(**PARAMS, fusion_representation="log_ratio_geom",
+@@ -88,6 +89,17 @@ class Campaign(unittest.TestCase):
+                 stft_global_norm_floor=1e-12, stft_params=p,
+                 weights={r["model_id"]: float(i) for i, r in enumerate(self.rows[branch])})
+ 
++    def add_provenance(self, mix_recipe="tones", variants=None):
++        mix = self.f.cfg["mix_original"]
++        mix["synthetic_provenance"] = dict(generator=s.SYNTHETIC_GENERATOR,
++                                         recipe=mix_recipe, sha256=mix["sha256"])
++        for branch, rows in self.rows.items():
++            for row in rows:
++                row["synthetic_provenance"] = dict(generator=s.SYNTHETIC_GENERATOR,
++                    recipe=(variants or {}).get(row["id"], "scaled"), sha256=row["sha256"],
++                    mix_sha256=mix["sha256"], branch=branch, guide_id=row["id"],
++                    job_id=row["mvsep_job_id"], model_id=row["model_id"])
++
+     def run_case(self, name, error=None):
+         dest = self.root / name
+         before = set(self.root.iterdir())
+@@ -143,6 +155,7 @@ class Campaign(unittest.TestCase):
+             review["request_sha256"] = request["artifact"]["sha256"]
+             review["binding"]["mix_sha256"] = digest
+         self.rows = _seal(f)
++        self.add_provenance(mix_recipe="silence")
+         result = self.run_case("silence")
+         for name in s.BRANCHES:
+             for diag in result["branches"][name]["channels"].values():
+@@ -188,6 +201,7 @@ class Campaign(unittest.TestCase):
+             replace = avg_fixtures.IntegracionAvgWave.replace_audio
+             replace(self, self.f, short, 1, stem)
+             self.rows = _seal(self.f)
++            self.add_provenance(variants={f"{short}1": ("scaled_left", "scaled_right")[channel]})
+             self.run_case(short)
+             for output in (short, other):
+                 def read(folder):
+@@ -213,7 +227,7 @@ class Campaign(unittest.TestCase):
+             with patch.dict(spec, {key:value}):
+                 self.run_case(key, "invalid_synthesis_configuration")
+         self.rows["branch_sdv"][0]["sha256"] = "f"*64
+-        self.run_case("hash", "invalid_synthesis_input")
++        self.run_case("hash", "synthetic_scope_rejected")
+ 
+     def test_nola_and_coverage(self):
+         for hop, reason in ((12,"nola"), (13,"coverage_gap")):
