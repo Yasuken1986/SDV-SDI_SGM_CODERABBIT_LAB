@@ -153,7 +153,7 @@ class H3Tests(unittest.TestCase):
             {"guide_ids": ("a", "a", "c")}, {"h3_huber_init_mode": "subset_median_inv2"},
             {"huber": None}, {"huber": replace(CFG, min_scale_floor=0)},
             {"lambda_t": 1}, {"band_edges": (0, 0.5, 1)}, {"band_kernel": (1, 0, 1)},
-            {"values": fixture()[:0]}, {"values": fixture() + 1}, {"values": fixture() * math.nan},
+            {"values": fixture()[:2]}, {"values": fixture() + 1}, {"values": fixture() * math.nan},
             {"scores": np.zeros((3, 2, 1, 2))},
             {"scores": np.broadcast_to(np.array([0, -1000, 0])[:, None, None, None], (3, 2, 1, 1)),
              "margin_comp": 1000},
@@ -200,69 +200,22 @@ class H3Tests(unittest.TestCase):
 
 
 class GlobalCardinalityTests(unittest.TestCase):
-    def test_single_guide_is_selected_and_returned_for_both_modes(self):
-        values = np.array([[[[0.125], [0.375]], [[0.625], [0.875]]]])
-        scores = np.array([[[[0.0], [2.0]], [[-1.0], [1.0]]]])
-        for mode in ("linear_within_des", "huber_within_des"):
-            with self.subTest(mode=mode), patch.object(h3, "_huber") as huber:
-                result = run(values, scores, guide_ids=("one",),
-                             guide_domains=("soft_mask_proj",),
-                             stage_aggregator=mode,
-                             huber=CFG if mode == "huber_within_des" else None)
+    def test_rejects_fewer_than_three_global_guides(self):
+        for k in (0, 1, 2):
+            values = np.full((k, 2, 1, 1), 0.25)
+            with self.subTest(k=k), self.assertRaisesRegex(ValueError, "K>=3"):
+                run(values, guide_ids=tuple(str(i) for i in range(k)),
+                    guide_domains=("soft_mask_proj",) * k)
+
+    def test_admits_three_or_four_global_guides(self):
+        for k in (3, 4):
+            values = np.full((k, 2, 1, 1), 0.75)
+            with self.subTest(k=k), patch.object(h3, "_huber") as huber:
+                result = run(values, guide_ids=tuple(str(i) for i in range(k)),
+                             guide_domains=("soft_mask_proj",) * k,
+                             stage_aggregator="linear_within_des", huber=None)
+                np.testing.assert_array_equal(result[0], 0.75)
                 huber.assert_not_called()
-                np.testing.assert_array_equal(result[0], values[0])
                 for channel in ("L", "R"):
-                    report = result[1]["channels"][channel]
-                    self.assertEqual(report["des_eligible"], [[[True]], [[True]]])
-                    for record in report["bins"]:
-                        self.assertEqual(record["support"], [0])
-                        self.assertEqual(record["base_weights"], [1.0])
-                        self.assertFalse(record["projection_fallback"])
-                        self.assertEqual(record["route"], "linear_within_des")
-                        self.assertNotIn("irls", record)
-
-    def test_two_guides_with_one_or_two_active_use_weighted_mean(self):
-        values = np.array([[[[0.25]], [[0.125]]], [[[0.75]], [[0.875]]]])
-        # L includes both: softmax(log 3, 0) = [3/4,1/4].
-        # R excludes the first: support [1].
-        scores = np.array([[[[math.log(3)]], [[-2.0]]], [[[0.0]], [[0.0]]]])
-        for mode in ("linear_within_des", "huber_within_des"):
-            with self.subTest(mode=mode), patch.object(h3, "_huber") as huber:
-                result = run(values, scores, guide_ids=("one", "two"),
-                             guide_domains=("soft_mask_proj",) * 2, margin_comp=1.5,
-                             stage_aggregator=mode,
-                             huber=CFG if mode == "huber_within_des" else None)
-                huber.assert_not_called()
-                np.testing.assert_array_equal(result[0], [[[0.375]], [[0.875]]])
-                for channel, support, weights in (
-                    ("L", [0, 1], [0.75, 0.25]), ("R", [1], [0.0, 1.0])
-                ):
-                    record = cell(result, channel)
-                    self.assertEqual(record["support"], support)
-                    self.assertEqual(record["base_weights"], weights)
-                    self.assertEqual(record["route"], "linear_within_des")
-                    self.assertFalse(record["projection_fallback"])
-                    self.assertNotIn("irls", record)
-
-    def test_empty_guides_rejected_with_matching_metadata(self):
-        with self.assertRaisesRegex(ValueError, "K>=1"):
-            run(np.empty((0, 2, 1, 1)), np.empty((0, 2, 1, 1)),
-                guide_ids=(), guide_domains=())
-
-    def test_small_cardinality_still_rejects_wrong_shapes_and_nonfinite(self):
-        for k in (1, 2):
-            good = np.full((k, 2, 1, 1), 0.25)
-            ids, domains = tuple(str(i) for i in range(k)), ("soft_mask_proj",) * k
-            for values, scores in (
-                (np.full((k, 1, 1, 1), 0.25), good),
-                (good, np.zeros((k, 2, 1, 2))),
-                (np.full_like(good, np.nan), good),
-                (np.full_like(good, np.inf), good),
-                (good, np.full_like(good, -np.inf)),
-            ):
-                with self.subTest(k=k, values_shape=values.shape,
-                                  scores_shape=scores.shape,
-                                  values_finite=np.isfinite(values).all(),
-                                  scores_finite=np.isfinite(scores).all()):
-                    with self.assertRaises(ValueError):
-                        run(values, scores, guide_ids=ids, guide_domains=domains)
+                    self.assertEqual(cell(result, channel)["support"], list(range(k)))
+                    self.assertEqual(cell(result, channel)["route"], "linear_within_des")
