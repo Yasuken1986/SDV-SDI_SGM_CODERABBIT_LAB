@@ -1,0 +1,16 @@
+test_incompatibilidades_metadatos (test_adaptador_mascaras.AdaptadorTest.test_incompatibilidades_metadatos) ... ok
+test_independencia_lr_y_no_mutacion (test_adaptador_mascaras.AdaptadorTest.test_independencia_lr_y_no_mutacion) ... ok
+test_independencia_ramas (test_adaptador_mascaras.AdaptadorTest.test_independencia_ramas) ... ok
+test_k_insuficiente_y_duplicados (test_adaptador_mascaras.AdaptadorTest.test_k_insuficiente_y_duplicados) ... ok
+test_llama_al_nucleo_y_no_lo_llama_con_rechazos (test_adaptador_mascaras.AdaptadorTest.test_llama_al_nucleo_y_no_lo_llama_con_rechazos) ... ok
+test_no_reduce_k_automaticamente_si_sobran_guias_validas (test_adaptador_mascaras.AdaptadorTest.test_no_reduce_k_automaticamente_si_sobran_guias_validas) ... ok
+test_rechaza_contexto_invalido_y_guia_incompleta (test_adaptador_mascaras.AdaptadorTest.test_rechaza_contexto_invalido_y_guia_incompleta) ... ok
+test_rechaza_forma_dtype_y_datos_no_finitos_o_rango (test_adaptador_mascaras.AdaptadorTest.test_rechaza_forma_dtype_y_datos_no_finitos_o_rango) ... ok
+test_reproducibilidad (test_adaptador_mascaras.AdaptadorTest.test_reproducibilidad) ... ok
+test_sdi_magnitude_valido (test_adaptador_mascaras.AdaptadorTest.test_sdi_magnitude_valido) ... ok
+test_sdv_projected_valido (test_adaptador_mascaras.AdaptadorTest.test_sdv_projected_valido) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.027s
+
+OK

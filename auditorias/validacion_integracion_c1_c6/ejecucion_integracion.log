@@ -1,0 +1,13 @@
+test_c1_both_variants_match_native_and_repeat (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat) ... ok
+test_c2_and_c6_keep_native_irls_diagnostics (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_and_c6_keep_native_irls_diagnostics) ... ok
+test_c2_mask_bridge_and_declared_mix (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_mask_bridge_and_declared_mix) ... ok
+test_c3_operational_dispatch_and_independence (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c3_operational_dispatch_and_independence) ... ok
+test_c4_operational_dispatch_and_independence (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c4_operational_dispatch_and_independence) ... ok
+test_c5_intermediate_only (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c5_intermediate_only) ... ok
+test_c6_mask_bridge_grid_and_partial_output (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c6_mask_bridge_grid_and_partial_output) ... ok
+test_unknown_selection_non_synthetic_and_existing_output (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_unknown_selection_non_synthetic_and_existing_output) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.940s
+
+OK

@@ -1,0 +1,20 @@
+test_initial_profile_applies_nearest_admitted_mass (auditorias.validacion_c3_operativo.test_tau_config.TestInitialTauConfig.test_initial_profile_applies_nearest_admitted_mass) ... EVIDENCIA suma_admitida=0x1.0000000001197p+0 tau_config=0x1.19799812dea11p-40
+ok
+test_rejects_next_float_in_each_validator_before_reading_mix (auditorias.validacion_c3_operativo.test_tau_config.TestInitialTauConfig.test_rejects_next_float_in_each_validator_before_reading_mix) ... EVIDENCIA model_profiles suma_rechazada=0x1.0000000001198p+0 sin abrir Mix
+EVIDENCIA penalty_convex_weights suma_rechazada=0x1.0000000001198p+0 sin abrir Mix
+ok
+test_inclusive_boundary_and_separation_from_sum_tol (auditorias.validacion_c3_operativo.test_operativo.TestConfiguration.test_inclusive_boundary_and_separation_from_sum_tol) ... ok
+test_profiles_and_penalties_use_per_branch_tolerance (auditorias.validacion_c3_operativo.test_operativo.TestConfiguration.test_profiles_and_penalties_use_per_branch_tolerance) ... ok
+test_required_explicit_and_validated_before_mix (auditorias.validacion_c3_operativo.test_operativo.TestConfiguration.test_required_explicit_and_validated_before_mix) ... ok
+test_band_matrix_cannot_be_recorded_as_bin_weights (auditorias.validacion_c3_operativo.test_fallback_trace.TestFallbackTrace.test_band_matrix_cannot_be_recorded_as_bin_weights) ... ok
+test_invalid_interpolated_weights (auditorias.validacion_c3_operativo.test_fallback_trace.TestFallbackTrace.test_invalid_interpolated_weights) ... EVIDENCIA {"applied": [0.2755810657596372, 0.4616284013605442, 0.2627905328798186], "band": 1, "bin": 128, "branch": "sdv", "cause": "invalid_interpolated_weights", "channel": "L", "config_sha256": "404a7fe9210e95060c6d5ec137271afa4e8bf6d9c9fcdddf5525f11f527a9ba2", "frame": 0, "registered": [0.2755810657596372, 0.4616284013605442, 0.2627905328798186], "stage": "interpolation"}
+ok
+test_invalid_smoothed_weights (auditorias.validacion_c3_operativo.test_fallback_trace.TestFallbackTrace.test_invalid_smoothed_weights) ... EVIDENCIA {"applied": [0.2755810657596372, 0.4616284013605442, 0.2627905328798186], "band": 1, "bin": 128, "branch": "sdv", "cause": "invalid_smoothed_weights", "channel": "L", "config_sha256": "404a7fe9210e95060c6d5ec137271afa4e8bf6d9c9fcdddf5525f11f527a9ba2", "frame": 0, "registered": [0.2755810657596372, 0.4616284013605442, 0.2627905328798186], "stage": "smoothing"}
+ok
+test_invalid_softmax (auditorias.validacion_c3_operativo.test_fallback_trace.TestFallbackTrace.test_invalid_softmax) ... EVIDENCIA {"applied": [0.2755810657596372, 0.4616284013605442, 0.2627905328798186], "band": 1, "bin": 128, "branch": "sdv", "cause": "invalid_softmax", "channel": "L", "config_sha256": "404a7fe9210e95060c6d5ec137271afa4e8bf6d9c9fcdddf5525f11f527a9ba2", "frame": 0, "registered": [0.2755810657596372, 0.4616284013605442, 0.2627905328798186], "stage": "decision"}
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.149s
+
+OK

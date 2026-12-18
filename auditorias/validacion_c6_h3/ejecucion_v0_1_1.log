@@ -1,0 +1,30 @@
+$ PYTHONDONTWRITEBYTECODE=1 /tmp/c3-s08-venv/bin/python -m unittest -v experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests
+test_empty_guides_rejected_with_matching_metadata (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_empty_guides_rejected_with_matching_metadata) ... ok
+test_single_guide_is_selected_and_returned_for_both_modes (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_single_guide_is_selected_and_returned_for_both_modes) ... ok
+test_small_cardinality_still_rejects_wrong_shapes_and_nonfinite (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_small_cardinality_still_rejects_wrong_shapes_and_nonfinite) ... ok
+test_two_guides_with_one_or_two_active_use_weighted_mean (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_two_guides_with_one_or_two_active_use_weighted_mean) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.086s
+
+OK
+
+$ PYTHONDONTWRITEBYTECODE=1 /tmp/c3-s08-venv/bin/python -m unittest -v experimentos.consenso_6.tests.test_h3.H3Tests
+test_huber_improves_objective_with_fixed_nonuniform_base (experimentos.consenso_6.tests.test_h3.H3Tests.test_huber_improves_objective_with_fixed_nonuniform_base) ... ok
+test_independent_branches_and_exact_reproducibility (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_branches_and_exact_reproducibility) ... ok
+test_independent_channels_and_inputs_not_mutated (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_channels_and_inputs_not_mutated) ... ok
+test_insufficient_and_nonfinite_denominator (experimentos.consenso_6.tests.test_h3.H3Tests.test_insufficient_and_nonfinite_denominator) ... ok
+test_iteration_limit_can_keep_improvement_without_convergence (experimentos.consenso_6.tests.test_h3.H3Tests.test_iteration_limit_can_keep_improvement_without_convergence) ... ok
+test_linearity_for_one_or_two_effective_models (experimentos.consenso_6.tests.test_h3.H3Tests.test_linearity_for_one_or_two_effective_models) ... ok
+test_mad_zero_uses_floor (experimentos.consenso_6.tests.test_h3.H3Tests.test_mad_zero_uses_floor) ... ok
+test_margin_includes_exact_boundary_and_ties (experimentos.consenso_6.tests.test_h3.H3Tests.test_margin_includes_exact_boundary_and_ties) ... ok
+test_nonfinite_candidate_returns_exact_linear_initial (experimentos.consenso_6.tests.test_h3.H3Tests.test_nonfinite_candidate_returns_exact_linear_initial) ... ok
+test_objective_tie_and_worse_return_initial_even_after_tolerance (experimentos.consenso_6.tests.test_h3.H3Tests.test_objective_tie_and_worse_return_initial_even_after_tolerance) ... ok
+test_rejects_incompatible_inputs_and_variants (experimentos.consenso_6.tests.test_h3.H3Tests.test_rejects_incompatible_inputs_and_variants) ... ok
+test_transition_projection_owners_and_unprojected_ema_state (experimentos.consenso_6.tests.test_h3.H3Tests.test_transition_projection_owners_and_unprojected_ema_state) ... ok
+test_two_stages_only_and_minority_contribution_remains (experimentos.consenso_6.tests.test_h3.H3Tests.test_two_stages_only_and_minority_contribution_remains) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.112s
+
+OK

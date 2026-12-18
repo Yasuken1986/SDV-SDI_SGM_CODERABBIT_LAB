@@ -1,0 +1,18 @@
+test_determinismo (test_mediana_mascaras.TestMedianaMascaras.test_determinismo) ... ok
+test_independencia_entre_ramas (test_mediana_mascaras.TestMedianaMascaras.test_independencia_entre_ramas) ... ok
+test_independencia_lr (test_mediana_mascaras.TestMedianaMascaras.test_independencia_lr) ... ok
+test_invariante_a_permutaciones_de_k (test_mediana_mascaras.TestMedianaMascaras.test_invariante_a_permutaciones_de_k) ... ok
+test_mediana_k3 (test_mediana_mascaras.TestMedianaMascaras.test_mediana_k3) ... ok
+test_mediana_k4_promedia_los_dos_centros (test_mediana_mascaras.TestMedianaMascaras.test_mediana_k4_promedia_los_dos_centros) ... ok
+test_mediana_k5 (test_mediana_mascaras.TestMedianaMascaras.test_mediana_k5) ... ok
+test_no_muta_ni_comparte_almacenamiento (test_mediana_mascaras.TestMedianaMascaras.test_no_muta_ni_comparte_almacenamiento) ... ok
+test_rechaza_datos_no_reales_o_enmascarados (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_datos_no_reales_o_enmascarados) ... ok
+test_rechaza_dimensiones_incompatibles (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_dimensiones_incompatibles) ... ok
+test_rechaza_k_insuficiente (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_k_insuficiente) ... ok
+test_rechaza_nan_e_inf (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_nan_e_inf) ... ok
+test_rechaza_valores_fuera_de_rango (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_valores_fuera_de_rango) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.033s
+
+OK

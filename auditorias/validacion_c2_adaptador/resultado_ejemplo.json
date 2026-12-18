@@ -1,0 +1,284 @@
+{
+  "branch_sdi": {
+    "mask": [
+      [
+        [
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.6,
+          0.6,
+          0.6
+        ]
+      ],
+      [
+        [
+          0.6,
+          0.35,
+          0.6
+        ],
+        [
+          0.6,
+          0.6,
+          0.6
+        ]
+      ]
+    ],
+    "report": {
+      "accepted_guide_ids": [
+        "g0",
+        "g1",
+        "g2"
+      ],
+      "admitted_metadata": [
+        {
+          "bins": 3,
+          "branch": "branch_sdi",
+          "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "dtype": "<f8",
+          "frames": 2,
+          "grid_id": "fixture-grid",
+          "guide_id": "g0",
+          "mask_extraction_mode": "magnitude_ratio",
+          "mask_sha256": "c25196e5a916f9b00cef532b7466fb90389815ffeab878ff31210d8f5b4f27d7",
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model_config_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "model_id": "m0",
+          "source_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "target_scope": "full_vocal_with_reverb"
+        },
+        {
+          "bins": 3,
+          "branch": "branch_sdi",
+          "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "dtype": "<f8",
+          "frames": 2,
+          "grid_id": "fixture-grid",
+          "guide_id": "g1",
+          "mask_extraction_mode": "magnitude_ratio",
+          "mask_sha256": "0b0ac78e8ef86eed73bd3d90e603fc15eec95c2ef0bc121d0341a1af272c0ad8",
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model_config_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "model_id": "m1",
+          "source_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "target_scope": "full_vocal_with_reverb"
+        },
+        {
+          "bins": 3,
+          "branch": "branch_sdi",
+          "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "dtype": "<f8",
+          "frames": 2,
+          "grid_id": "fixture-grid",
+          "guide_id": "g2",
+          "mask_extraction_mode": "magnitude_ratio",
+          "mask_sha256": "fdd0b5cb3f1457dc58fc730c1d51f9bd56883ad0d20717b021ccb7f39bcb3e43",
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model_config_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "model_id": "m2",
+          "source_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "target_scope": "full_vocal_with_reverb"
+        }
+      ],
+      "context": {
+        "bins": 3,
+        "branch": "branch_sdi",
+        "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "channels": [
+          "L",
+          "R"
+        ],
+        "dtype": "<f8",
+        "frames": 2,
+        "grid_id": "fixture-grid",
+        "mask_extraction_mode": "magnitude_ratio",
+        "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "target_scope": "full_vocal_with_reverb"
+      },
+      "decisions": [
+        {
+          "guide_id": "g0",
+          "index": 0,
+          "reasons": [],
+          "status": "ADMITTED"
+        },
+        {
+          "guide_id": "g1",
+          "index": 1,
+          "reasons": [],
+          "status": "ADMITTED"
+        },
+        {
+          "guide_id": "g2",
+          "index": 2,
+          "reasons": [],
+          "status": "ADMITTED"
+        }
+      ],
+      "k_admitted": 3,
+      "k_received": 3,
+      "k_rejected": 0,
+      "k_validated": 3,
+      "k_withheld": 0,
+      "policy": "synthetic_strict_batch",
+      "provenance_scope": "synthetic_declared_not_authenticated",
+      "reason": null,
+      "status": "PASS_LIMITED"
+    }
+  },
+  "branch_sdv": {
+    "mask": [
+      [
+        [
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.6,
+          0.6,
+          0.6
+        ]
+      ],
+      [
+        [
+          0.6,
+          0.35,
+          0.6
+        ],
+        [
+          0.6,
+          0.6,
+          0.6
+        ]
+      ]
+    ],
+    "report": {
+      "accepted_guide_ids": [
+        "g0",
+        "g1",
+        "g2"
+      ],
+      "admitted_metadata": [
+        {
+          "bins": 3,
+          "branch": "branch_sdv",
+          "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "dtype": "<f8",
+          "frames": 2,
+          "grid_id": "fixture-grid",
+          "guide_id": "g0",
+          "mask_extraction_mode": "projected_real",
+          "mask_sha256": "c25196e5a916f9b00cef532b7466fb90389815ffeab878ff31210d8f5b4f27d7",
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model_config_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "model_id": "m0",
+          "source_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "target_scope": "instrumental_full"
+        },
+        {
+          "bins": 3,
+          "branch": "branch_sdv",
+          "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "dtype": "<f8",
+          "frames": 2,
+          "grid_id": "fixture-grid",
+          "guide_id": "g1",
+          "mask_extraction_mode": "projected_real",
+          "mask_sha256": "0b0ac78e8ef86eed73bd3d90e603fc15eec95c2ef0bc121d0341a1af272c0ad8",
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model_config_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "model_id": "m1",
+          "source_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "target_scope": "instrumental_full"
+        },
+        {
+          "bins": 3,
+          "branch": "branch_sdv",
+          "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "channels": [
+            "L",
+            "R"
+          ],
+          "dtype": "<f8",
+          "frames": 2,
+          "grid_id": "fixture-grid",
+          "guide_id": "g2",
+          "mask_extraction_mode": "projected_real",
+          "mask_sha256": "fdd0b5cb3f1457dc58fc730c1d51f9bd56883ad0d20717b021ccb7f39bcb3e43",
+          "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model_config_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "model_id": "m2",
+          "source_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "target_scope": "instrumental_full"
+        }
+      ],
+      "context": {
+        "bins": 3,
+        "branch": "branch_sdv",
+        "branch_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "channels": [
+          "L",
+          "R"
+        ],
+        "dtype": "<f8",
+        "frames": 2,
+        "grid_id": "fixture-grid",
+        "mask_extraction_mode": "projected_real",
+        "mix_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "target_scope": "instrumental_full"
+      },
+      "decisions": [
+        {
+          "guide_id": "g0",
+          "index": 0,
+          "reasons": [],
+          "status": "ADMITTED"
+        },
+        {
+          "guide_id": "g1",
+          "index": 1,
+          "reasons": [],
+          "status": "ADMITTED"
+        },
+        {
+          "guide_id": "g2",
+          "index": 2,
+          "reasons": [],
+          "status": "ADMITTED"
+        }
+      ],
+      "k_admitted": 3,
+      "k_received": 3,
+      "k_rejected": 0,
+      "k_validated": 3,
+      "k_withheld": 0,
+      "policy": "synthetic_strict_batch",
+      "provenance_scope": "synthetic_declared_not_authenticated",
+      "reason": null,
+      "status": "PASS_LIMITED"
+    }
+  }
+}

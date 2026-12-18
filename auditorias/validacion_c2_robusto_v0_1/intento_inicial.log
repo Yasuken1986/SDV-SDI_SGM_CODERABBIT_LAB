@@ -1,0 +1,65 @@
+test_incompatibilidades_metadatos (test_adaptador_mascaras.AdaptadorTest.test_incompatibilidades_metadatos) ... ok
+test_independencia_lr_y_no_mutacion (test_adaptador_mascaras.AdaptadorTest.test_independencia_lr_y_no_mutacion) ... ok
+test_independencia_ramas (test_adaptador_mascaras.AdaptadorTest.test_independencia_ramas) ... ok
+test_k_insuficiente_y_duplicados (test_adaptador_mascaras.AdaptadorTest.test_k_insuficiente_y_duplicados) ... ok
+test_llama_al_nucleo_y_no_lo_llama_con_rechazos (test_adaptador_mascaras.AdaptadorTest.test_llama_al_nucleo_y_no_lo_llama_con_rechazos) ... ok
+test_no_reduce_k_automaticamente_si_sobran_guias_validas (test_adaptador_mascaras.AdaptadorTest.test_no_reduce_k_automaticamente_si_sobran_guias_validas) ... ok
+test_rechaza_contexto_invalido_y_guia_incompleta (test_adaptador_mascaras.AdaptadorTest.test_rechaza_contexto_invalido_y_guia_incompleta) ... ok
+test_rechaza_forma_dtype_y_datos_no_finitos_o_rango (test_adaptador_mascaras.AdaptadorTest.test_rechaza_forma_dtype_y_datos_no_finitos_o_rango) ... ok
+test_reproducibilidad (test_adaptador_mascaras.AdaptadorTest.test_reproducibilidad) ... ok
+test_sdi_magnitude_valido (test_adaptador_mascaras.AdaptadorTest.test_sdi_magnitude_valido) ... ok
+test_sdv_projected_valido (test_adaptador_mascaras.AdaptadorTest.test_sdv_projected_valido) ... ok
+test_cardinalidad_y_convencion_par_impar (test_consenso_robusto.ConsensoRobustoTest.test_cardinalidad_y_convencion_par_impar) ... ok
+test_denominador_finito_en_el_limite (test_consenso_robusto.ConsensoRobustoTest.test_denominador_finito_en_el_limite) ... ok
+test_entrada_y_parametros_invalidos (test_consenso_robusto.ConsensoRobustoTest.test_entrada_y_parametros_invalidos) ... ok
+test_huber_mad_cero_residuos_y_convergencia (test_consenso_robusto.ConsensoRobustoTest.test_huber_mad_cero_residuos_y_convergencia) ... ok
+test_huber_sin_convergencia_no_es_exito_iterativo (test_consenso_robusto.ConsensoRobustoTest.test_huber_sin_convergencia_no_es_exito_iterativo) ... ok
+test_identidad_para_los_cinco_estimadores (test_consenso_robusto.ConsensoRobustoTest.test_identidad_para_los_cinco_estimadores) ... ok
+test_intermedio_invalido_real_y_ultimo_iterado_inyectado (test_consenso_robusto.ConsensoRobustoTest.test_intermedio_invalido_real_y_ultimo_iterado_inyectado) ... ok
+test_miembro_discrepante_y_mayoria_degradada (test_consenso_robusto.ConsensoRobustoTest.test_miembro_discrepante_y_mayoria_degradada) ... ok
+test_permutacion_ambos_sentidos_lr_y_coordinador (test_consenso_robusto.ConsensoRobustoTest.test_permutacion_ambos_sentidos_lr_y_coordinador) ... ok
+test_recorte_y_winsorizacion_frente_a_c1 (test_consenso_robusto.ConsensoRobustoTest.test_recorte_y_winsorizacion_frente_a_c1) ... ok
+test_salida_invalida_no_se_publica (test_consenso_robusto.ConsensoRobustoTest.test_salida_invalida_no_se_publica) ... ok
+test_tukey_converge_y_peso_cero_individual (test_consenso_robusto.ConsensoRobustoTest.test_tukey_converge_y_peso_cero_individual) ... FAIL
+test_tukey_empate_bloqueado (test_consenso_robusto.ConsensoRobustoTest.test_tukey_empate_bloqueado) ... ok
+test_tukey_fallback_todos_los_pesos_cero (test_consenso_robusto.ConsensoRobustoTest.test_tukey_fallback_todos_los_pesos_cero) ... ok
+test_canales_o_metadatos_invalidos (test_coordinador_mix.CoordinadorTest.test_canales_o_metadatos_invalidos) ... ok
+test_configuraciones_distintas (test_coordinador_mix.CoordinadorTest.test_configuraciones_distintas) ... ok
+test_frecuencia_distinta (test_coordinador_mix.CoordinadorTest.test_frecuencia_distinta) ... ok
+test_hash_distinto (test_coordinador_mix.CoordinadorTest.test_hash_distinto) ... ok
+test_independencia_y_entradas_inalteradas (test_coordinador_mix.CoordinadorTest.test_independencia_y_entradas_inalteradas) ... ok
+test_mascara_ausente_en_resultado_valido (test_coordinador_mix.CoordinadorTest.test_mascara_ausente_en_resultado_valido) ... ok
+test_mismo_mix (test_coordinador_mix.CoordinadorTest.test_mismo_mix) ... ok
+test_numero_de_muestras_distinto (test_coordinador_mix.CoordinadorTest.test_numero_de_muestras_distinto) ... ok
+test_rama_ausente (test_coordinador_mix.CoordinadorTest.test_rama_ausente) ... ok
+test_ramas_intercambiadas (test_coordinador_mix.CoordinadorTest.test_ramas_intercambiadas) ... ok
+test_reproducibilidad_y_campos_no_declarados (test_coordinador_mix.CoordinadorTest.test_reproducibilidad_y_campos_no_declarados) ... ok
+test_sdi_bloqueada (test_coordinador_mix.CoordinadorTest.test_sdi_bloqueada) ... ok
+test_sdv_bloqueada (test_coordinador_mix.CoordinadorTest.test_sdv_bloqueada) ... ok
+test_determinismo (test_mediana_mascaras.TestMedianaMascaras.test_determinismo) ... ok
+test_independencia_entre_ramas (test_mediana_mascaras.TestMedianaMascaras.test_independencia_entre_ramas) ... ok
+test_independencia_lr (test_mediana_mascaras.TestMedianaMascaras.test_independencia_lr) ... ok
+test_invariante_a_permutaciones_de_k (test_mediana_mascaras.TestMedianaMascaras.test_invariante_a_permutaciones_de_k) ... ok
+test_mediana_k3 (test_mediana_mascaras.TestMedianaMascaras.test_mediana_k3) ... ok
+test_mediana_k4_promedia_los_dos_centros (test_mediana_mascaras.TestMedianaMascaras.test_mediana_k4_promedia_los_dos_centros) ... ok
+test_mediana_k5 (test_mediana_mascaras.TestMedianaMascaras.test_mediana_k5) ... ok
+test_no_muta_ni_comparte_almacenamiento (test_mediana_mascaras.TestMedianaMascaras.test_no_muta_ni_comparte_almacenamiento) ... ok
+test_rechaza_datos_no_reales_o_enmascarados (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_datos_no_reales_o_enmascarados) ... ok
+test_rechaza_dimensiones_incompatibles (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_dimensiones_incompatibles) ... ok
+test_rechaza_k_insuficiente (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_k_insuficiente) ... ok
+test_rechaza_nan_e_inf (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_nan_e_inf) ... ok
+test_rechaza_valores_fuera_de_rango (test_mediana_mascaras.TestMedianaMascaras.test_rechaza_valores_fuera_de_rango) ... ok
+
+======================================================================
+FAIL: test_tukey_converge_y_peso_cero_individual (test_consenso_robusto.ConsensoRobustoTest.test_tukey_converge_y_peso_cero_individual)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c2-robusto-v0-1/experimentos/consenso_2/tests/test_consenso_robusto.py", line 97, in test_tukey_converge_y_peso_cero_individual
+    self.assertEqual(report["irls_counts"], {"converged": 12})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Counter({'converged': 11, 'non_converged_candidate': 1}) != {'converged': 12}
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.333s
+
+FAILED (failures=1)

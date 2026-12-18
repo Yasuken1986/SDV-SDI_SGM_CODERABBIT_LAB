@@ -1,0 +1,178 @@
+{
+  "base": "70565b5c56bcd904e5f1aa055aa8cacf1de43d42",
+  "inputs_manifest": "SHA256SUMS",
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "platform": "Linux x86_64 glibc 2.43",
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0",
+    "libsndfile": "1.2.2"
+  },
+  "executions": [
+    {
+      "kind": "initial",
+      "log": "intento_inicial.log",
+      "exit_code": 1,
+      "runner_tests": 7,
+      "errors": 2,
+      "errors_in_same_case": "test_c1_both_variants_match_native_and_repeat"
+    },
+    {
+      "kind": "intermediate",
+      "log": "ejecucion_intermedia.log",
+      "exit_code": 0,
+      "cases": [
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_and_c6_keep_native_irls_diagnostics",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_mask_bridge_and_declared_mix",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c3_operational_dispatch_and_independence",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c4_operational_dispatch_and_independence",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c5_intermediate_only",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c6_mask_bridge_grid_and_partial_output",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_unknown_selection_non_synthetic_and_existing_output",
+          "status": "PASS"
+        }
+      ],
+      "counts": {
+        "PASS": 8,
+        "PASS_LIMITED": 0,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_EXECUTED": 0
+      }
+    },
+    {
+      "kind": "final_integration",
+      "log": "ejecucion_integracion.log",
+      "exit_code": 0,
+      "cases": [
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_and_c6_keep_native_irls_diagnostics",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_mask_bridge_and_declared_mix",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c3_operational_dispatch_and_independence",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c4_operational_dispatch_and_independence",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c5_intermediate_only",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c6_mask_bridge_grid_and_partial_output",
+          "status": "PASS"
+        },
+        {
+          "case": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_unknown_selection_non_synthetic_and_existing_output",
+          "status": "PASS"
+        }
+      ],
+      "counts": {
+        "PASS": 8,
+        "PASS_LIMITED": 0,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_EXECUTED": 0
+      }
+    },
+    {
+      "kind": "focused_regression",
+      "log": "ejecucion_regresion.log",
+      "exit_code": 0,
+      "cases": [
+        {
+          "case": "test_integracion_unificada.C1UnifiedTests.test_selects_avg_wave",
+          "status": "PASS"
+        },
+        {
+          "case": "test_integracion_unificada.C1UnifiedTests.test_selects_projected_real",
+          "status": "PASS"
+        },
+        {
+          "case": "test_integracion_unificada.C1UnifiedTests.test_local_failure_before_and_after_dispatch",
+          "status": "PASS"
+        },
+        {
+          "case": "test_consenso_robusto.ReporteCorrectivoTest.test_compatibilidad_admision_configuracion_y_coordinador",
+          "status": "PASS"
+        },
+        {
+          "case": "test_consenso_robusto.ReporteCorrectivoTest.test_metodo_o_configuracion_rechazados_no_clasifican",
+          "status": "PASS"
+        }
+      ],
+      "counts": {
+        "PASS": 5,
+        "PASS_LIMITED": 0,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_EXECUTED": 0
+      }
+    }
+  ],
+  "integration_methods": {
+    "c1": {
+      "selection_status": "PASS_LIMITED",
+      "export_status": "PASS_LIMITED"
+    },
+    "c2": {
+      "selection_status": "PASS_LIMITED",
+      "export_status": "PASS_LIMITED"
+    },
+    "c3": {
+      "selection_status": "PASS_LIMITED",
+      "export_status": "PASS_LIMITED"
+    },
+    "c4": {
+      "selection_status": "PASS_LIMITED",
+      "export_status": "PASS_LIMITED"
+    },
+    "c5": {
+      "selection_status": "PASS_LIMITED",
+      "export_status": "BLOCKED"
+    },
+    "c6": {
+      "selection_status": "PASS_LIMITED",
+      "export_status": "PASS_LIMITED"
+    }
+  },
+  "real_audio": "NOT_EXECUTED",
+  "models": "NOT_EXECUTED",
+  "MVSEP": "NOT_EXECUTED",
+  "C7": "NOT_EXECUTED"
+}

@@ -1,0 +1,6 @@
+original: relative_stft_L=3.20708522e-16 relative_stft_R=3.20130241e-16 coverage_min=1.25
+constant: relative_stft_L=3.56352525e-16 relative_stft_R=3.6156458e-16 coverage_min=1.25
+variable: relative_stft_L=0.0991643877 relative_stft_R=0.0935708926 coverage_min=1.25
+adaptive_motor_sdv: relative_stft_L=0.0894142031 relative_stft_R=0.166392222
+PASS: roundtrip, WOLA independiente, reanálisis, L/R y repetición exacta; C7 NOT_EXECUTED
+Resultados: auditorias/validacion_c3_operativo/d08_consistency/resultados.json

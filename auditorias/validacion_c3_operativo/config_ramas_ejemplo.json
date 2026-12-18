@@ -1,0 +1,87 @@
+{
+  "branch_sdv": {
+    "fusion_domain": "mask_stft",
+    "adaptive_mode": "subband_soft_gating",
+    "mask_extraction_mode": "projected_real",
+    "projected_epsilon_power": 1e-10,
+    "band_scheme": "custom_hz_edges",
+    "band_edges_hz": [
+      0,
+      500,
+      22050
+    ],
+    "vocal_band_hz": [
+      100,
+      6000
+    ],
+    "energy_floors_and_scales": {
+      "mix_energy_floor": 1e-08,
+      "proj_excess_scale": 1,
+      "decay_slope_scale": 1,
+      "rel_span_scale": 1
+    },
+    "transient_params": {
+      "hpss_time_kernel": 3,
+      "hpss_freq_kernel": 3,
+      "hpss_gamma": 2,
+      "flux_scale": 1,
+      "flux_mix_weight": 0.5,
+      "vad_attack_ms": 2,
+      "vad_release_ms": 6
+    },
+    "gating_params": {
+      "softmax_temperature": 1,
+      "alpha_reg": 1,
+      "alpha_pen": 1,
+      "band_smooth_radius": 0,
+      "temporal_ema": 0
+    },
+    "safety_fallback": {
+      "den_eps": 1e-12,
+      "sum_tol": 1e-08
+    },
+    "tau_config": 1e-12,
+    "complementarity_ref": "sdv-pair.json"
+  },
+  "branch_sdi": {
+    "fusion_domain": "mask_stft",
+    "adaptive_mode": "subband_soft_gating",
+    "mask_extraction_mode": "projected_real",
+    "projected_epsilon_power": 1e-10,
+    "band_scheme": "custom_hz_edges",
+    "band_edges_hz": [
+      0,
+      500,
+      22050
+    ],
+    "vocal_band_hz": [
+      100,
+      6000
+    ],
+    "energy_floors_and_scales": {
+      "mix_energy_floor": 1e-08,
+      "proj_excess_scale": 1,
+      "sil_ratio_scale": 1
+    },
+    "transient_params": {
+      "hpss_time_kernel": 3,
+      "hpss_freq_kernel": 3,
+      "hpss_gamma": 2,
+      "flux_scale": 1,
+      "flux_mix_weight": 0.5
+    },
+    "gating_params": {
+      "softmax_temperature": 1,
+      "alpha_reg": 1,
+      "alpha_pen": 1,
+      "band_smooth_radius": 0,
+      "temporal_ema": 0
+    },
+    "safety_fallback": {
+      "den_eps": 1e-12,
+      "sum_tol": 1e-08
+    },
+    "tau_config": 1e-12,
+    "complementarity_ref": "sdi-pair.json"
+  }
+}

@@ -1,0 +1,46 @@
+test_c1_both_variants_match_native_and_repeat (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat) ... 
+  test_c1_both_variants_match_native_and_repeat (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat) (variant='avg_wave') ... ERROR
+  test_c1_both_variants_match_native_and_repeat (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat) (variant='projected_real') ... ERROR
+test_c2_mask_bridge_and_declared_mix (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_mask_bridge_and_declared_mix) ... ok
+test_c3_operational_dispatch_and_independence (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c3_operational_dispatch_and_independence) ... ok
+test_c4_operational_dispatch_and_independence (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c4_operational_dispatch_and_independence) ... ok
+test_c5_intermediate_only (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c5_intermediate_only) ... ok
+test_c6_mask_bridge_grid_and_partial_output (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c6_mask_bridge_grid_and_partial_output) ... ok
+test_unknown_selection_non_synthetic_and_existing_output (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_unknown_selection_non_synthetic_and_existing_output) ... ok
+
+======================================================================
+ERROR: test_c1_both_variants_match_native_and_repeat (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat) (variant='avg_wave')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/experimentos/integracion_c1_c6/tests/test_consensos.py", line 82, in test_c1_both_variants_match_native_and_repeat
+    with patch.object(historico, "ROOT", self.root):
+         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1510, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1480, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'fixtures_historicos_c1' from '/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/auditorias/validacion_c1/sintetico.py'> does not have the attribute 'ROOT'
+
+======================================================================
+ERROR: test_c1_both_variants_match_native_and_repeat (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c1_both_variants_match_native_and_repeat) (variant='projected_real')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/experimentos/integracion_c1_c6/tests/test_consensos.py", line 82, in test_c1_both_variants_match_native_and_repeat
+    with patch.object(historico, "ROOT", self.root):
+         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1510, in __enter__
+    original, local = self.get_original()
+                      ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1480, in get_original
+    raise AttributeError(
+        "%s does not have the attribute %r" % (target, name)
+    )
+AttributeError: <module 'fixtures_historicos_c1' from '/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/auditorias/validacion_c1/sintetico.py'> does not have the attribute 'ROOT'
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.828s
+
+FAILED (errors=2)

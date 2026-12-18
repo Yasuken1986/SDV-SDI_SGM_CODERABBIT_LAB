@@ -1,0 +1,759 @@
+{
+  "C7": "NOT_EXECUTED",
+  "alignment_limitation": "La comprobación de status, hashes, same_sample_index y registros de evidencia verifica coherencia documental y vinculación de archivos. No constituye por sí sola una medición acústica independiente que demuestre alineación temporal real.",
+  "alignment_ncc_diagnostic": {
+    "reason": "not_in_increment",
+    "value": null
+  },
+  "branches": {
+    "sdi": {
+      "admitted": [
+        {
+          "alignment": {
+            "evidence_ref": "sdi0-alignment.json",
+            "status": "VERIFIED"
+          },
+          "bits": 32,
+          "channels": 2,
+          "domain_origin": "waveform",
+          "family": "synthetic",
+          "file_path": "sdi0.wav",
+          "format": "WAV",
+          "id": "sdi0",
+          "lineage": {
+            "kind": "direct",
+            "parent_ids": [],
+            "source_ids": [
+              "sdi0"
+            ]
+          },
+          "model_name": "sdi0",
+          "num_samples": 4096,
+          "origin": {
+            "run_id": "sdi0",
+            "source_ref": "sdi0-origin.json"
+          },
+          "representation": "waveform",
+          "role": "vocal",
+          "sample_rate": 44100,
+          "session_id": "synthetic-session",
+          "sha256": "e1141c99a8e9eeb3ca69ef8aa8709f84b00f9493ff93b6115c6590be4e0486d3",
+          "source_mix_sha256": "30a97303de7d60702718e03be038e1ecf5f362aea86e6785894b67ad7481e349",
+          "subtype": "FLOAT",
+          "target_scope": "full_vocal_with_reverb",
+          "transformations": []
+        },
+        {
+          "alignment": {
+            "evidence_ref": "sdi1-alignment.json",
+            "status": "VERIFIED"
+          },
+          "bits": 32,
+          "channels": 2,
+          "domain_origin": "waveform",
+          "family": "synthetic",
+          "file_path": "sdi1.wav",
+          "format": "WAV",
+          "id": "sdi1",
+          "lineage": {
+            "kind": "direct",
+            "parent_ids": [],
+            "source_ids": [
+              "sdi1"
+            ]
+          },
+          "model_name": "sdi1",
+          "num_samples": 4096,
+          "origin": {
+            "run_id": "sdi1",
+            "source_ref": "sdi1-origin.json"
+          },
+          "representation": "waveform",
+          "role": "vocal",
+          "sample_rate": 44100,
+          "session_id": "synthetic-session",
+          "sha256": "24f07069aeba2a5db0c3e9b67103e60c52a7607369d20c38076ef0104260db44",
+          "source_mix_sha256": "30a97303de7d60702718e03be038e1ecf5f362aea86e6785894b67ad7481e349",
+          "subtype": "FLOAT",
+          "target_scope": "full_vocal_with_reverb",
+          "transformations": []
+        }
+      ],
+      "config": {
+        "adaptive_mode": "subband_soft_gating",
+        "band_edges_hz": [
+          0.0,
+          500.0,
+          22050.0
+        ],
+        "band_scheme": "custom_hz_edges",
+        "complementarity_ref": "sdi-pair.json",
+        "energy_floors_and_scales": {
+          "mix_energy_floor": 1e-08,
+          "proj_excess_scale": 1.0,
+          "sil_ratio_scale": 1.0
+        },
+        "fusion_domain": "mask_stft",
+        "gating_params": {
+          "alpha_pen": 1.0,
+          "alpha_reg": 1.0,
+          "band_smooth_radius": 0,
+          "softmax_temperature": 1.0,
+          "temporal_ema": 0.0
+        },
+        "mask_extraction_mode": "projected_real",
+        "penalty_convex_weights": {},
+        "projected_epsilon_power": 1e-10,
+        "safety_fallback": {
+          "den_eps": 1e-12,
+          "sum_tol": 1e-08
+        },
+        "stereo_gating_mode": "independent_lr_gating",
+        "tau_config": 1e-12,
+        "transient_params": {
+          "flux_mix_weight": 0.5,
+          "flux_scale": 1.0,
+          "hpss_freq_kernel": 3,
+          "hpss_gamma": 2.0,
+          "hpss_time_kernel": 3
+        },
+        "vocal_band_hz": [
+          100.0,
+          6000.0
+        ]
+      },
+      "diagnostics": {
+        "effective_weight_fallbacks": {
+          "admitted_ids": [
+            "sdi0",
+            "sdi1"
+          ],
+          "band_events": 0,
+          "branch": "sdi",
+          "config_sha256": "c60da817ac075568dd7b5cb29e6bc3c1f57c99890611f305384d6cdfca054c7b",
+          "coordinate_base": 0,
+          "events": [],
+          "unique_replaced_bins": 0,
+          "vectors": []
+        },
+        "min_ola_denominator": 1.25,
+        "roundtrip_limit_lr": [
+          1e-12,
+          1e-12
+        ],
+        "roundtrip_max_error_lr": [
+          1.1102230246251565e-16,
+          1.1102230246251565e-16
+        ],
+        "roundtrip_rms_error_lr": [
+          3.127376613803046e-17,
+          2.4219966189486183e-17
+        ],
+        "weights_and_fallbacks": {
+          "L": {
+            "adaptive_fallback_to_prior": 0,
+            "dominant_weight_changes_per_second_by_band": [
+              0.0,
+              0.0
+            ],
+            "fallbacks_by_stage_band": {},
+            "mean_entropy_by_band": [
+              1.0,
+              1.0
+            ],
+            "mean_temporal_l1_by_band": [
+              0.0,
+              0.0
+            ],
+            "mean_weight_by_model_band": [
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ]
+          },
+          "R": {
+            "adaptive_fallback_to_prior": 0,
+            "dominant_weight_changes_per_second_by_band": [
+              0.0,
+              0.0
+            ],
+            "fallbacks_by_stage_band": {},
+            "mean_entropy_by_band": [
+              1.0,
+              1.0
+            ],
+            "mean_temporal_l1_by_band": [
+              0.0,
+              0.0
+            ],
+            "mean_weight_by_model_band": [
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ]
+          }
+        }
+      },
+      "fft_bins_per_band": [
+        47,
+        2002
+      ],
+      "mask_epsilon": {
+        "mode": "projected_real",
+        "parameter": "projected_epsilon_power",
+        "stft_scaling": "unnormalized_forward",
+        "units": "squared_spectral_magnitude",
+        "value": 1e-10
+      },
+      "prior_by_model_band": {
+        "sdi0": [
+          0.5,
+          0.5
+        ],
+        "sdi1": [
+          0.5,
+          0.5
+        ]
+      },
+      "rejected": [],
+      "rejected_unaligned_inputs": [],
+      "role": "vocal",
+      "warnings": [
+        "Sin perfiles ni penalizaciones: no hay adaptación por rasgos."
+      ]
+    },
+    "sdv": {
+      "admitted": [
+        {
+          "alignment": {
+            "evidence_ref": "sdv0-alignment.json",
+            "status": "VERIFIED"
+          },
+          "bits": 32,
+          "channels": 2,
+          "domain_origin": "waveform",
+          "family": "synthetic",
+          "file_path": "sdv0.wav",
+          "format": "WAV",
+          "id": "sdv0",
+          "lineage": {
+            "kind": "direct",
+            "parent_ids": [],
+            "source_ids": [
+              "sdv0"
+            ]
+          },
+          "model_name": "sdv0",
+          "num_samples": 4096,
+          "origin": {
+            "run_id": "sdv0",
+            "source_ref": "sdv0-origin.json"
+          },
+          "representation": "waveform",
+          "role": "instrumental",
+          "sample_rate": 44100,
+          "session_id": "synthetic-session",
+          "sha256": "2078d9db2c2b0fdc4f691ac200c17ec53dcc8d7e53a3f95cb1d188301c5b6df2",
+          "source_mix_sha256": "30a97303de7d60702718e03be038e1ecf5f362aea86e6785894b67ad7481e349",
+          "subtype": "FLOAT",
+          "target_scope": "instrumental_full",
+          "transformations": []
+        },
+        {
+          "alignment": {
+            "evidence_ref": "sdv1-alignment.json",
+            "status": "VERIFIED"
+          },
+          "bits": 32,
+          "channels": 2,
+          "domain_origin": "waveform",
+          "family": "synthetic",
+          "file_path": "sdv1.wav",
+          "format": "WAV",
+          "id": "sdv1",
+          "lineage": {
+            "kind": "direct",
+            "parent_ids": [],
+            "source_ids": [
+              "sdv1"
+            ]
+          },
+          "model_name": "sdv1",
+          "num_samples": 4096,
+          "origin": {
+            "run_id": "sdv1",
+            "source_ref": "sdv1-origin.json"
+          },
+          "representation": "waveform",
+          "role": "instrumental",
+          "sample_rate": 44100,
+          "session_id": "synthetic-session",
+          "sha256": "99ad833619254b286c1d0ca076d9da6e4b09033b49dd4a7d0cd8e3ffc7ecc16b",
+          "source_mix_sha256": "30a97303de7d60702718e03be038e1ecf5f362aea86e6785894b67ad7481e349",
+          "subtype": "FLOAT",
+          "target_scope": "instrumental_full",
+          "transformations": []
+        },
+        {
+          "alignment": {
+            "evidence_ref": "sdv2-alignment.json",
+            "status": "VERIFIED"
+          },
+          "bits": 32,
+          "channels": 2,
+          "domain_origin": "waveform",
+          "family": "synthetic",
+          "file_path": "sdv2.wav",
+          "format": "WAV",
+          "id": "sdv2",
+          "lineage": {
+            "kind": "direct",
+            "parent_ids": [],
+            "source_ids": [
+              "sdv2"
+            ]
+          },
+          "model_name": "sdv2",
+          "num_samples": 4096,
+          "origin": {
+            "run_id": "sdv2",
+            "source_ref": "sdv2-origin.json"
+          },
+          "representation": "waveform",
+          "role": "instrumental",
+          "sample_rate": 44100,
+          "session_id": "synthetic-session",
+          "sha256": "59e8a3cf56ef6931fcb462cf47c6e47e8439e25f2d35e6afb29e8afd18e597bf",
+          "source_mix_sha256": "30a97303de7d60702718e03be038e1ecf5f362aea86e6785894b67ad7481e349",
+          "subtype": "FLOAT",
+          "target_scope": "instrumental_full",
+          "transformations": []
+        }
+      ],
+      "config": {
+        "adaptive_mode": "subband_soft_gating",
+        "band_edges_hz": [
+          0.0,
+          500.0,
+          22050.0
+        ],
+        "band_scheme": "custom_hz_edges",
+        "complementarity_ref": "sdv-pair.json",
+        "energy_floors_and_scales": {
+          "decay_slope_scale": 1.0,
+          "mix_energy_floor": 1e-08,
+          "proj_excess_scale": 1.0,
+          "rel_span_scale": 1.0
+        },
+        "fusion_domain": "mask_stft",
+        "gating_params": {
+          "alpha_pen": 1.0,
+          "alpha_reg": 1.0,
+          "band_smooth_radius": 0,
+          "softmax_temperature": 1.0,
+          "temporal_ema": 0.0
+        },
+        "mask_extraction_mode": "projected_real",
+        "penalty_convex_weights": {},
+        "projected_epsilon_power": 1e-10,
+        "safety_fallback": {
+          "den_eps": 1e-12,
+          "sum_tol": 1e-08
+        },
+        "stereo_gating_mode": "independent_lr_gating",
+        "tau_config": 1e-12,
+        "transient_params": {
+          "flux_mix_weight": 0.5,
+          "flux_scale": 1.0,
+          "hpss_freq_kernel": 3,
+          "hpss_gamma": 2.0,
+          "hpss_time_kernel": 3,
+          "vad_attack_ms": 2.0,
+          "vad_release_ms": 6.0
+        },
+        "vocal_band_hz": [
+          100.0,
+          6000.0
+        ]
+      },
+      "diagnostics": {
+        "effective_weight_fallbacks": {
+          "admitted_ids": [
+            "sdv0",
+            "sdv1",
+            "sdv2"
+          ],
+          "band_events": 0,
+          "branch": "sdv",
+          "config_sha256": "0e31df08ec179cdc7c6b62a99afa023643c1bb6d69cb136f43e0680ae785a435",
+          "coordinate_base": 0,
+          "events": [],
+          "unique_replaced_bins": 0,
+          "vectors": []
+        },
+        "min_ola_denominator": 1.25,
+        "roundtrip_limit_lr": [
+          1e-12,
+          1e-12
+        ],
+        "roundtrip_max_error_lr": [
+          1.1102230246251565e-16,
+          1.1102230246251565e-16
+        ],
+        "roundtrip_rms_error_lr": [
+          3.127376613803046e-17,
+          2.4219966189486183e-17
+        ],
+        "weights_and_fallbacks": {
+          "L": {
+            "adaptive_fallback_to_prior": 0,
+            "dominant_weight_changes_per_second_by_band": [
+              0.0,
+              0.0
+            ],
+            "fallbacks_by_stage_band": {},
+            "mean_entropy_by_band": [
+              0.9999999999999999,
+              0.9999999999999999
+            ],
+            "mean_temporal_l1_by_band": [
+              0.0,
+              0.0
+            ],
+            "mean_weight_by_model_band": [
+              [
+                0.3333333333333333,
+                0.3333333333333333
+              ],
+              [
+                0.3333333333333333,
+                0.3333333333333333
+              ],
+              [
+                0.3333333333333333,
+                0.3333333333333333
+              ]
+            ]
+          },
+          "R": {
+            "adaptive_fallback_to_prior": 0,
+            "dominant_weight_changes_per_second_by_band": [
+              0.0,
+              0.0
+            ],
+            "fallbacks_by_stage_band": {},
+            "mean_entropy_by_band": [
+              0.9999999999999999,
+              0.9999999999999999
+            ],
+            "mean_temporal_l1_by_band": [
+              0.0,
+              0.0
+            ],
+            "mean_weight_by_model_band": [
+              [
+                0.3333333333333333,
+                0.3333333333333333
+              ],
+              [
+                0.3333333333333333,
+                0.3333333333333333
+              ],
+              [
+                0.3333333333333333,
+                0.3333333333333333
+              ]
+            ]
+          }
+        }
+      },
+      "fft_bins_per_band": [
+        47,
+        2002
+      ],
+      "mask_epsilon": {
+        "mode": "projected_real",
+        "parameter": "projected_epsilon_power",
+        "stft_scaling": "unnormalized_forward",
+        "units": "squared_spectral_magnitude",
+        "value": 1e-10
+      },
+      "prior_by_model_band": {
+        "sdv0": [
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "sdv1": [
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "sdv2": [
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      "rejected": [],
+      "rejected_unaligned_inputs": [],
+      "role": "instrumental",
+      "warnings": [
+        "Sin perfiles ni penalizaciones: no hay adaptación por rasgos."
+      ]
+    }
+  },
+  "config_sha256": "d7914ff6e7fe10651165b56614ca6b0d9c29ee771c1b326906bb4d04400d2d30",
+  "dependencies": {
+    "libsndfile": "1.2.2",
+    "numpy": "2.5.5",
+    "python": "3.14.4",
+    "soundfile": "0.14.0"
+  },
+  "dsp": {
+    "blocks": 32,
+    "center_padding": "zero",
+    "fft_scaling": "unnormalized_forward",
+    "hop_length": 1024,
+    "hpss_halo_padding": "nearest_frame_at_track_edges",
+    "n_fft": 4096,
+    "window": "hann_periodic"
+  },
+  "experimental_validation": "NOT_EXECUTED",
+  "input_and_evidence_sha256": {
+    "/tmp/tmp_kxpvjzu/mix.wav": "30a97303de7d60702718e03be038e1ecf5f362aea86e6785894b67ad7481e349",
+    "/tmp/tmp_kxpvjzu/sdi-pair.json": "7a165cf11a839e5ee4c575c3beee224b98e1149ad244d204ab70f46ec4747a2a",
+    "/tmp/tmp_kxpvjzu/sdi0-alignment.json": "262bed1e99e4a4e7ba7dc402591eed93d8cd15d5cf59c16a8d8c4084a5a8a7ca",
+    "/tmp/tmp_kxpvjzu/sdi0-origin.json": "4ac1b76fffc8217ac7e00aa5cc2c576baaaffba0599a5876be45c82397221f8f",
+    "/tmp/tmp_kxpvjzu/sdi0.wav": "e1141c99a8e9eeb3ca69ef8aa8709f84b00f9493ff93b6115c6590be4e0486d3",
+    "/tmp/tmp_kxpvjzu/sdi1-alignment.json": "46fbfaef2fefa96390ee9c1b0fc1de94bf2ac2ab34f7180602bac107281c12dc",
+    "/tmp/tmp_kxpvjzu/sdi1-origin.json": "75d28b207bca622c2efcf291dc5511614af77671d2b341dfb14db24e9caadfe1",
+    "/tmp/tmp_kxpvjzu/sdi1.wav": "24f07069aeba2a5db0c3e9b67103e60c52a7607369d20c38076ef0104260db44",
+    "/tmp/tmp_kxpvjzu/sdv0-alignment.json": "1aac99fc0016e0bbca0b2d34a8a25a7eb0c8dd351c63d580bd77066cbb46bd50",
+    "/tmp/tmp_kxpvjzu/sdv0-origin.json": "0dac2670ca2be5e955bc77d5a42c1b3ef36bbaad5a273f3cd7e0628189f136c4",
+    "/tmp/tmp_kxpvjzu/sdv0.wav": "2078d9db2c2b0fdc4f691ac200c17ec53dcc8d7e53a3f95cb1d188301c5b6df2",
+    "/tmp/tmp_kxpvjzu/sdv1-alignment.json": "6dded0d373bc729421f3726fd60812535d4f4f86739077ad8cb948486031fa57",
+    "/tmp/tmp_kxpvjzu/sdv1-origin.json": "3f864eb1ffa2c8ecc5c081ff26306e3b8e59bacd9fbbd8496c315bb493021515",
+    "/tmp/tmp_kxpvjzu/sdv1.wav": "99ad833619254b286c1d0ca076d9da6e4b09033b49dd4a7d0cd8e3ffc7ecc16b",
+    "/tmp/tmp_kxpvjzu/sdv2-alignment.json": "5ba7febfc276c8b3b28704bfb071fac8515f1141c6482e2e1b90280449bf8a40",
+    "/tmp/tmp_kxpvjzu/sdv2-origin.json": "eb0c58dcde3e01d9191d50f172b2ea9cfe6c1bc0e268fdb0960ec7bae4a76924",
+    "/tmp/tmp_kxpvjzu/sdv2.wav": "59e8a3cf56ef6931fcb462cf47c6e47e8439e25f2d35e6afb29e8afd18e597bf",
+    "/tmp/tmp_kxpvjzu/static.json": "0e69add45626744c64026524a92eec98918166a06daebd8e40ea918567f1c14f"
+  },
+  "interpretation": "Pesos y riesgos heurísticos no validan calidad perceptual.",
+  "investigation": 3,
+  "manifest_sha256": "0e69add45626744c64026524a92eec98918166a06daebd8e40ea918567f1c14f",
+  "metric_definitions": {
+    "adaptive_fallback_to_prior": [
+      "gating",
+      "events",
+      ">=0",
+      null
+    ],
+    "alignment_ncc_diagnostic": [
+      "admission",
+      "dimensionless",
+      "[-1,1]",
+      null
+    ],
+    "band_events": [
+      "gating",
+      "events",
+      ">=0",
+      null
+    ],
+    "columns": [
+      "stage",
+      "unit",
+      "range",
+      "denominator"
+    ],
+    "correlation_lr.*.peak_lr": [
+      "export",
+      "amplitude",
+      ">=0",
+      null
+    ],
+    "correlation_lr.*.value": [
+      "export",
+      "dimensionless",
+      "[-1,1]",
+      "sqrt(E_L)*sqrt(E_R)"
+    ],
+    "den_eps": {
+      "gating": "piso adimensional del denominador; no tolerancia de suma",
+      "hpss": "piso aditivo en escala magnitud espectral elevada a gamma"
+    },
+    "dominant_weight_changes_per_second_by_band": [
+      "band_smoothed",
+      "changes/s",
+      "[0,(T-1)/(T*hop/SR)]",
+      "T*hop/SR"
+    ],
+    "eligibility": "Solo entradas admitidas. Indicadores o pesos inválidos activan prior; el vector efectivo se registra tras interpolar y sustituir. T=1 sin cambios da cero válido; NCC no se calcula.",
+    "fallbacks_by_stage_band": [
+      "gating",
+      "events",
+      ">=0",
+      null
+    ],
+    "mean_entropy_by_band": [
+      "band_smoothed",
+      "dimensionless",
+      "[0,1]",
+      "T*log(K)"
+    ],
+    "mean_temporal_l1_by_band": [
+      "band_smoothed",
+      "dimensionless",
+      "[0,2]",
+      "T"
+    ],
+    "mean_weight_by_model_band": [
+      "band_smoothed",
+      "dimensionless",
+      "[0,1]",
+      "T"
+    ],
+    "min_ola_denominator": [
+      "reconstruction",
+      "window_weight",
+      ">0",
+      null
+    ],
+    "residual.peak_lr": [
+      "export",
+      "amplitude",
+      ">=0",
+      null
+    ],
+    "residual.rms_lr": [
+      "export",
+      "amplitude",
+      ">=0",
+      "N"
+    ],
+    "roundtrip_limit_lr": [
+      "reconstruction",
+      "amplitude",
+      ">0",
+      null
+    ],
+    "roundtrip_max_error_lr": [
+      "reconstruction",
+      "amplitude",
+      ">=0",
+      null
+    ],
+    "roundtrip_rms_error_lr": [
+      "reconstruction",
+      "amplitude",
+      ">=0",
+      "N"
+    ],
+    "symbols": {
+      "K": "estimaciones admitidas",
+      "N": "muestras por canal",
+      "T": "tramas medidas"
+    },
+    "tolerances": {
+      "config_rule": "perfiles y penalizaciones: suma finita positiva, abs(suma-1)<=tau_config",
+      "operational_rule": "sum_tol: abs(suma-1)<=sum_tol y pesos finitos en [0,1]",
+      "prior_rule": "abs(suma-1)<=min(sum_tol,1e-12); cada prior estrictamente positivo",
+      "tau_config_by_branch": {
+        "sdi": 1e-12,
+        "sdv": 1e-12
+      }
+    },
+    "undefined": "null para media sin tramas, entropía sin K>=2 o correlación con varianza cero; etapa suspendida sin métricas de ejecución.",
+    "unique_replaced_bins": [
+      "effective_after_fallback",
+      "bins",
+      ">=0",
+      null
+    ]
+  },
+  "metrics": {
+    "correlation_lr": {
+      "mix": {
+        "peak_lr": [
+          0.21997538208961487,
+          0.1599999964237213
+        ],
+        "reason": null,
+        "value": -3.389034700071676e-17
+      },
+      "sdi": {
+        "peak_lr": [
+          0.22032485902309418,
+          0.1617077887058258
+        ],
+        "reason": null,
+        "value": 0.0005608168090451627
+      },
+      "sdv": {
+        "peak_lr": [
+          0.09898892045021057,
+          0.07199999690055847
+        ],
+        "reason": null,
+        "value": 1.6879838555429655e-11
+      }
+    },
+    "residual": {
+      "peak_lr": [
+        0.09933839738368988,
+        0.0737372487783432
+      ],
+      "rms_lr": [
+        0.06650230675260196,
+        0.04816147761540335
+      ]
+    }
+  },
+  "mix_original": {
+    "bits": 32,
+    "channels": 2,
+    "file_path": "mix.wav",
+    "format": "WAV",
+    "num_samples": 4096,
+    "sample_rate": 44100,
+    "session_id": "synthetic-session",
+    "sha256": "30a97303de7d60702718e03be038e1ecf5f362aea86e6785894b67ad7481e349",
+    "subtype": "FLOAT"
+  },
+  "outputs": {
+    "sdi": {
+      "bits": 32,
+      "channels": 2,
+      "file_path": "SDI.wav",
+      "format": "WAV",
+      "num_samples": 4096,
+      "sample_rate": 44100,
+      "sha256": "53dd03a253d393a3c3c208b64b7f26e5345235816d20aea67eb72396f9c3f913",
+      "sha256_samples_f32le": "bcf7e14ccf93c2531f5d6e720e9cf3df2d1aeee2322016b93f4d870948ad68d0",
+      "subtype": "FLOAT"
+    },
+    "sdv": {
+      "bits": 32,
+      "channels": 2,
+      "file_path": "SDV.wav",
+      "format": "WAV",
+      "num_samples": 4096,
+      "sample_rate": 44100,
+      "sha256": "38de9dff42ca1705e99b3924d15411fb5ce2472a98c78529c1b64ec2c3bd015a",
+      "sha256_samples_f32le": "cc2901c607607a1ec8415ce05b8bbe4dfecbcca7efbe09bd77330d8baea3e771",
+      "subtype": "FLOAT"
+    }
+  },
+  "processing_status": "EXECUTED",
+  "status": "OUTPUTS_WRITTEN",
+  "version": "0.2.0-soft-gating"
+}

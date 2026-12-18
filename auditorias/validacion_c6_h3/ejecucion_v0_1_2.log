@@ -1,0 +1,69 @@
+
+$ PYTHONDONTWRITEBYTECODE=1 /tmp/c3-s08-venv/bin/python -m unittest -v experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests
+test_admits_three_or_four_global_guides (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_admits_three_or_four_global_guides) ...
+  test_admits_three_or_four_global_guides (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_admits_three_or_four_global_guides) (k=3) ... FAIL
+test_rejects_fewer_than_three_global_guides (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_rejects_fewer_than_three_global_guides) ... ok
+
+======================================================================
+FAIL: test_admits_three_or_four_global_guides (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_admits_three_or_four_global_guides) (k=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/experimentos/consenso_6/tests/test_h3.py", line 218, in test_admits_three_or_four_global_guides
+    np.testing.assert_array_equal(result[0], 0.5)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/tmp/c3-s08-venv/lib/python3.14/site-packages/numpy/testing/_private/utils.py", line 1128, in assert_array_equal
+    assert_array_compare(operator.__eq__, actual, desired, err_msg=err_msg,
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         verbose=verbose, header='Arrays are not equal',
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         strict=strict)
+                         ^^^^^^^^^^^^^^
+  File "/tmp/c3-s08-venv/lib/python3.14/site-packages/numpy/testing/_private/utils.py", line 988, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError:
+Arrays are not equal
+
+Mismatched elements: 2 / 2 (100%)
+Mismatch at indices:
+ [0, 0, 0]: 0.49999999999999994 (ACTUAL), 0.5 (DESIRED)
+ [1, 0, 0]: 0.49999999999999994 (ACTUAL), 0.5 (DESIRED)
+Max absolute difference among violations: 5.55111512e-17
+Max relative difference among violations: 1.11022302e-16
+ ACTUAL: array([[[0.5]],
+
+       [[0.5]]])
+ DESIRED: array(0.5)
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.097s
+
+FAILED (failures=1)
+
+$ PYTHONDONTWRITEBYTECODE=1 /tmp/c3-s08-venv/bin/python -m unittest -v experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests
+test_admits_three_or_four_global_guides (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_admits_three_or_four_global_guides) ... ok
+test_rejects_fewer_than_three_global_guides (experimentos.consenso_6.tests.test_h3.GlobalCardinalityTests.test_rejects_fewer_than_three_global_guides) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.094s
+
+OK
+
+$ PYTHONDONTWRITEBYTECODE=1 /tmp/c3-s08-venv/bin/python -m unittest -v experimentos.consenso_6.tests.test_h3.H3Tests
+test_huber_improves_objective_with_fixed_nonuniform_base (experimentos.consenso_6.tests.test_h3.H3Tests.test_huber_improves_objective_with_fixed_nonuniform_base) ... ok
+test_independent_branches_and_exact_reproducibility (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_branches_and_exact_reproducibility) ... ok
+test_independent_channels_and_inputs_not_mutated (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_channels_and_inputs_not_mutated) ... ok
+test_insufficient_and_nonfinite_denominator (experimentos.consenso_6.tests.test_h3.H3Tests.test_insufficient_and_nonfinite_denominator) ... ok
+test_iteration_limit_can_keep_improvement_without_convergence (experimentos.consenso_6.tests.test_h3.H3Tests.test_iteration_limit_can_keep_improvement_without_convergence) ... ok
+test_linearity_for_one_or_two_effective_models (experimentos.consenso_6.tests.test_h3.H3Tests.test_linearity_for_one_or_two_effective_models) ... ok
+test_mad_zero_uses_floor (experimentos.consenso_6.tests.test_h3.H3Tests.test_mad_zero_uses_floor) ... ok
+test_margin_includes_exact_boundary_and_ties (experimentos.consenso_6.tests.test_h3.H3Tests.test_margin_includes_exact_boundary_and_ties) ... ok
+test_nonfinite_candidate_returns_exact_linear_initial (experimentos.consenso_6.tests.test_h3.H3Tests.test_nonfinite_candidate_returns_exact_linear_initial) ... ok
+test_objective_tie_and_worse_return_initial_even_after_tolerance (experimentos.consenso_6.tests.test_h3.H3Tests.test_objective_tie_and_worse_return_initial_even_after_tolerance) ... ok
+test_rejects_incompatible_inputs_and_variants (experimentos.consenso_6.tests.test_h3.H3Tests.test_rejects_incompatible_inputs_and_variants) ... ok
+test_transition_projection_owners_and_unprojected_ema_state (experimentos.consenso_6.tests.test_h3.H3Tests.test_transition_projection_owners_and_unprojected_ema_state) ... ok
+test_two_stages_only_and_minority_contribution_remains (experimentos.consenso_6.tests.test_h3.H3Tests.test_two_stages_only_and_minority_contribution_remains) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.125s
+
+OK
