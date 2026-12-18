@@ -542,6 +542,30 @@ def correlate(values):
     return float(np.dot(a, b) / denom) if denom else None
 
 
+def check_unified_selection(config, report, legacy_flag):
+    """Preflight the shared method without validating local branch parameters."""
+    variant = config["variant"]
+    valid = variant in ("avg_wave", "projected_real")
+    report.update(selection_mode="unified", requested_variant=variant if valid else None)
+    require(valid, "variant debe ser avg_wave o projected_real")
+    require(not legacy_flag, "variant y --core4-avg-wave son mutuamente excluyentes")
+    require(config.get("profile") == "core4", "selección unificada exige perfil core4")
+    for branch in ROLES:
+        spec = config.get("branch_" + branch)
+        settings = spec.get("config") if isinstance(spec, dict) else None
+        if not isinstance(settings, dict):
+            continue  # The existing branch validation reports malformed specs.
+        domain = settings.get("fusion_domain")
+        if domain == "waveform":
+            declared = "avg_wave"
+        elif domain == "mask_stft" and settings.get("mask_extraction_mode") == "projected_real":
+            declared = "projected_real"
+        else:
+            continue  # No supported method to dispatch; render_branch will block.
+        require(declared == variant,
+                f"{branch}: variante declarada {declared} incompatible con variant {variant}")
+
+
 def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=False):
     """Render to a new directory; no network calls or in-place writes."""
     target = Path(output_dir)
@@ -558,8 +582,10 @@ def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=
         config_bytes = source.read_bytes()
         report["configuration_sha256"] = digest(config_bytes)
         config = parse(config_bytes, "configuración")
-        require(set(config) <= {"profile", "mix_original", "branch_sdv", "branch_sdi"},
+        require(set(config) <= {"profile", "mix_original", "branch_sdv", "branch_sdi", "variant"},
                 "claves de configuración inesperadas")
+        if "variant" in config:
+            check_unified_selection(config, report, core4_avg_wave)
         profile = field(config, "profile")
         require(profile in ("core4", "custom"), "profile debe ser core4 o custom")
         if core4_avg_wave:
@@ -628,6 +654,8 @@ def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=
                 values = render_branch(branch_configs[branch], mix, guides, state)
                 state["output_sha256"], exported = encode(path, values, info)
                 state["output"] = path.name
+                if report.get("selection_mode") == "unified":
+                    state["exported_variant"] = state["variant"]
                 outputs[branch] = exported
                 state.update(status="PASS_LIMITED", correlation_lr=correlate(exported))
             except Blocked as exc:
@@ -648,11 +676,11 @@ def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Consenso C1 de dos ramas a partir de archivos locales")
-    parser.add_argument("config", help="configuración JSON del caso")
+    parser.add_argument("config", help="JSON del caso; variant selecciona el modo unificado Core-4")
     parser.add_argument("output_dir", help="directorio de salida nuevo")
     parser.add_argument("--trusted-review-path", help="registro independiente externo al caso")
     parser.add_argument("--core4-avg-wave", action="store_true",
-                        help="restringir la ejecución al slice Core-4 avg_wave")
+                        help="selector legado Core-4 avg_wave, incompatible con variant")
     args = parser.parse_args(argv)
     report = render(args.config, args.output_dir, trusted_review_path=args.trusted_review_path,
                     core4_avg_wave=args.core4_avg_wave)

@@ -1,0 +1,11 @@
+test_via_b_wav_reporte_bordes_e_independencia_lr (test_flujo_sintetico.TestFlujoSintetico.test_via_b_wav_reporte_bordes_e_independencia_lr) ... ok
+test_01_nominal (test_integracion_avg_wave.IntegracionAvgWave.test_01_nominal) ... ok
+test_12_parcial (test_integracion_avg_wave.IntegracionAvgWave.test_12_parcial) ... ok
+test_B03_independence_direction (test_integracion_projected_real.C1ProjectedReal.test_B03_independence_direction) ... ok
+test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) ... ok
+test_B09_blocking (test_integracion_projected_real.C1ProjectedReal.test_B09_blocking) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.419s
+
+OK
