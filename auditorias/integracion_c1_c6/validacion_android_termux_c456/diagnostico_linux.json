@@ -1,0 +1,77 @@
+{
+  "status": "BLOCKED",
+  "alcance": "diagnostico_tecnico",
+  "checks": {
+    "plataforma": {
+      "status": "BLOCKED",
+      "details": {
+        "machine": "x86_64",
+        "python": "3.14.4",
+        "reason": "ejecución en Linux; Android no comprobado"
+      }
+    },
+    "numpy": {
+      "status": "PASS",
+      "details": {
+        "version": "2.5.5",
+        "referencia": "2.5.5"
+      }
+    },
+    "soundfile": {
+      "status": "PASS",
+      "details": {
+        "version": "0.14.0",
+        "referencia": "0.14.0",
+        "libsndfile": "1.2.2"
+      }
+    },
+    "gmpy2": {
+      "status": "PASS",
+      "details": {
+        "version": "2.2.2",
+        "referencia": "2.2.2",
+        "mpfr": "MPFR 4.2.1",
+        "gmp": "GMP 6.3.0"
+      }
+    },
+    "candidato": {
+      "status": "PASS",
+      "details": {
+        "commit": "440fd829aa7d042d3de3df5d048a8b24c6631f04",
+        "tree": "1a07e057d1ac53b50cd585980d0fd63b1d02a7af"
+      }
+    },
+    "permisos": {
+      "status": "PASS",
+      "details": "0700, rechazo de 0755, enlaces, solapamiento y C6 sin H3"
+    },
+    "renameat2_c4_c6": {
+      "status": "PASS",
+      "details": "promoción, colisiones vacía/ocupada y limpieza verificadas"
+    },
+    "renameat2_c5": {
+      "status": "PASS",
+      "details": "promoción, colisiones vacía/ocupada y limpieza verificadas"
+    },
+    "enlace_informe_c5": {
+      "status": "PASS",
+      "details": {
+        "backend": "linkat",
+        "collision": "EEXIST",
+        "same_inode": true
+      }
+    },
+    "carga_publicadores": {
+      "status": "PASS",
+      "details": null
+    },
+    "integracion_sintetica": {
+      "status": "PASS",
+      "details": "test_c4_admission_distinct_then_real_interface_on_artificial_data (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_c4_admission_distinct_then_real_interface_on_artificial_data) ... ok\ntest_c5_certified_dispatch_and_native_atomic_collision (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_c5_certified_dispatch_and_native_atomic_collision) ... ok\ntest_c5_selector_refuses_inactive_unproved_guide_before_cells (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_c5_selector_refuses_inactive_unproved_guide_before_cells) ... ok\ntest_c6_explicit_h3_reuses_scores_and_exports_without_cross_talk (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_c6_explicit_h3_reuses_scores_and_exports_without_cross_talk) ... ok\ntest_publication_refuses_linked_and_overlapping_destination (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_publication_refuses_linked_and_overlapping_destination) ... ok\ntest_rejected_guide_only_leaves_other_valid_branch (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_rejected_guide_only_leaves_other_valid_branch) ... ok\ntest_reviewed_collision_never_replaces_existing_or_leaks_staging (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_reviewed_collision_never_replaces_existing_or_leaks_staging) ... ok\ntest_reviewed_export_failure_preserves_other_branch (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_reviewed_export_failure_preserves_other_branch) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 5.513s\n\nOK\n"
+    },
+    "staging_privado": {
+      "status": "PASS",
+      "details": "staging privado eliminado"
+    }
+  }
+}
