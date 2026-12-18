@@ -1,0 +1,514 @@
+{
+  "platform": "Linux",
+  "machine": "x86_64",
+  "python": "3.14.4",
+  "android_api": null,
+  "scope": "linux-host",
+  "results": [
+    {
+      "case": "nuevo",
+      "errno": 0,
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139686,
+        "size": 262180,
+        "sha256": "a741d7e7640f59615e27bf32640eab9bbe2ab10248a3665f05173f0f425ac5c0"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139686,
+        "size": 262180,
+        "sha256": "a741d7e7640f59615e27bf32640eab9bbe2ab10248a3665f05173f0f425ac5c0"
+      }
+    },
+    {
+      "case": "vacio",
+      "errno": 17,
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 38217564,
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 38217564,
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "source_before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 101488303,
+        "size": 327717,
+        "sha256": "be9e1706ad01fc1785b10c12e8bd386549ba0fdd25c048721428efaaee9271a2"
+      }
+    },
+    {
+      "case": "ocupado",
+      "errno": 17,
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 38217565,
+        "size": 8,
+        "sha256": "0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 38217565,
+        "size": 8,
+        "sha256": "0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5"
+      },
+      "source_before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280605,
+        "size": 458791,
+        "sha256": "6c9fb7c5babbd2e080a29f617e969f99de287ecfd267b9abd74c1c93e8d299ce"
+      }
+    },
+    {
+      "case": "symlink",
+      "errno": 17,
+      "before": {
+        "kind": "symlink",
+        "dev": 65040,
+        "inode": 38217567,
+        "size": 9,
+        "sha256": "0322c11ef21428673a0a8e4c7c5b6245ea07785e2e4baaca2ff52f15b9a5faa4"
+      },
+      "after": {
+        "kind": "symlink",
+        "dev": 65040,
+        "inode": 38217567,
+        "size": 9,
+        "sha256": "0322c11ef21428673a0a8e4c7c5b6245ea07785e2e4baaca2ff52f15b9a5faa4"
+      },
+      "source_before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 38217571,
+        "size": 458791,
+        "sha256": "bf56e0a9698b7eebb5a814db8dfc76269d1918774233b7733cf2331532db7899"
+      }
+    },
+    {
+      "case": "aborto_previo",
+      "errno": null,
+      "cleaned": true
+    },
+    {
+      "case": "carrera-0",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280607,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280607,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-1",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139690,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139690,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-2",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280609,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280609,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-3",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139692,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139692,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-4",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280611,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280611,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-5",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139685,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139685,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-6",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280605,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280605,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-7",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139688,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139688,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-8",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280608,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280608,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 1,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-9",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139693,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139693,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-10",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280612,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280612,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 3,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-11",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139694,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139694,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-12",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280594,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280594,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 3,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-13",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139695,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139695,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 1,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-14",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280614,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 4280614,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 1,
+        "absent": 0
+      }
+    },
+    {
+      "case": "carrera-15",
+      "errno": [
+        17,
+        0
+      ],
+      "before": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139697,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "after": {
+        "kind": "regular",
+        "dev": 65040,
+        "inode": 70139697,
+        "size": 65569,
+        "sha256": "9f705bada4a9bef3be2d1ee1886c06e50613af4d65b513bf90b7961abaddf670"
+      },
+      "reader": {
+        "complete": 2,
+        "absent": 0
+      }
+    }
+  ],
+  "directory": {
+    "dev": 65040,
+    "inode": 38217563,
+    "mode": "0700"
+  },
+  "status": "PASS",
+  "root_cleaned": true
+}
