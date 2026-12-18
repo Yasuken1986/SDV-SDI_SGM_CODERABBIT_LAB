@@ -530,7 +530,7 @@ def correlate(values):
     return float(np.dot(a, b) / denom) if denom else None
 
 
-def render(config_path, output_dir, *, trusted_review_path=None):
+def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=False):
     """Render to a new directory; no network calls or in-place writes."""
     target = Path(output_dir)
     report = {"profile": None, "configuration_sha256": None, "mix_original": None,
@@ -550,6 +550,8 @@ def render(config_path, output_dir, *, trusted_review_path=None):
                 "claves de configuración inesperadas")
         profile = field(config, "profile")
         require(profile in ("core4", "custom"), "profile debe ser core4 o custom")
+        if core4_avg_wave:
+            require(profile == "core4", "avg_wave de integración exige perfil core4")
         report["profile"] = profile
         mix_descriptor = mapping(config.get("mix_original"), "Mix")
         _, mix, info = audio(root, mix_descriptor)
@@ -608,6 +610,9 @@ def render(config_path, output_dir, *, trusted_review_path=None):
             state = report["branches"][branch]
             path = target / f"{branch.upper()}.wav"
             try:
+                if core4_avg_wave:
+                    require(branch_configs[branch].get("fusion_domain") == "waveform",
+                            "avg_wave de integración exige dominio waveform")
                 values = render_branch(branch_configs[branch], mix, guides, state)
                 state["output_sha256"], exported = encode(path, values, info)
                 state["output"] = path.name
@@ -634,8 +639,11 @@ def main(argv=None):
     parser.add_argument("config", help="configuración JSON del caso")
     parser.add_argument("output_dir", help="directorio de salida nuevo")
     parser.add_argument("--trusted-review-path", help="registro independiente externo al caso")
+    parser.add_argument("--core4-avg-wave", action="store_true",
+                        help="restringir la ejecución al slice Core-4 avg_wave")
     args = parser.parse_args(argv)
-    report = render(args.config, args.output_dir, trusted_review_path=args.trusted_review_path)
+    report = render(args.config, args.output_dir, trusted_review_path=args.trusted_review_path,
+                    core4_avg_wave=args.core4_avg_wave)
     return 0 if report["status"] == "PASS_LIMITED" else 2
 
 
