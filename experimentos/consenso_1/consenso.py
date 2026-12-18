@@ -432,17 +432,29 @@ class Transform:
 
     def projected(self, mix, guides, epsilon):
         output = np.empty_like(mix)
-        for col in range(2):
+        for col, channel in enumerate(("L", "R")):
             x = self.pad_signal(mix[:, col])
             stems = [self.pad_signal(g[:, col]) for g in guides]
             result = np.zeros(self.length)
-            for start in self.offsets:
+            for frame, start in enumerate(self.offsets):
                 spectrum = self.analyze(x, start)
-                den = np.abs(spectrum) ** 2 + epsilon
+                context = f"projected_real canal {channel}, trama {frame}"
+                # Classify invalid arithmetic before clipping can hide infinities.
+                with np.errstate(over="ignore", invalid="ignore"):
+                    den = np.abs(spectrum) ** 2 + epsilon
+                require(np.isfinite(den).all(), f"{context}: denominador no finito")
                 mask = np.zeros_like(den)
-                for stem in stems:
+                for guide, stem in enumerate(stems, 1):
                     estimate = self.analyze(stem, start)
-                    mask += np.clip((estimate * spectrum.conj()).real / den, 0, 1)
+                    with np.errstate(over="ignore", invalid="ignore"):
+                        numerator = (estimate * spectrum.conj()).real
+                    require(np.isfinite(numerator).all(),
+                            f"{context}, guía {guide}: numerador no finito")
+                    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                        ratio = numerator / den
+                    require(np.isfinite(ratio).all(),
+                            f"{context}, guía {guide}: cociente no finito")
+                    mask += np.clip(ratio, 0, 1)
                 self.accumulate(result, start, (1 - mask / len(stems)) * spectrum)
             output[:, col] = self.crop(result)
         return output

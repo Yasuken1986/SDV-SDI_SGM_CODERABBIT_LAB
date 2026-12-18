@@ -1,0 +1,15 @@
+test_B01_roundtrip (test_integracion_projected_real.C1ProjectedReal.test_B01_roundtrip) ... ok
+test_B02_overlap (test_integracion_projected_real.C1ProjectedReal.test_B02_overlap) ... ok
+test_B03_independence_direction (test_integracion_projected_real.C1ProjectedReal.test_B03_independence_direction) ... ok
+test_B04_analytic_bin (test_integracion_projected_real.C1ProjectedReal.test_B04_analytic_bin) ... ok
+test_B05_energy_silence_epsilon (test_integracion_projected_real.C1ProjectedReal.test_B05_energy_silence_epsilon) ... ok
+test_B06_edges_consistency (test_integracion_projected_real.C1ProjectedReal.test_B06_edges_consistency) ... ok
+test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) ... ok
+test_B07_wav_formats_and_range (test_integracion_projected_real.C1ProjectedReal.test_B07_wav_formats_and_range) ... ok
+test_B08_residual (test_integracion_projected_real.C1ProjectedReal.test_B08_residual) ... ok
+test_B09_blocking (test_integracion_projected_real.C1ProjectedReal.test_B09_blocking) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.911s
+
+OK
