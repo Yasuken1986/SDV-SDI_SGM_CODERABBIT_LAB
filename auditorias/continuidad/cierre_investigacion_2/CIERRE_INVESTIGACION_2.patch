@@ -1,0 +1,37 @@
+--- a/public/investigaciones/Investigacion_2_Consensos_Robustos.md
++++ b/public/investigaciones/Investigacion_2_Consensos_Robustos.md
+@@ -4,7 +4,7 @@
+ **Plan de referencia:** Plan maestro de investigación — Nuevas arquitecturas de consenso para SDV-SDI (v1.0)  
+ **Línea:** Investigación 2 — Consensos robustos  
+ **Predecesora cerrada:** Investigación 1 — Promedios y ponderaciones (`aprobado documentalmente`)  
+-**Estado:** **`en investigación`** — versión revisada tras auditoría técnica (cierre documental **pendiente de aprobación** conforme a la secuencia Opción C; **no ejecutado**, **no probado auditivamente**, **sin implementación de motor**)  
++**Estado:** **`aprobado documentalmente`** — cierre documental aprobado tras auditoría técnica y resolución de H9–H14; **no implementado como motor de producción**, **no ejecutado sobre audio real**, **no evaluado auditivamente** y sin método ganador declarado.  
+ **Fecha:** 9 de diciembre de 2026  
+ 
+ ---
+@@ -337,15 +337,15 @@
+ 
+ ---
+ 
+-## 8. Etapa 8 — Cierre documental (Pendiente de aprobación tras correcciones H9–H14)
++## 8. Etapa 8 — Cierre documental aprobado tras auditoría técnica y resolución de H9–H14
+ 
+ ### 8.1 Posición exacta en la secuencia del Plan Maestro (Opción C)
+ 
+ - **Investigación 1:** Conserva su aprobación documental (`aprobado documentalmente`; ejecución y pruebas **`no ejecutado`** / **`no evaluado`**). Sus precisiones operativas sobre STFT y exportación PCM quedan registradas como cuestiones para la futura especificación de implementación sin reabrir su aprobación.
+-- **Investigación 2 (este documento):** **`en investigación`** — correcciones H9–H14 aplicadas; **pendiente de aprobación explícita del usuario/auditoría antes de iniciar formalmente la Investigación 3**.
+-- **Investigación 3:** **`pendiente`** (no iniciada; bloqueada hasta cierre formal de Investigación 2).
++- **Investigación 2 (este documento):** **`aprobado documentalmente`** tras auditoría técnica y resolución de H9–H14.
++- **Investigación 3:** El cierre de Investigación 2 ya no bloquea su secuencia documental.
+ - **Evaluación objetiva y prueba auditiva real de Investigación 2:** **`no ejecutado` / `no evaluado`** (bloqueado por Sección 10).
+-- **Implementación de motor:** **`no implementado`**.
++- **Implementación como motor de producción:** **`no implementado`**.
+ 
+ ### 8.2 Decisiones propuestas para registro
+ 
+@@ -361,4 +361,4 @@
+ - **Impacto real en imagen estéreo L/R:** Falta verificar auditivamente si la selección marginal independiente L/R produce *stereo jitter* y si `joint_lr_distance` lo reduce sin introducir efectos colaterales entre canales.
+ 
+ ---
+-*Documento actualizado tras auditoría técnica H9–H14. Pendiente de revisión y aprobación formal de cierre de la Investigación 2 antes de iniciar la Investigación 3.*
++*Investigación 2 aprobada documentalmente tras auditoría técnica y resolución de H9–H14. No implementada como motor de producción, no ejecutada sobre audio real ni evaluada auditivamente. No se declara un método ganador; la calibración empírica permanece pendiente de la fase experimental autorizada.*
