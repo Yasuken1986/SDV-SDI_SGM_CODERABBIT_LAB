@@ -1,0 +1,10 @@
+test_c2_and_c6_keep_native_irls_diagnostics (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_and_c6_keep_native_irls_diagnostics) ... ok
+test_c2_mask_bridge_and_declared_mix (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_mask_bridge_and_declared_mix) ... ok
+test_c3_operational_dispatch_and_independence (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c3_operational_dispatch_and_independence) ... ok
+test_c4_operational_dispatch_and_independence (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c4_operational_dispatch_and_independence) ... ok
+test_c6_mask_bridge_grid_and_partial_output (experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c6_mask_bridge_grid_and_partial_output) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.797s
+
+OK

@@ -1,0 +1,11 @@
+test_c2_projection_matches_direct_fft_and_runs_both_branches (experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c2_projection_matches_direct_fft_and_runs_both_branches) ... ok
+test_c2_rejects_geometry_hash_and_unreviewed_alignment (experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c2_rejects_geometry_hash_and_unreviewed_alignment) ... ok
+test_c4_rejects_self_review_and_cross_branch_duplicate (experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c4_rejects_self_review_and_cross_branch_duplicate) ... ok
+test_c4_reviewed_mode_checks_evidence_contents_and_is_admission_only (experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c4_reviewed_mode_checks_evidence_contents_and_is_admission_only) ... ok
+test_h3_rejects_cardinality_domain_and_nonpositive_des_scale (experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_h3_rejects_cardinality_domain_and_nonpositive_des_scale) ... ok
+test_h3_scores_vary_repeat_and_preserve_channel_and_branch (experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_h3_scores_vary_repeat_and_preserve_channel_and_branch) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.278s
+
+OK

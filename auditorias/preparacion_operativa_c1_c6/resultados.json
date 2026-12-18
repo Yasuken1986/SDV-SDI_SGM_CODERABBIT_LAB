@@ -1,0 +1,85 @@
+{
+  "base": "1574dfe4a146cd8791bec8e2b08b500b042d07ce",
+  "methods": {
+    "C1": "PASS_LIMITED_REUSED",
+    "C2": "PASS_LIMITED",
+    "C3": "PASS_LIMITED",
+    "C4": "PASS_LIMITED_ADMISSION_ONLY",
+    "C5": "BLOCKED_SYNTHESIS",
+    "C6": "PASS_LIMITED"
+  },
+  "runs": {
+    "nueva": {
+      "exit_code": 0,
+      "log": "ejecucion_nueva.log",
+      "counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_EXECUTED": 0
+      },
+      "tests": [
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c2_projection_matches_direct_fft_and_runs_both_branches",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c2_rejects_geometry_hash_and_unreviewed_alignment",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c4_rejects_self_review_and_cross_branch_duplicate",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_c4_reviewed_mode_checks_evidence_contents_and_is_admission_only",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_h3_rejects_cardinality_domain_and_nonpositive_des_scale",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_preparacion.PreparationTests.test_h3_scores_vary_repeat_and_preserve_channel_and_branch",
+          "status": "PASS"
+        }
+      ]
+    },
+    "regresion": {
+      "exit_code": 0,
+      "log": "ejecucion_regresion.log",
+      "counts": {
+        "PASS": 5,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_EXECUTED": 0
+      },
+      "tests": [
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_and_c6_keep_native_irls_diagnostics",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c2_mask_bridge_and_declared_mix",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c3_operational_dispatch_and_independence",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c4_operational_dispatch_and_independence",
+          "status": "PASS"
+        },
+        {
+          "name": "experimentos.integracion_c1_c6.tests.test_consensos.Integration.test_c6_mask_bridge_grid_and_partial_output",
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "real_audio": "NOT_EXECUTED",
+  "MVSEP": "NOT_EXECUTED",
+  "models": "NOT_EXECUTED",
+  "C7": "NOT_EXECUTED"
+}

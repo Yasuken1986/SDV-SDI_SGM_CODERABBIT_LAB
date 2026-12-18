@@ -14,7 +14,10 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 import soundfile as sf
 
-from statistics_c4 import combine, correlation, covariance, ess, solve_qp
+if __package__:
+    from .statistics_c4 import combine, correlation, covariance, ess, solve_qp
+else:
+    from statistics_c4 import combine, correlation, covariance, ess, solve_qp
 
 
 BRANCHES = {"branch_sdv": "SDV", "branch_sdi": "SDI"}

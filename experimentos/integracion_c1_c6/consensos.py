@@ -200,7 +200,17 @@ def _render_mask(root, name, mix, info, transform, shape, mask):
 
 
 def _array_methods(method, request, root, report):
-    _, mix, info = c1.audio(Path(request["case_root"]).resolve(strict=True), request["mix"])
+    preparation = None
+    if "wav_estimates" in request:
+        if method not in ("c2", "c6"):
+            raise ValueError("wav_preparation_requires_c2_or_c6")
+        from experimentos.integracion_c1_c6.preparacion import WavPreparation
+
+        preparation = WavPreparation(request["case_root"], request["mix"], request["wav_estimates"],
+                                     trusted_review_path=request["trusted_review"])
+        mix, info = preparation.mix, preparation.mix_info
+    else:
+        _, mix, info = c1.audio(Path(request["case_root"]).resolve(strict=True), request["mix"])
     report["mix"] = {"sha256": info["sha256"], **_geometry(info)}
     branches = request["branches"]
     if not isinstance(branches, dict) or set(branches) - set(BRANCHES):
@@ -220,6 +230,8 @@ def _array_methods(method, request, root, report):
                 if state["intermediate_status"] == "BLOCKED":
                     state["reason"] = "c5_log_aggregate_rejected"
                 continue
+            if preparation is not None:
+                spec, state["preparation"] = preparation.prepare(method, name, spec)
             stft_params = spec["stft_params"]
             transform = _transform(stft_params, info)
             key, shape = _grid(transform, stft_params, info)
@@ -240,7 +252,7 @@ def _array_methods(method, request, root, report):
             state["mask"] = _array_record(mask)
             state.update(status="PASS_LIMITED",
                          export=_render_mask(root, name, mix, info, transform, shape, mask))
-        except (ValueError, TypeError, KeyError, OSError, sf.LibsndfileError) as exc:
+        except (ValueError, TypeError, KeyError, OSError, FloatingPointError, sf.LibsndfileError) as exc:
             state.update(status="BLOCKED", reason=str(exc))
     if method == "c2":
         # The physical Mix was already verified above, even for a partial output.

@@ -14,7 +14,10 @@ import sys
 
 import numpy as np
 import soundfile as sf
-from motor_base import OLA, stft, read_span, own_mask, fusion_mask
+if __package__:
+    from .motor_base import OLA, stft, read_span, own_mask, fusion_mask
+else:
+    from motor_base import OLA, stft, read_span, own_mask, fusion_mask
 
 VERSION = '0.2.0-experimental'
 

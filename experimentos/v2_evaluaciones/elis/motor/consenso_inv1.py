@@ -32,8 +32,12 @@ import tempfile
 import numpy as np
 import soundfile as sf
 
-from motor_base import OLA, stft
-from motor_dual import digest
+if __package__:
+    from .motor_base import OLA, stft
+    from .motor_dual import digest
+else:
+    from motor_base import OLA, stft
+    from motor_dual import digest
 
 VERSION = "0.1.0-pilot"
 RATE, FFT, HOP, CHUNK, BLOCK = 44100, 4096, 1024, 32, 65536

@@ -37,8 +37,12 @@ import tempfile
 import numpy as np
 import soundfile as sf
 
-import consenso_inv1 as io
-from motor_base import OLA, stft
+if __package__:
+    from . import consenso_inv1 as io
+    from .motor_base import OLA, stft
+else:
+    import consenso_inv1 as io
+    from motor_base import OLA, stft
 
 VERSION = "0.2.0-soft-gating"
 SCOPES = {"instrumental": "instrumental_full", "vocal": "full_vocal_with_reverb"}
@@ -84,7 +88,7 @@ def _config_mass(values, label, tau_config):
     return total
 
 
-def _global_config(raw, role):
+def _global_config(raw, role, *, grid=None):
     c = io._object(raw, "rama")
     mask_mode = c.get("mask_extraction_mode")
     if mask_mode not in ("projected_real", "magnitude_ratio"):
@@ -106,14 +110,15 @@ def _global_config(raw, role):
             c.get("stereo_gating_mode", "independent_lr_gating") != "independent_lr_gating" or
             c["band_scheme"] != "custom_hz_edges"):
         raise ValueError("Solo soft gating causal, máscaras, bandas Hz y L/R independiente.")
-    nyquist = io.RATE / 2
+    rate, fft = (io.RATE, io.FFT) if grid is None else grid
+    nyquist = rate / 2
     edges = c["band_edges_hz"]
     if not isinstance(edges, list) or len(edges) < 2:
         raise ValueError("Se requieren los bordes de las bandas.")
     edges = [_number(value, "borde Hz", high=nyquist) for value in edges]
     if edges[0] != 0 or edges[-1] != nyquist or any(a >= b for a, b in zip(edges, edges[1:])):
         raise ValueError("Las bandas deben ser contiguas y cubrir 0 Nyquist.")
-    hz = np.fft.rfftfreq(io.FFT, 1 / io.RATE)
+    hz = np.fft.rfftfreq(fft, 1 / rate)
     cuts = np.searchsorted(hz, edges)
     cuts[-1] = len(hz)
     if np.any(np.diff(cuts) <= 0):
@@ -610,7 +615,7 @@ def _hpss(x_halo, radius_t, radius_f, count):
     return core, h, p
 
 
-def _indicators(x, guides, mag, h, p, cuts, vocal_bins, state, config, role):
+def _indicators(x, guides, mag, h, p, cuts, vocal_bins, state, config, role, *, timing=None):
     """Una trama/canal: rasgos [banda, rasgo] y diccionario de riesgos [modelo, banda]."""
     tr, sc = config["transient_params"], config["energy_floors_and_scales"]
     floor = sc["mix_energy_floor"]
@@ -649,7 +654,8 @@ def _indicators(x, guides, mag, h, p, cuts, vocal_bins, state, config, role):
             envelope = vocal
         else:
             ms = tr["vad_attack_ms"] if vocal >= envelope else tr["vad_release_ms"]
-            alpha = np.exp(-(1000.0 * io.HOP / io.RATE) / np.float64(ms))
+            hop, rate = (io.HOP, io.RATE) if timing is None else timing
+            alpha = np.exp(-(1000.0 * hop / rate) / np.float64(ms))
             envelope = alpha * envelope + (1 - alpha) * vocal
         rel = np.clip((envelope - vocal) / sc["rel_span_scale"], 0.0, 1.0)
         current_mix = np.log(e_x + floor)
@@ -684,15 +690,22 @@ def _normalize(values, den_eps, tol, *, check_total):
     return result
 
 
-def _gating(features, risks, profiles, state, config, hz, centers, prior_bins):
-    gates, safe = config["gating_params"], config["safety_fallback"]
-    den_eps, tol = safe["den_eps"], safe["sum_tol"]
-    prior = state.prior
+def _total_score(features, risks, profiles, prior, config, beta):
+    gates = config["gating_params"]
     affinities = np.einsum("kbd,bd->kb", profiles, features)
     penalties = config["penalty_convex_weights"]
     penalty = sum((penalties[key] * risks[key] for key in sorted(penalties)), np.zeros_like(prior))
     score = gates["alpha_reg"] * affinities - gates["alpha_pen"] * penalty
-    logits = np.log(prior) + gates["softmax_temperature"] * score
+    logits = np.log(prior) + beta * score
+    return score, logits
+
+
+def _gating(features, risks, profiles, state, config, hz, centers, prior_bins):
+    gates, safe = config["gating_params"], config["safety_fallback"]
+    den_eps, tol = safe["den_eps"], safe["sum_tol"]
+    prior = state.prior
+    score, logits = _total_score(features, risks, profiles, prior, config,
+                                 gates["softmax_temperature"])
     # Si cualquier indicador de la celda es inválido, preservar el prior incluso
     # si ese indicador no pondera; no enmascarar un NaN con beta o peso cero.
     valid = np.all(np.isfinite(features), axis=1) & np.all(np.isfinite(logits), axis=0)
