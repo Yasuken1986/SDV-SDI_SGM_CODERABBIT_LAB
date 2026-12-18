@@ -1,0 +1,19 @@
+test_01_nominal (test_integracion_avg_wave.IntegracionAvgWave.test_01_nominal) ... ok
+test_02_formula_lr (test_integracion_avg_wave.IntegracionAvgWave.test_02_formula_lr) ... ok
+test_03_independencia_lr (test_integracion_avg_wave.IntegracionAvgWave.test_03_independencia_lr) ... ok
+test_04_direccion (test_integracion_avg_wave.IntegracionAvgWave.test_04_direccion) ... ok
+test_05_id_duplicado (test_integracion_avg_wave.IntegracionAvgWave.test_05_id_duplicado) ... ok
+test_06_hash_duplicado (test_integracion_avg_wave.IntegracionAvgWave.test_06_hash_duplicado) ... ok
+test_07_geometria (test_integracion_avg_wave.IntegracionAvgWave.test_07_geometria) ... ok
+test_08_finitud (test_integracion_avg_wave.IntegracionAvgWave.test_08_finitud) ... ok
+test_09_silencio (test_integracion_avg_wave.IntegracionAvgWave.test_09_silencio) ... ok
+test_10_procedencia (test_integracion_avg_wave.IntegracionAvgWave.test_10_procedencia) ... ok
+test_11_trabajos (test_integracion_avg_wave.IntegracionAvgWave.test_11_trabajos) ... ok
+test_12_parcial (test_integracion_avg_wave.IntegracionAvgWave.test_12_parcial) ... ok
+test_13_rango (test_integracion_avg_wave.IntegracionAvgWave.test_13_rango) ... ok
+test_14_residuo (test_integracion_avg_wave.IntegracionAvgWave.test_14_residuo) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.464s
+
+OK
