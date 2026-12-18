@@ -1,0 +1,55 @@
+test_huber_improves_objective_with_fixed_nonuniform_base (experimentos.consenso_6.tests.test_h3.H3Tests.test_huber_improves_objective_with_fixed_nonuniform_base) ... ok
+test_independent_branches_and_exact_reproducibility (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_branches_and_exact_reproducibility) ... ok
+test_independent_channels_and_inputs_not_mutated (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_channels_and_inputs_not_mutated) ... ok
+test_insufficient_and_nonfinite_denominator (experimentos.consenso_6.tests.test_h3.H3Tests.test_insufficient_and_nonfinite_denominator) ... ok
+test_iteration_limit_can_keep_improvement_without_convergence (experimentos.consenso_6.tests.test_h3.H3Tests.test_iteration_limit_can_keep_improvement_without_convergence) ... ok
+test_linearity_for_one_or_two_effective_models (experimentos.consenso_6.tests.test_h3.H3Tests.test_linearity_for_one_or_two_effective_models) ... ok
+test_mad_zero_uses_floor (experimentos.consenso_6.tests.test_h3.H3Tests.test_mad_zero_uses_floor) ... ok
+test_margin_includes_exact_boundary_and_ties (experimentos.consenso_6.tests.test_h3.H3Tests.test_margin_includes_exact_boundary_and_ties) ... ERROR
+test_nonfinite_candidate_returns_exact_linear_initial (experimentos.consenso_6.tests.test_h3.H3Tests.test_nonfinite_candidate_returns_exact_linear_initial) ... ok
+test_objective_tie_and_worse_return_initial_even_after_tolerance (experimentos.consenso_6.tests.test_h3.H3Tests.test_objective_tie_and_worse_return_initial_even_after_tolerance) ... ok
+test_rejects_incompatible_inputs_and_variants (experimentos.consenso_6.tests.test_h3.H3Tests.test_rejects_incompatible_inputs_and_variants) ... ok
+test_transition_projection_owners_and_unprojected_ema_state (experimentos.consenso_6.tests.test_h3.H3Tests.test_transition_projection_owners_and_unprojected_ema_state) ... ok
+test_two_stages_only_and_minority_contribution_remains (experimentos.consenso_6.tests.test_h3.H3Tests.test_two_stages_only_and_minority_contribution_remains) ... ok
+
+======================================================================
+ERROR: test_margin_includes_exact_boundary_and_ties (experimentos.consenso_6.tests.test_h3.H3Tests.test_margin_includes_exact_boundary_and_ties)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/experimentos/consenso_6/tests/test_h3.py", line 49, in test_margin_includes_exact_boundary_and_ties
+    self.assertEqual(cell(run(scores=scores, margin_comp=np.nextafter(1., 0)))["support"], [0])
+                          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/experimentos/consenso_6/tests/test_h3.py", line 32, in run
+    return h3.h3_des_bounded_aggregation(values, scores, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/experimentos/consenso_6/h3.py", line 203, in h3_des_bounded_aggregation
+    margin, ema = _finite_param(margin_comp, "margin_comp"), _finite_param(lambda_t, "lambda_t")
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vercel-sandbox/workspace/repos/github.com/yasuken1986/sdv-sdi_sgm_coderabbit_lab/experimentos/consenso_6/h3.py", line 36, in _finite_param
+    raise ValueError(f"{field}: expected a finite scalar")
+ValueError: margin_comp: expected a finite scalar
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.162s
+
+FAILED (errors=1)
+
+--- Segundo pase ---
+test_huber_improves_objective_with_fixed_nonuniform_base (experimentos.consenso_6.tests.test_h3.H3Tests.test_huber_improves_objective_with_fixed_nonuniform_base) ... ok
+test_independent_branches_and_exact_reproducibility (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_branches_and_exact_reproducibility) ... ok
+test_independent_channels_and_inputs_not_mutated (experimentos.consenso_6.tests.test_h3.H3Tests.test_independent_channels_and_inputs_not_mutated) ... ok
+test_insufficient_and_nonfinite_denominator (experimentos.consenso_6.tests.test_h3.H3Tests.test_insufficient_and_nonfinite_denominator) ... ok
+test_iteration_limit_can_keep_improvement_without_convergence (experimentos.consenso_6.tests.test_h3.H3Tests.test_iteration_limit_can_keep_improvement_without_convergence) ... ok
+test_linearity_for_one_or_two_effective_models (experimentos.consenso_6.tests.test_h3.H3Tests.test_linearity_for_one_or_two_effective_models) ... ok
+test_mad_zero_uses_floor (experimentos.consenso_6.tests.test_h3.H3Tests.test_mad_zero_uses_floor) ... ok
+test_margin_includes_exact_boundary_and_ties (experimentos.consenso_6.tests.test_h3.H3Tests.test_margin_includes_exact_boundary_and_ties) ... ok
+test_nonfinite_candidate_returns_exact_linear_initial (experimentos.consenso_6.tests.test_h3.H3Tests.test_nonfinite_candidate_returns_exact_linear_initial) ... ok
+test_objective_tie_and_worse_return_initial_even_after_tolerance (experimentos.consenso_6.tests.test_h3.H3Tests.test_objective_tie_and_worse_return_initial_even_after_tolerance) ... ok
+test_rejects_incompatible_inputs_and_variants (experimentos.consenso_6.tests.test_h3.H3Tests.test_rejects_incompatible_inputs_and_variants) ... ok
+test_transition_projection_owners_and_unprojected_ema_state (experimentos.consenso_6.tests.test_h3.H3Tests.test_transition_projection_owners_and_unprojected_ema_state) ... ok
+test_two_stages_only_and_minority_contribution_remains (experimentos.consenso_6.tests.test_h3.H3Tests.test_two_stages_only_and_minority_contribution_remains) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.124s
+
+OK
