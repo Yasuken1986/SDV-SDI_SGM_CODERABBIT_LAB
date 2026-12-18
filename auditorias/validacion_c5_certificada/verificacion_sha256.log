@@ -1,0 +1,9 @@
+experimentos/consenso_5/certificador.py: OK
+experimentos/consenso_5/requirements-certificacion.txt: OK
+experimentos/consenso_5/requirements-pruebas-certificacion.txt: OK
+experimentos/consenso_5/nucleo_log_ratios.py: OK
+experimentos/consenso_5/tests/test_certificador.py: OK
+auditorias/validacion_c5_certificada/INFORME.md: OK
+auditorias/validacion_c5_certificada/ejecucion.log: OK
+auditorias/validacion_c5_certificada/resultados.json: OK
+auditorias/cierre_documental_c5/ADENDA_PERFIL_SINTESIS_C5_LOG_RATIO_GEOM.md: OK

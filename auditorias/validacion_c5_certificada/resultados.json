@@ -1,0 +1,108 @@
+{
+  "base": "f99dd9d0d09d35190e708f20d9612a788c61679f",
+  "status": "BLOCKED",
+  "blocker": "unspecified_ratified_roundtrip_scale_metric_tolerance",
+  "executed": {
+    "status": "PASS_LIMITED",
+    "counts": {
+      "PASS": 14,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_EXECUTED": 0
+    },
+    "cases": [
+      {
+        "id": "test_256_bits_needed_for_midpoint_decision",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_256_bits_needed_for_midpoint_decision"
+      },
+      {
+        "id": "test_bounds_exact_and_unrounded",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_bounds_exact_and_unrounded"
+      },
+      {
+        "id": "test_budget_boundaries",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_budget_boundaries"
+      },
+      {
+        "id": "test_cancellation_order_and_reproducibility",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_cancellation_order_and_reproducibility"
+      },
+      {
+        "id": "test_ceiling_after_uncut_range",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_ceiling_after_uncut_range"
+      },
+      {
+        "id": "test_energy_gate_and_nonfinite_precedence",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_energy_gate_and_nonfinite_precedence"
+      },
+      {
+        "id": "test_identity_and_zero_inactive",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_identity_and_zero_inactive"
+      },
+      {
+        "id": "test_independent_high_precision_unequal_weighted",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_independent_high_precision_unequal_weighted"
+      },
+      {
+        "id": "test_invalid_weights_and_geometry",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_invalid_weights_and_geometry"
+      },
+      {
+        "id": "test_midpoint_exact_tie_even",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_midpoint_exact_tie_even"
+      },
+      {
+        "id": "test_precision_exhaustion_without_approximation",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_precision_exhaustion_without_approximation"
+      },
+      {
+        "id": "test_ratio_overflow_but_geometric_gain_finite",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_ratio_overflow_but_geometric_gain_finite"
+      },
+      {
+        "id": "test_resource_exhaustion_is_not_precision_exhaustion",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_resource_exhaustion_is_not_precision_exhaustion"
+      },
+      {
+        "id": "test_retirement_phase_range_and_no_modification",
+        "status": "PASS",
+        "subject": "experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_retirement_phase_range_and_no_modification"
+      }
+    ],
+    "log": "ejecucion.log"
+  },
+  "unimplemented": [
+    "STFT",
+    "iSTFT",
+    "temporal_subtraction",
+    "WAV",
+    "atomic_publication",
+    "prefix_report"
+  ],
+  "blocked": [
+    "end_to_end_stereo_and_branch",
+    "NOLA_roundtrip",
+    "synthesis_and_subtraction",
+    "atomic_abort"
+  ],
+  "not_executed": [
+    "512_to_4096_bit_fixture",
+    "natural_4096_bit_precision_exhaustion",
+    "real_audio",
+    "MVSEP",
+    "C7"
+  ]
+}

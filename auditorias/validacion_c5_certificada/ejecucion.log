@@ -1,0 +1,19 @@
+test_256_bits_needed_for_midpoint_decision (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_256_bits_needed_for_midpoint_decision) ... ok
+test_bounds_exact_and_unrounded (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_bounds_exact_and_unrounded) ... ok
+test_budget_boundaries (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_budget_boundaries) ... ok
+test_cancellation_order_and_reproducibility (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_cancellation_order_and_reproducibility) ... ok
+test_ceiling_after_uncut_range (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_ceiling_after_uncut_range) ... ok
+test_energy_gate_and_nonfinite_precedence (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_energy_gate_and_nonfinite_precedence) ... ok
+test_identity_and_zero_inactive (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_identity_and_zero_inactive) ... ok
+test_independent_high_precision_unequal_weighted (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_independent_high_precision_unequal_weighted) ... ok
+test_invalid_weights_and_geometry (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_invalid_weights_and_geometry) ... ok
+test_midpoint_exact_tie_even (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_midpoint_exact_tie_even) ... ok
+test_precision_exhaustion_without_approximation (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_precision_exhaustion_without_approximation) ... ok
+test_ratio_overflow_but_geometric_gain_finite (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_ratio_overflow_but_geometric_gain_finite) ... ok
+test_resource_exhaustion_is_not_precision_exhaustion (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_resource_exhaustion_is_not_precision_exhaustion) ... ok
+test_retirement_phase_range_and_no_modification (experimentos.consenso_5.tests.test_certificador.CertifiedCells.test_retirement_phase_range_and_no_modification) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.016s
+
+OK
