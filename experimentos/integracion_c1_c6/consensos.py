@@ -2,8 +2,10 @@
 
 import hashlib
 import json
+import os
 from dataclasses import asdict
 from pathlib import Path
+import stat
 import subprocess
 import sys
 
@@ -260,12 +262,51 @@ def _array_methods(method, request, root, report):
             *(aggregates.get(name) for name in BRANCHES))
 
 
+def _private_output_parent(destination, *inputs):
+    """Open the private parent without accepting links or overlap with inputs."""
+    path = Path(destination)
+    if path.name in ("", ".", ".."):
+        raise ValueError("new_destination_required")
+    parent = path.parent.absolute()
+    target = parent / path.name
+    if parent != parent.resolve(strict=True) or any(
+            target.is_relative_to(p) or p.is_relative_to(target) for p in inputs):
+        raise ValueError("destination_must_not_overlap_inputs_or_follow_links")
+    fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(fd)
+        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
+            raise ValueError("private_destination_parent_required")
+    except BaseException:
+        os.close(fd)
+        raise
+    return target, fd
+
+
 def run_synthetic(method, request, destination):
     """Run one method, return and write report.json; destination must be new."""
     if method not in ("c1", "c2", "c3", "c4", "c5", "c6"):
         raise ValueError("unknown_consensus")
     if not isinstance(request, dict) or request.get("synthetic_fixture") is not True:
         raise ValueError("synthetic_fixture_required")
+    if method == "c5" and "c5_mode" in request:
+        required = {"synthetic_fixture", "c5_mode", "case_root", "mix",
+                    "wav_estimates", "trusted_review", "branches", "output_subtype"}
+        if request["c5_mode"] != "certified_synthesis" or set(request) != required:
+            raise ValueError("invalid_c5_certified_synthesis_request")
+        # Import lazily: sintesis -> preparacion -> consensos. C5 owns its
+        # destination, failure report and dual transaction, including collisions.
+        from experimentos.consenso_5.sintesis import synthesize
+
+        target, fd = _private_output_parent(destination,
+                                            Path(request["case_root"]).resolve(strict=True),
+                                            Path(request["trusted_review"]).resolve().parent)
+        try:
+            return synthesize(request["case_root"], request["mix"], request["wav_estimates"],
+                              request["trusted_review"], request["branches"], target,
+                              output_subtype=request["output_subtype"])
+        finally:
+            os.close(fd)
     root = Path(destination).resolve()
     root.mkdir(exist_ok=False)
     report = dict(schema="c1_c6_synthetic_v1", method=method, C7="NOT_EXECUTED",

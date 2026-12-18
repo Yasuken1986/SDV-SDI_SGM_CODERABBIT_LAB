@@ -350,6 +350,12 @@ def render_branch(name, config, entries, root, mix_entry, mix, rate, output, rep
     stem = BRANCHES[name]
     ids, guides = admit(root, entries, "instrumental" if stem == "SDV" else "vocal",
                         mix_entry, mix, rate, report)
+    return render_admitted_branch(name, config, ids, guides, mix, rate, output, report)
+
+
+def render_admitted_branch(name, config, ids, guides, mix, rate, output, report):
+    """Render verified, ordered guides with an already validated configuration."""
+    stem = BRANCHES[name]
     prior, origin = prior_weights(config, ids)
     report.update(config=config, model_order=ids, prior=prior.tolist(), prior_origin=origin,
                   band_edges_hz=[i*rate/config["stft"]["n_fft"] for i in config["band_edges_bins"]],
