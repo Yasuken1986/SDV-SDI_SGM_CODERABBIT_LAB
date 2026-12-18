@@ -1,5 +1,6 @@
 """C5 log_ratio_geom: síntesis exclusivamente para expedientes sintéticos."""
 import ctypes
+import errno
 import io
 import json
 import math
@@ -318,6 +319,30 @@ def _publish(source, target):
         raise OSError(errno, os.strerror(errno))
 
 
+def link_report(source, target):
+    """Publish a closed, private report without replacing any directory entry."""
+    link = getattr(os, "link", None)
+    if link is not None:
+        link(source, target)
+        return "os.link"
+
+    # Termux can omit os.link even when Bionic exports linkat.
+    old, new = os.fsencode(source), os.fsencode(target)
+    if b"\0" in old or b"\0" in new:
+        raise ValueError("embedded null byte")
+    try:
+        linkat = ctypes.CDLL(None, use_errno=True).linkat
+    except (AttributeError, OSError) as exc:
+        raise OSError(errno.ENOSYS, "linkat unavailable") from exc
+    linkat.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int)
+    linkat.restype = ctypes.c_int
+    at_fdcwd = -100  # Linux / Android
+    if linkat(at_fdcwd, old, at_fdcwd, new, 0):
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code), target)
+    return "linkat"
+
+
 def _write_report(path, report):
     data = json.dumps(report, allow_nan=False, sort_keys=True, indent=2) + "\n"
     path.write_text(data, encoding="utf-8")
@@ -394,7 +419,7 @@ def synthesize(root, mix, branches, registry, specs, destination, *, output_subt
             with TemporaryDirectory(dir=dest.parent) as tmp:
                 path = Path(tmp) / "failure.json"
                 _write_report(path, report)
-                os.link(path, dest.with_name(dest.name + ".failure.json"))
+                link_report(path, dest.with_name(dest.name + ".failure.json"))
         except (OSError, ValueError, TypeError, MemoryError) as failure:
             report["diagnostic_write_error"] = str(failure)
         return report
