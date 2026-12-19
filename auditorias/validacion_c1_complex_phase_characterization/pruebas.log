@@ -1,0 +1,14 @@
+test_analytic_angles_and_total_cancellation (test_characterize.PhaseCases.test_analytic_angles_and_total_cancellation) ... ok
+test_common_rotation_and_pair_symmetry (test_characterize.PhaseCases.test_common_rotation_and_pair_symmetry) ... ok
+test_equal_phase_and_cardinality (test_characterize.PhaseCases.test_equal_phase_and_cardinality) ... ok
+test_extremes_bounds_and_determinism (test_characterize.PhaseCases.test_extremes_bounds_and_determinism) ... ok
+test_rejects_invalid_weights_and_geometry (test_characterize.PhaseCases.test_rejects_invalid_weights_and_geometry) ... ok
+test_same_angle_different_retention (test_characterize.PhaseCases.test_same_angle_different_retention) ... ok
+test_silence_support_and_experimental_floor (test_characterize.PhaseCases.test_silence_support_and_experimental_floor) ... ok
+test_time_frequency_and_stereo_locality (test_characterize.PhaseCases.test_time_frequency_and_stereo_locality) ... ok
+test_zero_weight_pairs_and_subnormal_weight (test_characterize.PhaseCases.test_zero_weight_pairs_and_subnormal_weight) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.032s
+
+OK

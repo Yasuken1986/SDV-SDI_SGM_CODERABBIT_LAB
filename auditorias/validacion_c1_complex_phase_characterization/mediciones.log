@@ -1,0 +1,11 @@
+coincidente: R=1 gamma=1 activos=2 soportados=2
+pi/3: R=0.8660254037844386 gamma=0.5 activos=2 soportados=2
+pi/2: R=0.70710678118654757 gamma=0 activos=2 soportados=2
+oposición total: R=0 gamma=-1 activos=2 soportados=2
+disidente débil: R=0.98449612403100772 gamma=-1 activos=2 soportados=2
+disidente dominante: R=0.98449612403100772 gamma=-1 activos=2 soportados=2
+peso dominante: R=0.75 gamma=-1 activos=2 soportados=2
+silencio: R=nan gamma=nan activos=0 soportados=0
+guía nula: R=1 gamma=nan activos=1 soportados=1
+guía pequeña sin piso: R=1 gamma=-1 activos=2 soportados=2
+guía pequeña con piso 1e-250: R=1 gamma=nan activos=2 soportados=1
