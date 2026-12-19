@@ -1,0 +1,11 @@
+test_both_modes_against_independent_dft_and_stereo (test_frequency_bands.FrequencyBandsTests.test_both_modes_against_independent_dft_and_stereo) ... ok
+test_effective_weights_overlap_and_specialization (test_frequency_bands.FrequencyBandsTests.test_effective_weights_overlap_and_specialization) ... ok
+test_independent_branches_and_actual_report (test_frequency_bands.FrequencyBandsTests.test_independent_branches_and_actual_report) ... ok
+test_static_equivalence_for_both_extractions (test_frequency_bands.FrequencyBandsTests.test_static_equivalence_for_both_extractions) ... ok
+test_unsupported_configurations_block (test_frequency_bands.FrequencyBandsTests.test_unsupported_configurations_block) ... ok
+test_validation_and_no_silent_renormalization (test_frequency_bands.FrequencyBandsTests.test_validation_and_no_silent_renormalization) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.070s
+
+OK

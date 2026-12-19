@@ -511,11 +511,47 @@ def static_weights(values, count):
     return weights
 
 
+def frequency_band_weights(values, count, bins):
+    """Validate explicit partitions and return the actual K × F weights."""
+    values = mapping(values, "weights")
+    require(set(values) == {"alpha", "phi"}, "weights requiere alpha y phi")
+    alpha, phi = values["alpha"], values["phi"]
+    require(isinstance(alpha, list) and len(alpha) == count and
+            all(isinstance(row, list) for row in alpha), "alpha: forma K x B obligatoria")
+    bands = len(alpha[0]) if alpha else 0
+    require(bands >= 2 and all(len(row) == bands for row in alpha),
+            "alpha: forma K x B con B >= 2 obligatoria")
+    require(isinstance(phi, list) and len(phi) == bands and
+            all(isinstance(row, list) and len(row) == bins for row in phi),
+            "phi: forma B x F obligatoria")
+    a = [[number(v, f"alpha[{k},{b}]") for b, v in enumerate(row)]
+         for k, row in enumerate(alpha)]
+    p = [[number(v, f"phi[{b},{f}]") for f, v in enumerate(row)]
+         for b, row in enumerate(phi)]
+    require(all(v >= 0 for row in a + p for v in row),
+            "alpha y phi requieren valores no negativos")
+    try:
+        require(all(abs(math.fsum(a[k][b] for k in range(count)) - 1) <= 1e-12
+                    for b in range(bands)), "alpha: cada banda debe sumar 1")
+        require(all(abs(math.fsum(p[b][f] for b in range(bands)) - 1) <= 1e-12
+                    for f in range(bins)), "phi: cada frecuencia debe sumar 1")
+        weights = [[math.fsum(a[k][b] * p[b][f] for b in range(bands))
+                    for f in range(bins)] for k in range(count)]
+        require(all(math.isfinite(v) and v >= 0 for row in weights for v in row),
+                "pesos efectivos no finitos o negativos")
+        require(all(abs(math.fsum(weights[k][f] for k in range(count)) - 1) <= 1e-12
+                    for f in range(bins)), "pesos efectivos: cada frecuencia debe sumar 1")
+    except OverflowError as exc:
+        raise Blocked("pesos por banda: suma fuera de rango") from exc
+    return np.asarray(weights, dtype=float), bands
+
+
 def render_branch(config, mix, guides, report):
     config = mapping(config, "configuración de rama")
     domain = config.get("fusion_domain")
     scheme = config.get("weighting_scheme")
-    require(scheme in ("arithmetic", "static"), "weighting_scheme debe ser arithmetic o static")
+    require(scheme in ("arithmetic", "static", "frequency_bands"),
+            "weighting_scheme debe ser arithmetic, static o frequency_bands")
     common = {"fusion_domain", "weighting_scheme"}
     weights = None
     if scheme == "static":
@@ -523,12 +559,15 @@ def render_branch(config, mix, guides, report):
         common.add("weights")
         report["weights_shared_lr"] = weights
     if domain == "waveform":
+        require(scheme != "frequency_bands", "frequency_bands requiere mask_stft")
         require(set(config) == common, "configuración incompatible con avg_wave")
         report["variant"] = "avg_wave"
         return waveform(mix, guides, weights)
     mode = config.get("mask_extraction_mode")
     require(domain == "mask_stft" and mode in ("projected_real", "magnitude_ratio"),
             "se requiere waveform o mask_stft con projected_real o magnitude_ratio")
+    if scheme == "frequency_bands":
+        common.add("weights")
     require(set(config) == common | {"mask_extraction_mode", "stft_params", "epsilon"},
             f"configuración incompatible con {mode}")
     params = mapping(config["stft_params"], "stft_params")
@@ -539,6 +578,13 @@ def render_branch(config, mix, guides, report):
     require(epsilon > 0, f"epsilon de {units} debe ser positivo")
     report["variant"] = mode
     transform = Transform(params, len(mix))
+    if scheme == "frequency_bands":
+        weights, bands = frequency_band_weights(config.get("weights"), len(guides), transform.n // 2 + 1)
+        report["weighting_scheme"] = scheme
+        report["weights_shared_lr"] = weights.tolist()
+        report["frequency_bands"] = {"K": len(guides), "B": bands, "F": transform.n // 2 + 1,
+                                     "normalized": True, "sum_absolute_tolerance": 1e-12,
+                                     "shared_lr": True}
     report["stft_geometry"] = {"padding_each_edge": transform.pad,
                               "crop_frames": transform.frames, "cola": True, "nola": True}
     report["roundtrip"] = {}
@@ -681,7 +727,7 @@ def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=
             require(branch not in repeated, "ID o SHA-256 repetido dentro o entre manifiestos")
             entries, guides = load_branch(root, rows, branch, profile, info, reviews)
             state["inputs"] = entries
-            if branch_configs[branch].get("weighting_scheme") != "static":
+            if branch_configs[branch].get("weighting_scheme") == "arithmetic":
                 state["weights_shared_lr"] = [1 / len(entries)] * len(entries)
             state["validations"] = {
                 "cardinality_and_duplicates": "PASS",

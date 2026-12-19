@@ -1,0 +1,20 @@
+test_arithmetic_rejects_explicit_weights (test_static_weights.StaticWeightsTests.test_arithmetic_rejects_explicit_weights) ... ok
+test_invalid_vectors (test_static_weights.StaticWeightsTests.test_invalid_vectors) ... ok
+test_projected_real (test_static_weights.StaticWeightsTests.test_projected_real) ... ok
+test_tolerance_does_not_normalize_and_zero_is_allowed (test_static_weights.StaticWeightsTests.test_tolerance_does_not_normalize_and_zero_is_allowed) ... ok
+test_unified_different_branch_weights_shared_by_both_channels (test_static_weights.StaticWeightsTests.test_unified_different_branch_weights_shared_by_both_channels) ... ok
+test_waveform (test_static_weights.StaticWeightsTests.test_waveform) ... ok
+test_arithmetic_static_phase_clipping_and_epsilon (test_magnitude_ratio.MagnitudeRatioTests.test_arithmetic_static_phase_clipping_and_epsilon) ... ok
+test_independent_branch_configs_and_wav (test_magnitude_ratio.MagnitudeRatioTests.test_independent_branch_configs_and_wav) ... ok
+test_invalid_configuration (test_magnitude_ratio.MagnitudeRatioTests.test_invalid_configuration) ... ok
+test_unified_selector_does_not_dispatch_magnitude_ratio (test_magnitude_ratio.MagnitudeRatioTests.test_unified_selector_does_not_dispatch_magnitude_ratio) ... ok
+test_B03_independence_direction (test_integracion_projected_real.C1ProjectedReal.test_B03_independence_direction) ... ok
+test_B04_analytic_bin (test_integracion_projected_real.C1ProjectedReal.test_B04_analytic_bin) ... ok
+test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) ... ok
+test_selects_avg_wave (test_integracion_unificada.C1UnifiedTests.test_selects_avg_wave) ... ok
+test_selects_projected_real (test_integracion_unificada.C1UnifiedTests.test_selects_projected_real) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.358s
+
+OK
