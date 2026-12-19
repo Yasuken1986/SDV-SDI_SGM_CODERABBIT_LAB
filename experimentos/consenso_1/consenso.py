@@ -1,4 +1,4 @@
-"""C1: two arithmetic references on locally supplied stereo WAV files."""
+"""C1: arithmetic and static consensus on locally supplied stereo WAV files."""
 
 import argparse
 import hashlib
@@ -430,7 +430,7 @@ class Transform:
                     and m["normalized_max"] <= PEAK_LIMIT for m in metrics.values()),
                 "error de reconstrucción STFT/iSTFT supera los límites de Cris")
 
-    def projected(self, mix, guides, epsilon):
+    def projected(self, mix, guides, epsilon, weights=None):
         output = np.empty_like(mix)
         for col, channel in enumerate(("L", "R")):
             x = self.pad_signal(mix[:, col])
@@ -454,28 +454,53 @@ class Transform:
                         ratio = numerator / den
                     require(np.isfinite(ratio).all(),
                             f"{context}, guía {guide}: cociente no finito")
-                    mask += np.clip(ratio, 0, 1)
-                self.accumulate(result, start, (1 - mask / len(stems)) * spectrum)
+                    clipped = np.clip(ratio, 0, 1)
+                    mask += clipped if weights is None else weights[guide - 1] * clipped
+                consensus = mask / len(stems) if weights is None else mask
+                self.accumulate(result, start, (1 - consensus) * spectrum)
             output[:, col] = self.crop(result)
         return output
 
 
-def waveform(mix, guides):
+def waveform(mix, guides, weights=None):
     removal = np.zeros_like(mix)
-    for guide in guides:
-        removal += guide
-    return mix - removal / len(guides)
+    if weights is None:
+        for guide in guides:
+            removal += guide
+        return mix - removal / len(guides)
+    for weight, guide in zip(weights, guides, strict=True):
+        removal += weight * guide
+    return mix - removal
+
+
+def static_weights(values, count):
+    require(isinstance(values, list) and len(values) == count,
+            "weights: vector explícito con longitud K obligatorio")
+    weights = [number(value, f"weights[{index}]") for index, value in enumerate(values)]
+    require(all(weight >= 0 for weight in weights), "weights: se requieren pesos no negativos")
+    try:
+        total = math.fsum(weights)
+    except OverflowError as exc:
+        raise Blocked("weights: suma fuera de rango") from exc
+    require(abs(total - 1.0) <= 1e-12, "weights: la suma debe ser unitaria")
+    return weights
 
 
 def render_branch(config, mix, guides, report):
     config = mapping(config, "configuración de rama")
     domain = config.get("fusion_domain")
-    require(config.get("weighting_scheme") == "arithmetic", "solo se admite media aritmética")
+    scheme = config.get("weighting_scheme")
+    require(scheme in ("arithmetic", "static"), "weighting_scheme debe ser arithmetic o static")
     common = {"fusion_domain", "weighting_scheme"}
+    weights = None
+    if scheme == "static":
+        weights = static_weights(config.get("weights"), len(guides))
+        common.add("weights")
+        report["weights_shared_lr"] = weights
     if domain == "waveform":
         require(set(config) == common, "configuración incompatible con avg_wave")
         report["variant"] = "avg_wave"
-        return waveform(mix, guides)
+        return waveform(mix, guides, weights)
     require(domain == "mask_stft" and config.get("mask_extraction_mode") == "projected_real",
             "se requiere waveform o mask_stft/projected_real")
     require(set(config) == common | {"mask_extraction_mode", "stft_params", "epsilon"},
@@ -491,7 +516,7 @@ def render_branch(config, mix, guides, report):
                               "crop_frames": transform.frames, "cola": True, "nola": True}
     report["roundtrip"] = {}
     transform.roundtrip(mix, report["roundtrip"])
-    return transform.projected(mix, guides, epsilon)
+    return transform.projected(mix, guides, epsilon, weights)
 
 
 def encode(path, values, info):
@@ -625,7 +650,8 @@ def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=
             require(branch not in repeated, "ID o SHA-256 repetido dentro o entre manifiestos")
             entries, guides = load_branch(root, rows, branch, profile, info, reviews)
             state["inputs"] = entries
-            state["weights_shared_lr"] = [1 / len(entries)] * len(entries)
+            if branch_configs[branch].get("weighting_scheme") != "static":
+                state["weights_shared_lr"] = [1 / len(entries)] * len(entries)
             state["validations"] = {
                 "cardinality_and_duplicates": "PASS",
                 "wav_geometry_finiteness_and_hashes": "PASS",

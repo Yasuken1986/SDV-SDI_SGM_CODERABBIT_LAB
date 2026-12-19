@@ -1,0 +1,7 @@
+test_selects_avg_wave (test_integracion_unificada.C1UnifiedTests.test_selects_avg_wave) ... ok
+test_selects_projected_real (test_integracion_unificada.C1UnifiedTests.test_selects_projected_real) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.074s
+
+OK

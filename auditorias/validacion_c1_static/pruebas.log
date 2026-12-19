@@ -1,0 +1,28 @@
+test_arithmetic_rejects_explicit_weights (test_static_weights.StaticWeightsTests.test_arithmetic_rejects_explicit_weights) ... ok
+test_invalid_vectors (test_static_weights.StaticWeightsTests.test_invalid_vectors) ... ok
+test_projected_real (test_static_weights.StaticWeightsTests.test_projected_real) ... ok
+test_tolerance_does_not_normalize_and_zero_is_allowed (test_static_weights.StaticWeightsTests.test_tolerance_does_not_normalize_and_zero_is_allowed) ... ok
+test_unified_different_branch_weights_shared_by_both_channels (test_static_weights.StaticWeightsTests.test_unified_different_branch_weights_shared_by_both_channels) ... ERROR
+test_waveform (test_static_weights.StaticWeightsTests.test_waveform) ... ok
+
+======================================================================
+ERROR: test_unified_different_branch_weights_shared_by_both_channels (test_static_weights.StaticWeightsTests.test_unified_different_branch_weights_shared_by_both_channels)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c1-static-weights/experimentos/consenso_1/tests/test_static_weights.py", line 46, in test_unified_different_branch_weights_shared_by_both_channels
+    report = f.run({})
+  File "/home/vercel-sandbox/workspace/repos/c1-static-weights/auditorias/validacion_c1/sintetico.py", line 138, in run
+    observed.append({"report": str((self.output / "report.json").relative_to(ROOT)),
+                                                                             ^^^^
+NameError: name 'ROOT' is not defined
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.034s
+
+FAILED (errors=1)
+test_unified_different_branch_weights_shared_by_both_channels (test_static_weights.StaticWeightsTests.test_unified_different_branch_weights_shared_by_both_channels) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.029s
+
+OK
