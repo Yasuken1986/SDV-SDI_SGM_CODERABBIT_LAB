@@ -1,0 +1,27 @@
+Linux-6.18.67-x86_64-with-glibc2.43 3.14.4 2.5.5 0.14.0 1.2.2
+
+Pruebas nuevas
+test_dispatch_rejects_unsupported_domains_modes_and_wrong_frames (test_time_frequency.TimeFrequencyTests.test_dispatch_rejects_unsupported_domains_modes_and_wrong_frames) ... ok
+test_final_smoothness_inclusive_and_not_raw_factors (test_time_frequency.TimeFrequencyTests.test_final_smoothness_inclusive_and_not_raw_factors) ... ok
+test_invalid_inputs (test_time_frequency.TimeFrequencyTests.test_invalid_inputs) ... ok
+test_joint_frames_match_scalar_reference (test_time_frequency.TimeFrequencyTests.test_joint_frames_match_scalar_reference) ... ok
+test_render_both_modes_against_dft_and_stereo_independence (test_time_frequency.TimeFrequencyTests.test_render_both_modes_against_dft_and_stereo_independence) ... ok
+test_small_products_keep_positive_support_and_relative_weights (test_time_frequency.TimeFrequencyTests.test_small_products_keep_positive_support_and_relative_weights) ... ok
+test_zero_joint_denominator (test_time_frequency.TimeFrequencyTests.test_zero_joint_denominator) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.049s
+
+OK
+
+Regresiones focalizadas
+test_boundary_and_no_repair (test_time_smooth.TimeSmoothTests.test_boundary_and_no_repair) ... ok
+test_both_modes_against_dft_and_stereo (test_time_smooth.TimeSmoothTests.test_both_modes_against_dft_and_stereo) ... ok
+test_static_equivalence_for_both_extractions (test_frequency_bands.FrequencyBandsTests.test_static_equivalence_for_both_extractions) ... ok
+test_arithmetic_static_phase_clipping_and_epsilon (test_magnitude_ratio.MagnitudeRatioTests.test_arithmetic_static_phase_clipping_and_epsilon) ... ok
+test_selects_projected_real (test_integracion_unificada.C1UnifiedTests.test_selects_projected_real) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.144s
+
+OK
