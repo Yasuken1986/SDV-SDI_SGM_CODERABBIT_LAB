@@ -1,0 +1,31 @@
++ set -euo pipefail
++ export PYTHONPATH=experimentos/consenso_1/tests
++ PYTHONPATH=experimentos/consenso_1/tests
++ /tmp/c1-time-smooth-venv/bin/python -B -m unittest -v test_time_smooth
+test_both_modes_against_dft_and_stereo (test_time_smooth.TimeSmoothTests.test_both_modes_against_dft_and_stereo) ... ok
+test_boundary_and_no_repair (test_time_smooth.TimeSmoothTests.test_boundary_and_no_repair) ... ok
+test_invalid_shapes_numbers_and_keys (test_time_smooth.TimeSmoothTests.test_invalid_shapes_numbers_and_keys) ... ok
+test_reject_unsupported_dispatch_and_wrong_transform_frame_count (test_time_smooth.TimeSmoothTests.test_reject_unsupported_dispatch_and_wrong_transform_frame_count) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.028s
+
+OK
++ /tmp/c1-time-smooth-venv/bin/python -B -m unittest -v test_static_weights.StaticWeightsTests.test_projected_real test_magnitude_ratio test_frequency_bands.FrequencyBandsTests.test_both_modes_against_independent_dft_and_stereo test_frequency_bands.FrequencyBandsTests.test_independent_branches_and_actual_report test_integracion_projected_real.C1ProjectedReal.test_B04_analytic_bin test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip test_integracion_unificada.C1UnifiedTests.test_selects_avg_wave test_integracion_unificada.C1UnifiedTests.test_selects_projected_real test_integracion_unificada.C1UnifiedTests.test_local_failure_before_and_after_dispatch
+test_projected_real (test_static_weights.StaticWeightsTests.test_projected_real) ... ok
+test_arithmetic_static_phase_clipping_and_epsilon (test_magnitude_ratio.MagnitudeRatioTests.test_arithmetic_static_phase_clipping_and_epsilon) ... ok
+test_independent_branch_configs_and_wav (test_magnitude_ratio.MagnitudeRatioTests.test_independent_branch_configs_and_wav) ... ok
+test_invalid_configuration (test_magnitude_ratio.MagnitudeRatioTests.test_invalid_configuration) ... ok
+test_unified_selector_does_not_dispatch_magnitude_ratio (test_magnitude_ratio.MagnitudeRatioTests.test_unified_selector_does_not_dispatch_magnitude_ratio) ... ok
+test_both_modes_against_independent_dft_and_stereo (test_frequency_bands.FrequencyBandsTests.test_both_modes_against_independent_dft_and_stereo) ... ok
+test_independent_branches_and_actual_report (test_frequency_bands.FrequencyBandsTests.test_independent_branches_and_actual_report) ... ok
+test_B04_analytic_bin (test_integracion_projected_real.C1ProjectedReal.test_B04_analytic_bin) ... ok
+test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) ... ok
+test_selects_avg_wave (test_integracion_unificada.C1UnifiedTests.test_selects_avg_wave) ... ok
+test_selects_projected_real (test_integracion_unificada.C1UnifiedTests.test_selects_projected_real) ... ok
+test_local_failure_before_and_after_dispatch (test_integracion_unificada.C1UnifiedTests.test_local_failure_before_and_after_dispatch) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.399s
+
+OK

@@ -430,7 +430,7 @@ class Transform:
                     and m["normalized_max"] <= PEAK_LIMIT for m in metrics.values()),
                 "error de reconstrucción STFT/iSTFT supera los límites de Cris")
 
-    def projected(self, mix, guides, epsilon, weights=None):
+    def projected(self, mix, guides, epsilon, weights=None, *, frame_weights=None):
         output = np.empty_like(mix)
         for col, channel in enumerate(("L", "R")):
             x = self.pad_signal(mix[:, col])
@@ -444,6 +444,7 @@ class Transform:
                     den = np.abs(spectrum) ** 2 + epsilon
                 require(np.isfinite(den).all(), f"{context}: denominador no finito")
                 mask = np.zeros_like(den)
+                current = weights if frame_weights is None else frame_weights[:, frame]
                 for guide, stem in enumerate(stems, 1):
                     estimate = self.analyze(stem, start)
                     with np.errstate(over="ignore", invalid="ignore"):
@@ -455,13 +456,13 @@ class Transform:
                     require(np.isfinite(ratio).all(),
                             f"{context}, guía {guide}: cociente no finito")
                     clipped = np.clip(ratio, 0, 1)
-                    mask += clipped if weights is None else weights[guide - 1] * clipped
-                consensus = mask / len(stems) if weights is None else mask
+                    mask += clipped if current is None else current[guide - 1] * clipped
+                consensus = mask / len(stems) if current is None else mask
                 self.accumulate(result, start, (1 - consensus) * spectrum)
             output[:, col] = self.crop(result)
         return output
 
-    def magnitude_ratio(self, mix, guides, epsilon, weights=None):
+    def magnitude_ratio(self, mix, guides, epsilon, weights=None, *, frame_weights=None):
         output = np.empty_like(mix)
         for col, channel in enumerate(("L", "R")):
             x = self.pad_signal(mix[:, col])
@@ -474,14 +475,15 @@ class Transform:
                     den = np.abs(spectrum) + epsilon
                 require(np.isfinite(den).all(), f"{context}: denominador no finito")
                 mask = np.zeros_like(den)
+                current = weights if frame_weights is None else frame_weights[:, frame]
                 for index, stem in enumerate(stems):
                     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
                         ratio = np.abs(self.analyze(stem, start)) / den
                     require(np.isfinite(ratio).all(),
                             f"{context}, guía {index + 1}: cociente no finito")
                     clipped = np.clip(ratio, 0, 1)
-                    mask += clipped if weights is None else weights[index] * clipped
-                consensus = mask / len(stems) if weights is None else mask
+                    mask += clipped if current is None else current[index] * clipped
+                consensus = mask / len(stems) if current is None else mask
                 self.accumulate(result, start, (1 - consensus) * spectrum)
             output[:, col] = self.crop(result)
         return output
@@ -546,12 +548,38 @@ def frequency_band_weights(values, count, bins):
     return np.asarray(weights, dtype=float), bands
 
 
+def time_smooth_weights(config, count, frames):
+    config = mapping(config, "weights de time_smooth")
+    require(set(config) == {"values", "max_delta"}, "time_smooth requiere values y max_delta")
+    max_delta = number(config["max_delta"], "max_delta")
+    require(max_delta >= 0, "max_delta debe ser no negativo")
+    values = config["values"]
+    require(count > 0 and frames > 0 and isinstance(values, list) and len(values) == count
+            and all(isinstance(row, list) and len(row) == frames for row in values),
+            "time_smooth: values requiere forma K x T")
+    rows = [[number(value, f"values[{k},{t}]") for t, value in enumerate(row)]
+            for k, row in enumerate(values)]
+    require(all(value >= 0 for row in rows for value in row),
+            "time_smooth: pesos no negativos obligatorios")
+    for t, column in enumerate(zip(*rows)):
+        try:
+            total = math.fsum(column)
+        except OverflowError as exc:
+            raise Blocked(f"time_smooth: suma fuera de rango en trama {t}") from exc
+        require(abs(total - 1.0) <= 1e-12, f"time_smooth: suma no unitaria en trama {t}")
+    for k, row in enumerate(rows):
+        for t in range(1, frames):
+            require(abs(row[t] - row[t - 1]) <= max_delta,
+                    f"time_smooth: variación superior a max_delta en guía {k}, trama {t}")
+    return np.asarray(rows, dtype=float), max_delta
+
+
 def render_branch(config, mix, guides, report):
     config = mapping(config, "configuración de rama")
     domain = config.get("fusion_domain")
     scheme = config.get("weighting_scheme")
-    require(scheme in ("arithmetic", "static", "frequency_bands"),
-            "weighting_scheme debe ser arithmetic, static o frequency_bands")
+    require(scheme in ("arithmetic", "static", "frequency_bands", "time_smooth"),
+            "weighting_scheme debe ser arithmetic, static, frequency_bands o time_smooth")
     common = {"fusion_domain", "weighting_scheme"}
     weights = None
     if scheme == "static":
@@ -560,13 +588,14 @@ def render_branch(config, mix, guides, report):
         report["weights_shared_lr"] = weights
     if domain == "waveform":
         require(scheme != "frequency_bands", "frequency_bands requiere mask_stft")
+        require(scheme != "time_smooth", "time_smooth requiere mask_stft")
         require(set(config) == common, "configuración incompatible con avg_wave")
         report["variant"] = "avg_wave"
         return waveform(mix, guides, weights)
     mode = config.get("mask_extraction_mode")
     require(domain == "mask_stft" and mode in ("projected_real", "magnitude_ratio"),
             "se requiere waveform o mask_stft con projected_real o magnitude_ratio")
-    if scheme == "frequency_bands":
+    if scheme in ("frequency_bands", "time_smooth"):
         common.add("weights")
     require(set(config) == common | {"mask_extraction_mode", "stft_params", "epsilon"},
             f"configuración incompatible con {mode}")
@@ -585,10 +614,19 @@ def render_branch(config, mix, guides, report):
         report["frequency_bands"] = {"K": len(guides), "B": bands, "F": transform.n // 2 + 1,
                                      "normalized": True, "sum_absolute_tolerance": 1e-12,
                                      "shared_lr": True}
+    elif scheme == "time_smooth":
+        weights, max_delta = time_smooth_weights(config["weights"], len(guides), len(transform.offsets))
+        report["weighting_scheme"] = scheme
+        report["weights_shared_lr"] = weights.tolist()
+        report["time_smooth"] = {"K": len(guides), "T": len(transform.offsets),
+                                 "max_delta": max_delta}
     report["stft_geometry"] = {"padding_each_edge": transform.pad,
                               "crop_frames": transform.frames, "cola": True, "nola": True}
     report["roundtrip"] = {}
     transform.roundtrip(mix, report["roundtrip"])
+    if scheme == "time_smooth":
+        extract = transform.projected if mode == "projected_real" else transform.magnitude_ratio
+        return extract(mix, guides, epsilon, frame_weights=weights)
     if mode == "magnitude_ratio":
         return transform.magnitude_ratio(mix, guides, epsilon, weights)
     if weights is None:
