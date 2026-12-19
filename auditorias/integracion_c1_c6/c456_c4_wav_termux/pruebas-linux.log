@@ -1,0 +1,10 @@
+test_collision_preserves_bytes_and_hash (__main__.Publication.test_collision_preserves_bytes_and_hash) ... ok
+test_parent_descriptor_remains_anchored (__main__.Publication.test_parent_descriptor_remains_anchored) ... ok
+test_readback_failure_cleans_staging (__main__.Publication.test_readback_failure_cleans_staging) ... ok
+test_unavailable_primitive_fails_closed (__main__.Publication.test_unavailable_primitive_fails_closed) ... ok
+test_verified_file_only_visible_after_publication (__main__.Publication.test_verified_file_only_visible_after_publication) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.033s
+
+OK

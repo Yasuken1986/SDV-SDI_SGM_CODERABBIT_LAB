@@ -1,0 +1,7 @@
+test_success_reproducible (test_consenso.Execution.test_success_reproducible) ... ok
+test_write_failure_isolated (test_consenso.Execution.test_write_failure_isolated) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.169s
+
+OK

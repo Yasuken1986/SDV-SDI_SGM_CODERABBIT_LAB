@@ -1,15 +1,17 @@
 """Standalone C4-1B pilot. CLI: config.json manifest.json output_directory."""
 import argparse
+import ctypes
 from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 import json
 from math import fsum, isfinite
+import os
 from pathlib import Path
 import re
+import secrets
 import struct
 import sys
-from tempfile import NamedTemporaryFile
 
 import numpy as np
 import soundfile as sf
@@ -332,16 +334,42 @@ def write_verified(path, data, rate):
     fmt = struct.pack("<HHIIHH", 3, 2, rate, rate*16, 16, 64)
     content = (b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + b"fact\x04\x00\x00\x00"
                + struct.pack("<I", len(data)) + b"data" + struct.pack("<I", len(payload)) + payload)
-    with NamedTemporaryFile(dir=path.parent, suffix=".wav") as tmp:
-        raw = b"RIFF" + struct.pack("<I", len(content)) + content
-        tmp.write(raw)
-        tmp.flush()
-        observed, observed_rate = sf.read(tmp.name, always_2d=True)
-        if observed_rate != rate or not np.array_equal(data, observed):
-            raise OSError("output_wav_verification_failed")
-        # Use separate staging file with explicit lifetime and atomic publication.
-        staged = Path(tmp.name)
-        path.hardlink_to(staged)
+    raw = b"RIFF" + struct.pack("<I", len(content)) + content
+    # Keep standalone C4 independent of the Termux adapter. Use the same
+    # renameat2 primitive, with both names relative to the held directory.
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renameat2
+    except AttributeError as exc:
+        raise OSError("renameat2_unavailable") from exc
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p,
+                       ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    target = os.fsencode(path.name)
+    if not target or target in (b".", b"..") or b"\0" in target:
+        raise ValueError("invalid_wav_destination")
+    parent_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        staged = ".c4-wav-" + secrets.token_hex(16)
+        fd = os.open(staged, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                     0o600, dir_fd=parent_fd)
+        published = False
+        try:
+            with os.fdopen(fd, "w+b") as tmp:
+                tmp.write(raw)
+                tmp.flush()
+                tmp.seek(0)
+                observed, observed_rate = sf.read(tmp, always_2d=True)
+                if observed_rate != rate or not np.array_equal(data, observed):
+                    raise OSError("output_wav_verification_failed")
+            if rename(parent_fd, os.fsencode(staged), parent_fd, target, 1) != 0:
+                error = ctypes.get_errno()
+                raise OSError(error, os.strerror(error), path)
+            published = True
+        finally:
+            if not published:
+                os.unlink(staged, dir_fd=parent_fd)
+    finally:
+        os.close(parent_fd)
     return sha256(raw).hexdigest()
 
 
