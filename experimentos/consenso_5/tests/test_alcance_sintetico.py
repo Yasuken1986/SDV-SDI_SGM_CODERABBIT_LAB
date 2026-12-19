@@ -1,6 +1,8 @@
 """Scope barrier tests; every WAV used here comes from synthetic fixtures."""
 from copy import deepcopy
+from hashlib import sha256
 import json
+import math
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -55,9 +57,36 @@ class ScopeTests(unittest.TestCase):
         first = self.run_case("first")
         self.assertEqual(first, self.run_case("second"))
         old = json.loads(Path("auditorias/validacion_c5_integral/report.json").read_text())
-        self.assertEqual({k: v for k, v in first.items() if k != "synthetic_provenance"}, old)
+        historical_comparison = deepcopy(first)
+        # The fixture predates synthetic_provenance, which run_case checks separately.
+        del historical_comparison["synthetic_provenance"]
+        for branch in ("branch_sdi", "branch_sdv"):
+            for channel in ("L", "R"):
+                current = historical_comparison["branches"][branch]["channels"][channel]
+                historical = old["branches"][branch]["channels"][channel]
+                # Only these FFT diagnostics may differ across platforms.
+                for field, values, baseline in (
+                    ("delta_stft", current, historical),
+                    ("error", current["roundtrip"], historical["roundtrip"]),
+                ):
+                    with self.subTest(branch=branch, channel=channel, metric=field):
+                        value = values.pop(field)
+                        del baseline[field]
+                        self.assertIn(type(value), (int, float))
+                        self.assertTrue(math.isfinite(value), value)
+                        if field == "error":
+                            self.assertLessEqual(value, 1e-10)
+        self.assertEqual(historical_comparison, old)
+
         for path in (self.root / "first").iterdir():
             self.assertEqual(path.read_bytes(), (self.root / "second" / path.name).read_bytes())
+        for name, expected in (
+            ("SDI.wav", "6814dc22c8d7078939618bb239ff1044e177115c976ccffe28f3b510bd7fe4e7"),
+            ("SDV.wav", "77b1af20b57aa89ae851f64b6034f6ec208c5f1442f3d96f97fb5a4515def9ff"),
+        ):
+            with self.subTest(wav=name):
+                self.assertEqual(sha256((self.root / "first" / name).read_bytes()).hexdigest(),
+                                 expected)
 
     def test_mix_missing(self):
         self.f.cfg["mix_original"].pop("synthetic_provenance")
