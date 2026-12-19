@@ -1,0 +1,9 @@
+test_arithmetic_static_phase_clipping_and_epsilon (test_magnitude_ratio.MagnitudeRatioTests.test_arithmetic_static_phase_clipping_and_epsilon) ... ok
+test_independent_branch_configs_and_wav (test_magnitude_ratio.MagnitudeRatioTests.test_independent_branch_configs_and_wav) ... ok
+test_invalid_configuration (test_magnitude_ratio.MagnitudeRatioTests.test_invalid_configuration) ... ok
+test_unified_selector_does_not_dispatch_magnitude_ratio (test_magnitude_ratio.MagnitudeRatioTests.test_unified_selector_does_not_dispatch_magnitude_ratio) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.133s
+
+OK

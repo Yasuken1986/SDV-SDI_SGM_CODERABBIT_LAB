@@ -1,0 +1,84 @@
+test_B01_roundtrip (test_integracion_projected_real.C1ProjectedReal.test_B01_roundtrip) ... ok
+test_B02_overlap (test_integracion_projected_real.C1ProjectedReal.test_B02_overlap) ... ok
+test_B03_independence_direction (test_integracion_projected_real.C1ProjectedReal.test_B03_independence_direction) ... ok
+test_B04_analytic_bin (test_integracion_projected_real.C1ProjectedReal.test_B04_analytic_bin) ... ok
+test_B05_energy_silence_epsilon (test_integracion_projected_real.C1ProjectedReal.test_B05_energy_silence_epsilon) ... ok
+test_B06_edges_consistency (test_integracion_projected_real.C1ProjectedReal.test_B06_edges_consistency) ... ok
+test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) ...
+  test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) (label='denominador') ... ERROR
+  test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) (label='numerador') ... ERROR
+  test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) (label='cociente') ... ERROR
+test_B07_wav_formats_and_range (test_integracion_projected_real.C1ProjectedReal.test_B07_wav_formats_and_range) ... ok
+test_B08_residual (test_integracion_projected_real.C1ProjectedReal.test_B08_residual) ... ok
+test_B09_blocking (test_integracion_projected_real.C1ProjectedReal.test_B09_blocking) ... ok
+test_arithmetic_static_phase_clipping_and_epsilon (test_magnitude_ratio.MagnitudeRatioTests.test_arithmetic_static_phase_clipping_and_epsilon) ... ok
+test_independent_branch_configs_and_wav (test_magnitude_ratio.MagnitudeRatioTests.test_independent_branch_configs_and_wav) ... FAIL
+test_invalid_configuration (test_magnitude_ratio.MagnitudeRatioTests.test_invalid_configuration) ... ok
+test_unified_selector_does_not_dispatch_magnitude_ratio (test_magnitude_ratio.MagnitudeRatioTests.test_unified_selector_does_not_dispatch_magnitude_ratio) ... ok
+
+======================================================================
+ERROR: test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) (label='denominador')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/tests/test_integracion_projected_real.py", line 245, in test_B07_nonfinite_before_clip
+    report = self.state(f, f"{label} no finito")
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/tests/test_integracion_projected_real.py", line 55, in state
+    report = f.run({})
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/auditorias/validacion_c1/sintetico.py", line 136, in run
+    report = c1.render(config, self.output, trusted_review_path=registry)
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/consenso.py", line 713, in render
+    values = render_branch(settings, mix, guides, state)
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/consenso.py", line 548, in render_branch
+    return transform.projected(mix, guides, epsilon, weights)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: C1ProjectedReal.test_B07_nonfinite_before_clip.<locals>.inject() takes 4 positional arguments but 5 were given
+
+======================================================================
+ERROR: test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) (label='numerador')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/tests/test_integracion_projected_real.py", line 245, in test_B07_nonfinite_before_clip
+    report = self.state(f, f"{label} no finito")
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/tests/test_integracion_projected_real.py", line 55, in state
+    report = f.run({})
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/auditorias/validacion_c1/sintetico.py", line 136, in run
+    report = c1.render(config, self.output, trusted_review_path=registry)
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/consenso.py", line 713, in render
+    values = render_branch(settings, mix, guides, state)
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/consenso.py", line 548, in render_branch
+    return transform.projected(mix, guides, epsilon, weights)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: C1ProjectedReal.test_B07_nonfinite_before_clip.<locals>.inject() takes 4 positional arguments but 5 were given
+
+======================================================================
+ERROR: test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) (label='cociente')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/tests/test_integracion_projected_real.py", line 245, in test_B07_nonfinite_before_clip
+    report = self.state(f, f"{label} no finito")
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/tests/test_integracion_projected_real.py", line 55, in state
+    report = f.run({})
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/auditorias/validacion_c1/sintetico.py", line 136, in run
+    report = c1.render(config, self.output, trusted_review_path=registry)
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/consenso.py", line 713, in render
+    values = render_branch(settings, mix, guides, state)
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/consenso.py", line 548, in render_branch
+    return transform.projected(mix, guides, epsilon, weights)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: C1ProjectedReal.test_B07_nonfinite_before_clip.<locals>.inject() takes 4 positional arguments but 5 were given
+
+======================================================================
+FAIL: test_independent_branch_configs_and_wav (test_magnitude_ratio.MagnitudeRatioTests.test_independent_branch_configs_and_wav)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/experimentos/consenso_1/tests/test_magnitude_ratio.py", line 82, in test_independent_branch_configs_and_wav
+    actual = f.samples(branch)
+  File "/home/vercel-sandbox/workspace/repos/c1-magnitude-ratio/auditorias/validacion_c1/sintetico.py", line 151, in samples
+    assert data.shape == (N, 2) and sr == SR
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.707s
+
+FAILED (failures=1, errors=3)

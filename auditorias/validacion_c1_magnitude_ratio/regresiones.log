@@ -1,0 +1,10 @@
+test_selects_avg_wave (test_integracion_unificada.C1UnifiedTests.test_selects_avg_wave) ... ok
+test_selects_projected_real (test_integracion_unificada.C1UnifiedTests.test_selects_projected_real) ... ok
+test_waveform (test_static_weights.StaticWeightsTests.test_waveform) ... ok
+test_projected_real (test_static_weights.StaticWeightsTests.test_projected_real) ... ok
+test_B07_nonfinite_before_clip (test_integracion_projected_real.C1ProjectedReal.test_B07_nonfinite_before_clip) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.272s
+
+OK

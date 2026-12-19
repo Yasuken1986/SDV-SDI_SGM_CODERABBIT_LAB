@@ -461,6 +461,31 @@ class Transform:
             output[:, col] = self.crop(result)
         return output
 
+    def magnitude_ratio(self, mix, guides, epsilon, weights=None):
+        output = np.empty_like(mix)
+        for col, channel in enumerate(("L", "R")):
+            x = self.pad_signal(mix[:, col])
+            stems = [self.pad_signal(guide[:, col]) for guide in guides]
+            result = np.zeros(self.length)
+            for frame, start in enumerate(self.offsets):
+                spectrum = self.analyze(x, start)
+                context = f"magnitude_ratio canal {channel}, trama {frame}"
+                with np.errstate(over="ignore", invalid="ignore"):
+                    den = np.abs(spectrum) + epsilon
+                require(np.isfinite(den).all(), f"{context}: denominador no finito")
+                mask = np.zeros_like(den)
+                for index, stem in enumerate(stems):
+                    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                        ratio = np.abs(self.analyze(stem, start)) / den
+                    require(np.isfinite(ratio).all(),
+                            f"{context}, guía {index + 1}: cociente no finito")
+                    clipped = np.clip(ratio, 0, 1)
+                    mask += clipped if weights is None else weights[index] * clipped
+                consensus = mask / len(stems) if weights is None else mask
+                self.accumulate(result, start, (1 - consensus) * spectrum)
+            output[:, col] = self.crop(result)
+        return output
+
 
 def waveform(mix, guides, weights=None):
     removal = np.zeros_like(mix)
@@ -501,21 +526,27 @@ def render_branch(config, mix, guides, report):
         require(set(config) == common, "configuración incompatible con avg_wave")
         report["variant"] = "avg_wave"
         return waveform(mix, guides, weights)
-    require(domain == "mask_stft" and config.get("mask_extraction_mode") == "projected_real",
-            "se requiere waveform o mask_stft/projected_real")
+    mode = config.get("mask_extraction_mode")
+    require(domain == "mask_stft" and mode in ("projected_real", "magnitude_ratio"),
+            "se requiere waveform o mask_stft con projected_real o magnitude_ratio")
     require(set(config) == common | {"mask_extraction_mode", "stft_params", "epsilon"},
-            "configuración incompatible con projected_real")
+            f"configuración incompatible con {mode}")
     params = mapping(config["stft_params"], "stft_params")
     require(set(params) == {"n_fft", "hop_length", "analysis_window", "synthesis_window",
                            "center_padding"}, "stft_params incompletos o desconocidos")
     epsilon = number(config["epsilon"], "epsilon")
-    require(epsilon > 0, "epsilon de potencia debe ser positivo")
-    report["variant"] = "projected_real"
+    units = "potencia" if mode == "projected_real" else "amplitud"
+    require(epsilon > 0, f"epsilon de {units} debe ser positivo")
+    report["variant"] = mode
     transform = Transform(params, len(mix))
     report["stft_geometry"] = {"padding_each_edge": transform.pad,
                               "crop_frames": transform.frames, "cola": True, "nola": True}
     report["roundtrip"] = {}
     transform.roundtrip(mix, report["roundtrip"])
+    if mode == "magnitude_ratio":
+        return transform.magnitude_ratio(mix, guides, epsilon, weights)
+    if weights is None:
+        return transform.projected(mix, guides, epsilon)
     return transform.projected(mix, guides, epsilon, weights)
 
 
@@ -677,7 +708,11 @@ def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=
                 if core4_avg_wave:
                     require(branch_configs[branch].get("fusion_domain") == "waveform",
                             "avg_wave de integración exige dominio waveform")
-                values = render_branch(branch_configs[branch], mix, guides, state)
+                settings = branch_configs[branch]
+                if report.get("selection_mode") == "unified" and settings.get("fusion_domain") == "mask_stft":
+                    require(settings.get("mask_extraction_mode") != "magnitude_ratio",
+                            "magnitude_ratio requiere configuración por rama sin variant global")
+                values = render_branch(settings, mix, guides, state)
                 state["output_sha256"], exported = encode(path, values, info)
                 state["output"] = path.name
                 if report.get("selection_mode") == "unified":
