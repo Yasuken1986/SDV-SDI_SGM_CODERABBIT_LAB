@@ -320,27 +320,14 @@ def _publish(source, target):
 
 
 def link_report(source, target):
-    """Publish a closed, private report without replacing any directory entry."""
-    link = getattr(os, "link", None)
-    if link is not None:
-        link(source, target)
-        return "os.link"
-
-    # Termux can omit os.link even when Bionic exports linkat.
-    old, new = os.fsencode(source), os.fsencode(target)
-    if b"\0" in old or b"\0" in new:
+    """Move a complete, closed report into place without replacing the target."""
+    if b"\0" in os.fsencode(source) or b"\0" in os.fsencode(target):
         raise ValueError("embedded null byte")
     try:
-        linkat = ctypes.CDLL(None, use_errno=True).linkat
-    except (AttributeError, OSError) as exc:
-        raise OSError(errno.ENOSYS, "linkat unavailable") from exc
-    linkat.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int)
-    linkat.restype = ctypes.c_int
-    at_fdcwd = -100  # Linux / Android
-    if linkat(at_fdcwd, old, at_fdcwd, new, 0):
-        code = ctypes.get_errno()
-        raise OSError(code, os.strerror(code), target)
-    return "linkat"
+        _publish(source, target)
+    except AttributeError as exc:
+        raise OSError(errno.ENOSYS, "renameat2 unavailable") from exc
+    return "renameat2"
 
 
 def _write_report(path, report):
@@ -414,7 +401,7 @@ def synthesize(root, mix, branches, registry, specs, destination, *, output_subt
         report.update(status="BLOCKED", code=code, reason=str(exc) or type(exc).__name__)
         if "budget" in report:
             report["prefix_complete"] = report["counts"]["visited"] == report["budget"]["planned_cells"]
-        # Hard link publishes a complete diagnostic without replacing any previous report.
+        # Rename without replacement publishes a complete diagnostic without replacing any previous report.
         try:
             with TemporaryDirectory(dir=dest.parent) as tmp:
                 path = Path(tmp) / "failure.json"

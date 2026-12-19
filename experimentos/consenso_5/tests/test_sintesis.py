@@ -300,7 +300,12 @@ class Campaign(unittest.TestCase):
             self.run_case("write", "output_verification_failed")
 
     def test_publish_abort_and_no_replace(self):
+        publish = s._publish
+
         def fail(stage, dest):
+            # Inject a WAV transaction failure and publish its JSON with the real syscall.
+            if stage.is_file():
+                return publish(stage, dest)
             self.assertEqual(len(list(stage.glob("*.wav"))), 2)
             self.assertTrue((stage/"report.json").is_file())
             self.assertFalse(dest.exists())
