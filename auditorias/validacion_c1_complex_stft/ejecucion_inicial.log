@@ -1,0 +1,32 @@
+Linux-6.18.67-x86_64-with-glibc2.43 3.14.4 2.5.5 0.14.0 1.2.2
+test_core4_branch_configs_geometries_and_wav (test_complex_stft.ComplexStftFlowTests.test_core4_branch_configs_geometries_and_wav) ... ok
+test_existing_global_selector_cannot_dispatch_complex (test_complex_stft.ComplexStftFlowTests.test_existing_global_selector_cannot_dispatch_complex) ... ok
+test_all_five_schemes_against_full_dft (test_complex_stft.ComplexStftTests.test_all_five_schemes_against_full_dft) ...
+  test_all_five_schemes_against_full_dft (test_complex_stft.ComplexStftTests.test_all_five_schemes_against_full_dft) (scheme='time_smooth') ... ERROR
+test_phase_cancellation_and_stereo_independence (test_complex_stft.ComplexStftTests.test_phase_cancellation_and_stereo_independence) ... ok
+test_reject_incompatible_parameters (test_complex_stft.ComplexStftTests.test_reject_incompatible_parameters) ... ok
+test_reject_nonfinite_complex_intermediate_even_for_zero_weight (test_complex_stft.ComplexStftTests.test_reject_nonfinite_complex_intermediate_even_for_zero_weight) ... ok
+test_transform_linearity_and_roundtrip_both_channels (test_complex_stft.ComplexStftTests.test_transform_linearity_and_roundtrip_both_channels) ... ok
+
+======================================================================
+ERROR: test_all_five_schemes_against_full_dft (test_complex_stft.ComplexStftTests.test_all_five_schemes_against_full_dft) (scheme='time_smooth')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c1-complex-stft/experimentos/consenso_1/tests/test_complex_stft.py", line 60, in test_all_five_schemes_against_full_dft
+    actual = c1.render_branch(config(scheme, params), self.mix, self.guides, report)
+  File "/home/vercel-sandbox/workspace/repos/c1-complex-stft/experimentos/consenso_1/consenso.py", line 711, in render_branch
+    weights, max_delta = time_smooth_weights(config["weights"], len(guides), len(transform.offsets))
+                         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vercel-sandbox/workspace/repos/c1-complex-stft/experimentos/consenso_1/consenso.py", line 587, in time_smooth_weights
+    require(abs(row[t] - row[t - 1]) <= max_delta,
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"time_smooth: variación superior a max_delta en guía {k}, trama {t}")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vercel-sandbox/workspace/repos/c1-complex-stft/experimentos/consenso_1/consenso.py", line 54, in require
+    raise Blocked(message)
+consenso.Blocked: time_smooth: variación superior a max_delta en guía 0, trama 7
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.112s
+
+FAILED (errors=1)

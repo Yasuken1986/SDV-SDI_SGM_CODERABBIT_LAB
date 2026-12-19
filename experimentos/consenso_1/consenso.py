@@ -430,6 +430,30 @@ class Transform:
                     and m["normalized_max"] <= PEAK_LIMIT for m in metrics.values()),
                 "error de reconstrucción STFT/iSTFT supera los límites de Cris")
 
+    def complex_stft(self, mix, guides, weights=None, *, frame_weights=None, joint_weights=None):
+        output = np.empty_like(mix)
+        for col, channel in enumerate(("L", "R")):
+            stems = [self.pad_signal(guide[:, col]) for guide in guides]
+            removal = np.zeros(self.length)
+            for frame, start in enumerate(self.offsets):
+                current = joint_weights(frame) if joint_weights is not None else (
+                    frame_weights[:, frame] if frame_weights is not None else weights)
+                spectrum = np.zeros(self.n // 2 + 1, dtype=np.complex128)
+                context = f"complex_stft canal {channel}, trama {frame}"
+                with np.errstate(over="ignore", invalid="ignore"):
+                    for index, stem in enumerate(stems):
+                        estimate = self.analyze(stem, start)
+                        require(np.isfinite(estimate).all(),
+                                f"{context}, guía {index + 1}: espectro no finito")
+                        weight = 1 / len(stems) if current is None else current[index]
+                        spectrum += weight * estimate
+                    require(np.isfinite(spectrum).all(), f"{context}: consenso no finito")
+                    self.accumulate(removal, start, spectrum)
+            with np.errstate(over="ignore", invalid="ignore"):
+                output[:, col] = mix[:, col] - self.crop(removal)
+            require(np.isfinite(output[:, col]).all(), f"complex_stft canal {channel}: resta no finita")
+        return output
+
     def projected(self, mix, guides, epsilon, weights=None, *, frame_weights=None, joint_weights=None):
         output = np.empty_like(mix)
         for col, channel in enumerate(("L", "R")):
@@ -656,19 +680,24 @@ def render_branch(config, mix, guides, report):
         require(set(config) == common, "configuración incompatible con avg_wave")
         report["variant"] = "avg_wave"
         return waveform(mix, guides, weights)
-    mode = config.get("mask_extraction_mode")
-    require(domain == "mask_stft" and mode in ("projected_real", "magnitude_ratio"),
-            "se requiere waveform o mask_stft con projected_real o magnitude_ratio")
+    complex_domain = domain == "complex_stft"
+    mode = "complex_stft" if complex_domain else config.get("mask_extraction_mode")
+    require(complex_domain or (domain == "mask_stft" and mode in ("projected_real", "magnitude_ratio")),
+            "se requiere waveform, complex_stft o mask_stft con projected_real o magnitude_ratio")
     if scheme in ("frequency_bands", "time_smooth", "time_frequency"):
         common.add("weights")
-    require(set(config) == common | {"mask_extraction_mode", "stft_params", "epsilon"},
+    common.add("stft_params")
+    if not complex_domain:
+        common.update(("mask_extraction_mode", "epsilon"))
+    require(set(config) == common,
             f"configuración incompatible con {mode}")
     params = mapping(config["stft_params"], "stft_params")
     require(set(params) == {"n_fft", "hop_length", "analysis_window", "synthesis_window",
                            "center_padding"}, "stft_params incompletos o desconocidos")
-    epsilon = number(config["epsilon"], "epsilon")
-    units = "potencia" if mode == "projected_real" else "amplitud"
-    require(epsilon > 0, f"epsilon de {units} debe ser positivo")
+    if not complex_domain:
+        epsilon = number(config["epsilon"], "epsilon")
+        units = "potencia" if mode == "projected_real" else "amplitud"
+        require(epsilon > 0, f"epsilon de {units} debe ser positivo")
     report["variant"] = mode
     transform = Transform(params, len(mix))
     if scheme == "frequency_bands":
@@ -693,6 +722,13 @@ def render_branch(config, mix, guides, report):
                               "crop_frames": transform.frames, "cola": True, "nola": True}
     report["roundtrip"] = {}
     transform.roundtrip(mix, report["roundtrip"])
+    if complex_domain:
+        report["weighting_scheme"] = scheme
+        if scheme == "time_frequency":
+            return transform.complex_stft(mix, guides, joint_weights=joint)
+        if scheme == "time_smooth":
+            return transform.complex_stft(mix, guides, frame_weights=weights)
+        return transform.complex_stft(mix, guides, weights)
     if scheme == "time_frequency":
         extract = transform.projected if mode == "projected_real" else transform.magnitude_ratio
         return extract(mix, guides, epsilon, joint_weights=joint)
@@ -865,9 +901,12 @@ def render(config_path, output_dir, *, trusted_review_path=None, core4_avg_wave=
                     require(branch_configs[branch].get("fusion_domain") == "waveform",
                             "avg_wave de integración exige dominio waveform")
                 settings = branch_configs[branch]
-                if report.get("selection_mode") == "unified" and settings.get("fusion_domain") == "mask_stft":
-                    require(settings.get("mask_extraction_mode") != "magnitude_ratio",
-                            "magnitude_ratio requiere configuración por rama sin variant global")
+                if report.get("selection_mode") == "unified":
+                    require(settings.get("fusion_domain") != "complex_stft",
+                            "complex_stft requiere configuración por rama sin variant global")
+                    if settings.get("fusion_domain") == "mask_stft":
+                        require(settings.get("mask_extraction_mode") != "magnitude_ratio",
+                                "magnitude_ratio requiere configuración por rama sin variant global")
                 values = render_branch(settings, mix, guides, state)
                 state["output_sha256"], exported = encode(path, values, info)
                 state["output"] = path.name

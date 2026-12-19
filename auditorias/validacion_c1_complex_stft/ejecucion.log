@@ -1,0 +1,23 @@
+Linux-6.18.67-x86_64-with-glibc2.43 3.14.4 2.5.5 0.14.0 1.2.2
+test_core4_branch_configs_geometries_and_wav (test_complex_stft.ComplexStftFlowTests.test_core4_branch_configs_geometries_and_wav) ... ok
+test_existing_global_selector_cannot_dispatch_complex (test_complex_stft.ComplexStftFlowTests.test_existing_global_selector_cannot_dispatch_complex) ... ok
+test_all_five_schemes_against_full_dft (test_complex_stft.ComplexStftTests.test_all_five_schemes_against_full_dft) ... ok
+test_phase_cancellation_and_stereo_independence (test_complex_stft.ComplexStftTests.test_phase_cancellation_and_stereo_independence) ... ok
+test_reject_incompatible_parameters (test_complex_stft.ComplexStftTests.test_reject_incompatible_parameters) ... ok
+test_reject_nonfinite_complex_intermediate_even_for_zero_weight (test_complex_stft.ComplexStftTests.test_reject_nonfinite_complex_intermediate_even_for_zero_weight) ... ok
+test_transform_linearity_and_roundtrip_both_channels (test_complex_stft.ComplexStftTests.test_transform_linearity_and_roundtrip_both_channels) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.113s
+
+OK
+test_selects_avg_wave (test_integracion_unificada.C1UnifiedTests.test_selects_avg_wave) ... ok
+test_selects_projected_real (test_integracion_unificada.C1UnifiedTests.test_selects_projected_real) ... ok
+test_mixed_selection_rejected_even_with_local_manifest_fault (test_integracion_unificada.C1UnifiedTests.test_mixed_selection_rejected_even_with_local_manifest_fault) ... ok
+test_render_both_modes_against_dft_and_stereo_independence (test_time_frequency.TimeFrequencyTests.test_render_both_modes_against_dft_and_stereo_independence) ... ok
+test_waveform (test_static_weights.StaticWeightsTests.test_waveform) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.207s
+
+OK
