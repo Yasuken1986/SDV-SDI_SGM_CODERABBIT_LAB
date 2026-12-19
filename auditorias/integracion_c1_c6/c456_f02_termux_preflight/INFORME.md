@@ -2,7 +2,15 @@
 
 # F‑02 · Paquete de preflight Android/Termux
 
-**Estado de entrega:** listo para revisión de Cris. Preflight Android/Termux, pruebas sintéticas nuevas, audio real, MVSEP y C7: `NOT_EXECUTED`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e55003f9ef2d4c921bd94be1be146cab80260fe8284c62b56a1245f5587e43b -->
+
+**Resultado posterior:** Will comunicó un `PASS` en el Poco X6 Pro. El [registro de cierre y pendientes C456](CIERRE_F02_TERMUX_Y_PENDIENTES_C456.md) identifica la evidencia aportada y qué rutas siguen sin validarse en el dispositivo.
+
+**Estado de la entrega original:** listo para revisión de Cris. En esa entrega, el preflight Android/Termux, las pruebas sintéticas nuevas, el audio real, MVSEP y C7 estaban `NOT_EXECUTED`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Referencia y alcance
 
@@ -23,7 +31,7 @@ No acepta rutas ni argumentos, no usa almacenamiento compartido, no toca entrada
 
 ## Requisitos en el Poco X6 Pro
 
-Termux oficial (`com.termux`), Python 3 con biblioteca estándar y operaciones relativas a descriptores, libc con símbolo `renameat2` y un kernel/montaje que acepte `RENAME_NOREPLACE` para archivos regulares en el HOME privado. No requiere NumPy, SoundFile, gmpy2, almacenamiento compartido ni permisos extra. Git y GNU coreutils (`sha256sum`, `cmp`, `sed`) se usan para obtener y auditar el paquete. El comportamiento del dispositivo está por comprobar.
+Termux oficial (`com.termux`), Python 3 con biblioteca estándar y operaciones relativas a descriptores, libc con símbolo `renameat2` y un kernel/montaje que acepte `RENAME_NOREPLACE` para archivos regulares en el HOME privado. No requiere NumPy, SoundFile, gmpy2, almacenamiento compartido ni permisos extra. Git y GNU coreutils (`sha256sum`, `cmp`, `sed`) se usan para obtener y auditar el paquete.
 
 <!-- coderabbit-ai-generated:v1 -->
 
