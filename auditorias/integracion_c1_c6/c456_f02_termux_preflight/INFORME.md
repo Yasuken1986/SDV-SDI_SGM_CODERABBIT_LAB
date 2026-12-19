@@ -78,6 +78,10 @@ Pega el bloque completo en Bash de Termux. Crea una copia nueva bajo el HOME pri
 
 **Esperar la revisión de Cris y la autorización final de Cris y Will.** Si el bloque A terminó con error, no ejecutar este bloque. Desde cualquier directorio de Termux, pega:
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4f6789f195a262b82991ea350e77a850101f41a42d1ea6b9f25103357b2439b1 -->
+
 ```bash
 (
   cd "$HOME/c456-f02-auditoria/auditorias/integracion_c1_c6/c456_f02_termux_preflight" || exit 2
@@ -87,12 +91,14 @@ Pega el bloque completo en Bash de Termux. Crea una copia nueva bajo el HOME pri
   fi
   printf '%s  %s\n' d02a271e478135105d785c72b35b6c362eaa4d17634fff3fc75f6c5e990377cc SHA256SUMS | sha256sum -c - || exit 2
   sha256sum -c SHA256SUMS || exit 2
-  python -I -B preflight.py
+  python -I -B -c 'import runpy,sys; sys.path.insert(0,"vendor"); runpy.run_path("preflight.py",run_name="__main__")'
   rc=$?
   printf 'exit=%s\n' "$rc"
   exit "$rc"
 )
 ```
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Compartir el JSON y el código de salida. `0/PASS` exige todas las etapas, incluido `EEXIST` y la limpieza. `1/FAIL` indica una garantía incumplida. `2/BLOCKED` indica que el entorno o una operación no pudo verificarse; las etapas no alcanzadas permanecen `NOT_EXECUTED`. No ejecutar la suite sintética a continuación.
 
