@@ -1,0 +1,114 @@
+{
+  "C7": "NOT_EXECUTED",
+  "cases": [
+    {
+      "case": "test_dependency_negative",
+      "status": "PASS"
+    },
+    {
+      "case": "test_authorization_is_per_call_and_does_not_override_admission",
+      "status": "PASS"
+    },
+    {
+      "case": "test_c4_admission_distinct_then_real_interface_on_artificial_data",
+      "status": "PASS"
+    },
+    {
+      "case": "test_c6_default_policy_does_not_dispatch",
+      "status": "PASS"
+    },
+    {
+      "case": "test_c6_explicit_h3_reuses_scores_and_exports_without_cross_talk",
+      "status": "PASS"
+    },
+    {
+      "case": "test_rejected_guide_only_leaves_other_valid_branch",
+      "status": "PASS"
+    },
+    {
+      "case": "test_c5_repeat_and_verify_exports",
+      "status": "PASS",
+      "wav": {
+        "identity/SDI.wav": {
+          "channels": 2,
+          "frames": 61,
+          "rate": 8000,
+          "sha256": "3a4b8766f22650081b8046aad3a8451236e3d30aede26d3315616a605a4663ff"
+        },
+        "identity/SDV.wav": {
+          "channels": 2,
+          "frames": 61,
+          "rate": 8000,
+          "sha256": "3a4b8766f22650081b8046aad3a8451236e3d30aede26d3315616a605a4663ff"
+        },
+        "nominal/SDI.wav": {
+          "channels": 2,
+          "frames": 61,
+          "rate": 8000,
+          "sha256": "6814dc22c8d7078939618bb239ff1044e177115c976ccffe28f3b510bd7fe4e7"
+        },
+        "nominal/SDV.wav": {
+          "channels": 2,
+          "frames": 61,
+          "rate": 8000,
+          "sha256": "77b1af20b57aa89ae851f64b6034f6ec208c5f1442f3d96f97fb5a4515def9ff"
+        },
+        "repeat/SDI.wav": {
+          "channels": 2,
+          "frames": 61,
+          "rate": 8000,
+          "sha256": "6814dc22c8d7078939618bb239ff1044e177115c976ccffe28f3b510bd7fe4e7"
+        },
+        "repeat/SDV.wav": {
+          "channels": 2,
+          "frames": 61,
+          "rate": 8000,
+          "sha256": "77b1af20b57aa89ae851f64b6034f6ec208c5f1442f3d96f97fb5a4515def9ff"
+        }
+      }
+    },
+    {
+      "case": "test_c5_channel_and_branch_isolation",
+      "status": "PASS"
+    },
+    {
+      "case": "test_c5_certified_dispatch_and_native_atomic_collision",
+      "status": "PASS"
+    },
+    {
+      "case": "test_c5_selector_refuses_inactive_unproved_guide_before_cells",
+      "status": "PASS"
+    },
+    {
+      "case": "test_c5_second_writer_abort",
+      "status": "PASS"
+    },
+    {
+      "case": "test_reviewed_export_failure_preserves_other_branch",
+      "status": "PASS"
+    },
+    {
+      "case": "test_f02_unavailable_publication_fails_closed",
+      "status": "PASS"
+    }
+  ],
+  "dependencies": {
+    "gmp": "GMP 6.3.0",
+    "gmpy2": "2.2.2",
+    "libsndfile": "1.2.2",
+    "mpc": "MPC 1.3.1",
+    "mpfr": "MPFR 4.2.1",
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0"
+  },
+  "environment": {
+    "kernel": "6.18.67",
+    "machine": "x86_64",
+    "python": "3.14.4",
+    "system": "Linux"
+  },
+  "reference_commit": "5633ffbea8ed20a992a0db51ad44d451dea225d9",
+  "reference_tree": "864b16cc21221a5ce5fe5b966b4b8b4f6024c615",
+  "scratch_cleanup": "PASS",
+  "status": "PASS_LIMITED"
+}
