@@ -2,22 +2,33 @@
 
 # C456 · Cierre documental del preflight F-02 en Termux
 
-**Resultado: PASS — preflight específico F-02 en Termux.** Will lo ejecutó en su Poco X6 Pro. La evidencia de la ejecución es la salida resumida que aportó en este encargo. CodeRabbit comprobó su correspondencia con las etapas del script mediante lectura estática; no repitió la ejecución ni verificó de forma independiente una transcripción completa.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e888aac47f4fd9b0374a3f741e9d2f261394a59069117785cdc87a77ca506ff -->
+
+**Resultado: PASS — preflight específico F-02 en Termux.** Will lo ejecutó en su Poco X6 Pro y compartió la salida JSON completa en la conversación, junto con el código de salida.
 
 ## Evidencia e identidad
 
-| Campo | Resultado aportado por Will |
+| Campo | Resultado de la ejecución aportado por Will |
 | --- | --- |
-| Dispositivo y entorno | Poco X6 Pro; Termux; Android 16 según el usuario; arquitectura `aarch64`; Python `3.14.6`. |
-| API y kernel | API `24` reportada por el entorno; «Kernel 16» según el resumen recibido. |
+| Dispositivo y entorno | Poco X6 Pro; Termux; Android 16 según Will; arquitectura `aarch64`; Python `3.14.6`. |
+| Valores del script | `android_api: 24`; `kernel: 16`. El valor de `android_api` no se equipara con la versión comercial Android 16. |
 | Estado y salida | `status: PASS`; `exit=0`. |
-| Etapas | `environment: PASS`, `dependencies: PASS`, `descriptor: PASS`, `publish: PASS`, `collision: PASS`, `publisher_cleanup: PASS`, `scratch_cleanup: PASS`. |
+| Siete comprobaciones | `collision: PASS`, `dependencies: PASS`, `descriptor: PASS`, `environment: PASS`, `publish: PASS`, `publisher_cleanup: PASS`, `scratch_cleanup: PASS`. |
 | Colisión | `collision_errno: 17` (`EEXIST`); el informe anterior se conservó. |
-| Identidad del archivo | La publicación de prueba verificó tamaño, dispositivo, inode y SHA-256. La comparación tras la colisión confirmó la misma identidad según el criterio del script. No se aportaron los valores individuales. |
+| Identidad del archivo (`published`) | `device: 65100`; `inode: 2281280`; `size: 40` bytes; `sha256: 1904b7d025a3407f49d9a2bf02d41b1b07460caa737cf3d9e7e023de4458a63c`. |
+| Referencias declaradas por el script | `reference_commit: 5633ffbea8ed20a992a0db51ad44d451dea225d9`; `reference_tree: 864b16cc21221a5ce5fe5b966b4b8b4f6024c615`. |
 
-**Discrepancia de metadatos:** «Android 16» y «API 24» son datos de distinta procedencia. El script obtiene el segundo de `sys.getandroidapilevel()` cuando está disponible; sin la salida íntegra ni información adicional, este registro no identifica `24` como el nivel del sistema Android. «Kernel 16» se conserva literalmente; no se facilitó una cadena completa de versión. Tampoco se recibió el JSON íntegro, la salida de las verificaciones previas ni los SHA de la ejecución impresos por el dispositivo. Las referencias siguientes son las identidades verificadas en Git del paquete previsto y del código que este incluye.
+**Verificación estática de CodeRabbit:** cotejó las etapas y los campos con el script y comprobó en Git que el árbol declarado corresponde al commit de referencia. CodeRabbit no ejecutó el preflight ni verificó de forma independiente la ejecución en el dispositivo. El SHA-256 de `published` es el valor aportado por Will para el JSON artificial; el manifiesto de cierre verifica los documentos del expediente.
 
-- Base documental y padre de este registro: `14a5959b21d74cc253d73fda1d7a982d187e88de`, rama `coderabbit/c456-f02-termux-preflight/a1252bd4`.
+**Auditoría independiente de Arena:** pendiente para esta evidencia de Termux.
+
+### Trazabilidad documental
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Base y padre del registro original: `14a5959b21d74cc253d73fda1d7a982d187e88de`, rama `coderabbit/c456-f02-termux-preflight/a1252bd4`.
 - [Paquete ejecutable fijado por las instrucciones](https://github.com/Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB/tree/f594663f96ffa6c82edf95aee95ebc77691dde72/auditorias/integracion_c1_c6/c456_f02_termux_preflight): `f594663f96ffa6c82edf95aee95ebc77691dde72`.
 - [Candidato F-01–F-04](https://github.com/Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB/commit/5633ffbea8ed20a992a0db51ad44d451dea225d9): `5633ffbea8ed20a992a0db51ad44d451dea225d9`, árbol `864b16cc21221a5ce5fe5b966b4b8b4f6024c615`, rama `coderabbit/c456-f02-f04/a1252bd4`.
 
