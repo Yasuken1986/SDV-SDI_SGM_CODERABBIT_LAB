@@ -25,38 +25,81 @@ No acepta rutas ni argumentos, no usa almacenamiento compartido, no toca entrada
 
 Termux oficial (`com.termux`), Python 3 con biblioteca estándar y operaciones relativas a descriptores, libc con símbolo `renameat2` y un kernel/montaje que acepte `RENAME_NOREPLACE` para archivos regulares en el HOME privado. No requiere NumPy, SoundFile, gmpy2, almacenamiento compartido ni permisos extra. Git y GNU coreutils (`sha256sum`, `cmp`, `sed`) se usan para obtener y auditar el paquete. El comportamiento del dispositivo está por comprobar.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4e2c2c7ca2ed4e6644c338c3deebe169dc98d383dd10b9e5804db53b6eeae4cf -->
+
 ## Auditoría y ejecución
 
-Clonar una copia nueva bajo el HOME privado de Termux. Estos comandos solo descargan y verifican; **no ejecutan el preflight**:
+El informe actualizado está publicado en un commit posterior. Los bloques siguientes descargan y ejecutan **exclusivamente el paquete original** `f594663f96ffa6c82edf95aee95ebc77691dde72`. Su `SHA256SUMS` verifica los cuatro archivos de ese commit, incluido su informe original; no verifica el texto de este informe actualizado. El manifiesto original permanece intacto.
 
-```sh
-cd "$HOME"
-git clone --single-branch --branch coderabbit/c456-f02-termux-preflight/a1252bd4 \
-  https://github.com/Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB.git c456-f02-auditoria
-cd c456-f02-auditoria
-base=5633ffbea8ed20a992a0db51ad44d451dea225d9
-tree=864b16cc21221a5ce5fe5b966b4b8b4f6024c615
-test "$(git rev-parse HEAD^)" = "$base" && test "$(git rev-parse "${base}^{tree}")" = "$tree"
-git diff --name-status "$base" HEAD
-cd auditorias/integracion_c1_c6/c456_f02_termux_preflight
-sha256sum -c SHA256SUMS
-git show "$base:experimentos/integracion_c1_c6/publicacion.py" |
-  cmp - vendor/experimentos/integracion_c1_c6/publicacion.py
-git show "$base:experimentos/consenso_1/adaptador_termux.py" |
-  sed -n '5p;9p;23,26p;105,118p' |
-  cmp - vendor/experimentos/consenso_1/adaptador_termux.py
+### Bloque A — Descargar y verificar
+
+Pega el bloque completo en Bash de Termux. Crea una copia nueva bajo el HOME privado; si la carpeta ya existe o cualquier comprobación falla, se detiene y muestra un error. Esta fase no ejecuta el preflight.
+
+```bash
+(
+  set -Eeuo pipefail
+  trap 'printf "\nERROR: descarga o verificación fallida. No ejecutes el bloque B.\n" >&2' ERR
+  cd "$HOME"
+  git clone --no-checkout --single-branch \
+    --branch coderabbit/c456-f02-termux-preflight/a1252bd4 \
+    https://github.com/Yasuken1986/SDV-SDI_SGM_CODERABBIT_LAB.git c456-f02-auditoria
+  cd c456-f02-auditoria
+  paquete=f594663f96ffa6c82edf95aee95ebc77691dde72
+  base=5633ffbea8ed20a992a0db51ad44d451dea225d9
+  tree=864b16cc21221a5ce5fe5b966b4b8b4f6024c615
+  git checkout --detach "$paquete"
+  if [ "$(git rev-parse --verify HEAD)" != "$paquete" ]; then
+    printf 'ERROR: HEAD no coincide con el paquete autorizado.\n' >&2
+    exit 1
+  fi
+  if [ "$(git rev-parse --verify HEAD^)" != "$base" ]; then
+    printf 'ERROR: el padre directo no coincide con la base C456.\n' >&2
+    exit 1
+  fi
+  if [ "$(git rev-parse --verify "${base}^{tree}")" != "$tree" ]; then
+    printf 'ERROR: el árbol de la base C456 no coincide.\n' >&2
+    exit 1
+  fi
+  cd auditorias/integracion_c1_c6/c456_f02_termux_preflight
+  printf '%s  %s\n' d02a271e478135105d785c72b35b6c362eaa4d17634fff3fc75f6c5e990377cc SHA256SUMS | sha256sum -c -
+  sha256sum -c SHA256SUMS
+  git show "$base:experimentos/integracion_c1_c6/publicacion.py" |
+    cmp - vendor/experimentos/integracion_c1_c6/publicacion.py
+  git show "$base:experimentos/consenso_1/adaptador_termux.py" |
+    sed -n '5p;9p;23,26p;105,118p' |
+    cmp - vendor/experimentos/consenso_1/adaptador_termux.py
+  printf '\nVerificación completada. El preflight NO se ha ejecutado.\n'
+)
 ```
 
-Detenerse si alguna comprobación falla o si HEAD no coincide con el commit del paquete comunicado para auditoría. **Solo tras la revisión de Cris y la autorización posterior**, ejecutar desde esa carpeta:
+### Bloque B — Ejecutar solo tras autorización
 
-```sh
-python -I -B preflight.py
-rc=$?
-printf 'exit=%s\n' "$rc"
+**Esperar la revisión de Cris y la autorización final de Cris y Will.** Si el bloque A terminó con error, no ejecutar este bloque. Desde cualquier directorio de Termux, pega:
+
+```bash
+(
+  cd "$HOME/c456-f02-auditoria/auditorias/integracion_c1_c6/c456_f02_termux_preflight" || exit 2
+  if [ "$(git rev-parse --verify HEAD)" != f594663f96ffa6c82edf95aee95ebc77691dde72 ]; then
+    printf 'ERROR: HEAD no coincide con el paquete autorizado.\n' >&2
+    exit 2
+  fi
+  printf '%s  %s\n' d02a271e478135105d785c72b35b6c362eaa4d17634fff3fc75f6c5e990377cc SHA256SUMS | sha256sum -c - || exit 2
+  sha256sum -c SHA256SUMS || exit 2
+  python -I -B preflight.py
+  rc=$?
+  printf 'exit=%s\n' "$rc"
+  exit "$rc"
+)
 ```
 
 Compartir el JSON y el código de salida. `0/PASS` exige todas las etapas, incluido `EEXIST` y la limpieza. `1/FAIL` indica una garantía incumplida. `2/BLOCKED` indica que el entorno o una operación no pudo verificarse; las etapas no alcanzadas permanecen `NOT_EXECUTED`. No ejecutar la suite sintética a continuación.
 
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Verificación previa a la entrega
 
-Se verificaron la identidad del padre y árbol, la comparación de fuentes, los hashes, la sintaxis Python sin importar ni ejecutar módulos, y el alcance del diff. El manifiesto cubre todos los archivos del paquete salvo a sí mismo; Git fija también el contenido del manifiesto.
+En la entrega original `f594663` se verificaron la identidad del padre y árbol, la comparación de fuentes, los hashes, la sintaxis Python sin importar ni ejecutar módulos, y el alcance del diff. El manifiesto de esa entrega cubre todos sus archivos salvo a sí mismo; los comandos anteriores verifican también el SHA-256 del propio manifiesto.
