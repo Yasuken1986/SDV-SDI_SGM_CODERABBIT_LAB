@@ -33,7 +33,7 @@ class Cierre(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
-    def reviewed(self, method, tag, *, invalid=False, perturb=False):
+    def reviewed(self, method, tag, *, invalid=False, perturb=False, authorized=True):
         f = historico.Fixture(self.root / tag, core=True)
         if perturb:
             stem = f.stems["sdv"][0].copy()
@@ -52,6 +52,8 @@ class Cierre(unittest.TestCase):
                                     mix=f.cfg["mix_original"], branches=rows))
         historico.dump(config_path, config)
         kwargs = dict(manifest=manifest, configuration=config_path, trusted_review=f.registry)
+        if authorized:
+            kwargs["owner_authorization"] = revisados.ReviewedAuthorization.OWNER_APPROVED_THIS_RUN
         if method == "c6":
             kwargs["variant"] = "h3"
         return f, kwargs, config
@@ -64,6 +66,77 @@ class Cierre(unittest.TestCase):
             self.assertEqual(data.shape, (report["mix"]["frames"], 2))
             self.assertEqual(rate, report["mix"]["sample_rate"])
             self.assertTrue(np.isfinite(data).all())
+
+    def assert_authorization_blocked(self, method, kwargs, *, presented=False):
+        dest = self.root / "blocked"
+        with (patch.object(revisados, "_execute", side_effect=AssertionError("entrada a DSP")) as execute,
+              patch.object(revisados, "publish", side_effect=AssertionError("publicación")) as publish):
+            report = revisados.run_reviewed(method, destination=dest, **kwargs)
+        execute.assert_not_called()
+        publish.assert_not_called()
+        self.assertEqual(report, dict(
+            method=method, scope="reviewed", status="BLOCKED", stage="authorization",
+            reason="invalid_owner_authorization" if presented else "owner_authorization_required",
+            authorization=dict(presented=presented, mode=None), processing="NOT_EXECUTED",
+            C7="NOT_EXECUTED", branches={}))
+        self.assertFalse(dest.exists())
+        self.assertFalse(list(self.root.glob(".c456-*")))
+
+    def test_valid_documentary_admission_is_not_execution_authorization(self):
+        for method in ("c4", "c6"):
+            with self.subTest(method=method):
+                f, kwargs, config = self.reviewed(method, method, authorized=False)
+                before = hashes(f.case), hashes(f.trust)
+                if method == "c4":
+                    admission = admit_c4_manifest(kwargs["manifest"], config, trusted_review_path=f.registry)
+                    self.assertEqual(admission["processing"], "NOT_EXECUTED")
+                    self.assertTrue(all(b["status"] == "PASS_LIMITED" for b in admission["branches"].values()))
+                self.assert_authorization_blocked(method, kwargs)
+                self.assertEqual((hashes(f.case), hashes(f.trust)), before)
+
+    def test_invalid_authorization_is_never_coerced_or_reported(self):
+        _, kwargs, _ = self.reviewed("c4", "invalid", authorized=False)
+        for value in (False, True, 1, "explicit_operator_confirmation", {"approved": True}, object()):
+            with self.subTest(kind=type(value), value=value):
+                self.assert_authorization_blocked("c4", kwargs | {"owner_authorization": value},
+                                                  presented=True)
+        self.assert_authorization_blocked("c4", kwargs | {"owner_authorization": None})
+
+    def test_documentary_fields_cannot_provide_authorization(self):
+        _, kwargs, _ = self.reviewed("c4", "injection", authorized=False)
+        for field in ("manifest", "configuration", "trusted_review"):
+            with self.subTest(field=field):
+                path = kwargs[field]
+                original = path.read_bytes()
+                doc = json.loads(original)
+                doc["owner_authorization"] = "explicit_operator_confirmation"
+                historico.dump(path, doc)
+                self.assert_authorization_blocked("c4", kwargs)
+                path.write_bytes(original)
+
+    def test_authorization_is_per_call_and_does_not_override_admission(self):
+        _, kwargs, _ = self.reviewed("c4", "one-call")
+        dest = self.root / "completed"
+        report = revisados.run_reviewed("c4", destination=dest, **kwargs)
+        self.assertEqual(report["status"], "PASS_LIMITED", report)
+        self.verify(dest, report)
+        self.assertEqual(report["authorization"], dict(presented=True, mode="explicit_operator_confirmation"))
+        for field in ("manifest", "config"):
+            path = kwargs["configuration" if field == "config" else field]
+            self.assertEqual(report[f"{field}_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        del kwargs["owner_authorization"]
+        self.assert_authorization_blocked("c4", kwargs)
+        _, rejected, _ = self.reviewed("c4", "bad-admission")
+        path = rejected["manifest"]
+        doc = json.loads(path.read_bytes())
+        doc["admission_mode"] = "synthetic"
+        historico.dump(path, doc)
+        blocked = self.root / "bad-mode"
+        with (patch.object(revisados, "_c4_branch", side_effect=AssertionError("DSP")) as dsp,
+              self.assertRaisesRegex(ValueError, "reviewed_manifest_required")):
+            revisados.run_reviewed("c4", destination=blocked, **rejected)
+        dsp.assert_not_called()
+        self.assertFalse(blocked.exists())
 
     def test_c4_admission_distinct_then_real_interface_on_artificial_data(self):
         f, kwargs, config = self.reviewed("c4", "c4")

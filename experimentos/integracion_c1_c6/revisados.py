@@ -1,4 +1,5 @@
 """Reviewed C4 and experimental C6; no real-audio campaign entry point."""
+from enum import Enum
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,6 +18,12 @@ from experimentos.integracion_c1_c6.preparacion import WavPreparation, _Reviewed
 
 _INPUT_ERRORS = (ValueError, KeyError, TypeError, OSError, sf.LibsndfileError)
 _DSP_ERRORS = (*_INPUT_ERRORS, ArithmeticError, np.linalg.LinAlgError)
+
+
+class ReviewedAuthorization(Enum):
+    """Confirma la intención del llamador; no acredita su identidad."""
+
+    OWNER_APPROVED_THIS_RUN = "explicit_operator_confirmation"
 
 
 def _c4_branch(case, name, spec, stage, state):
@@ -95,8 +102,16 @@ def _execute(method, manifest_path, config_path, review_path, stage):
     return report
 
 
-def run_reviewed(method, *, manifest, configuration, trusted_review, destination, variant=None):
-    """Run one reviewed route in a private destination; absence of H3 opt-in blocks."""
+def run_reviewed(method, *, manifest, configuration, trusted_review, destination, variant=None,
+                 owner_authorization=None):
+    """Run one reviewed route after explicit opt-in, independently of documentary admission."""
+    expected = ReviewedAuthorization.OWNER_APPROVED_THIS_RUN
+    if owner_authorization is not expected:
+        presented = owner_authorization is not None
+        return dict(method=method, scope="reviewed", status="BLOCKED", stage="authorization",
+                    reason="invalid_owner_authorization" if presented else "owner_authorization_required",
+                    authorization=dict(presented=presented, mode=None),
+                    processing="NOT_EXECUTED", C7="NOT_EXECUTED", branches={})
     if not ((method == "c4" and variant is None) or (method == "c6" and variant == "h3")):
         raise ValueError("reviewed_requires_c4_or_explicit_experimental_h3")
     manifest, configuration, review = (Path(p).resolve(strict=True)
@@ -109,6 +124,7 @@ def run_reviewed(method, *, manifest, configuration, trusted_review, destination
         with TemporaryDirectory(prefix=".c456-", dir=parent) as temp:
             stage = Path(temp)
             report = _execute(method, manifest, configuration, review, stage)
+            report["authorization"] = dict(presented=True, mode=expected.value)
             report_path = stage / "report.json"
             payload = _json(report) + "\n"
             report_path.write_text(payload, encoding="utf-8")
