@@ -354,7 +354,17 @@ def render_branch(name, config, entries, root, mix_entry, mix, rate, output, rep
 
 
 def render_admitted_branch(name, config, ids, guides, mix, rate, output, report):
-    """Render verified, ordered guides with an already validated configuration."""
+    """Render ordered finite stereo guides; provenance remains the caller's responsibility."""
+    require(isinstance(name, str) and name in BRANCHES, "invalid_branch")
+    check_config(config)
+    require(isinstance(ids, (list, tuple)) and all(isinstance(i, str) and i.strip() for i in ids)
+            and len(set(ids)) == len(ids), "invalid_model_ids")
+    require(isinstance(guides, (list, tuple)) and len(ids) == len(guides), "guide_count_mismatch")
+    require(integer(rate), "invalid_sample_rate")
+    require(isinstance(mix, np.ndarray) and mix.dtype.kind == "f" and mix.ndim == 2
+            and mix.shape[0] > 0 and mix.shape[1] == 2 and np.isfinite(mix).all(), "invalid_mix_stereo")
+    require(all(isinstance(g, np.ndarray) and g.dtype.kind == "f" and g.shape == mix.shape
+                and np.isfinite(g).all() for g in guides), "invalid_guide_stereo")
     stem = BRANCHES[name]
     prior, origin = prior_weights(config, ids)
     report.update(config=config, model_order=ids, prior=prior.tolist(), prior_origin=origin,

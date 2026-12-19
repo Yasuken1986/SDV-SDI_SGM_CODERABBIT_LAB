@@ -132,9 +132,10 @@ class Cierre(unittest.TestCase):
         doc["admission_mode"] = "synthetic"
         historico.dump(path, doc)
         blocked = self.root / "bad-mode"
-        with (patch.object(revisados, "_c4_branch", side_effect=AssertionError("DSP")) as dsp,
-              self.assertRaisesRegex(ValueError, "reviewed_manifest_required")):
-            revisados.run_reviewed("c4", destination=blocked, **rejected)
+        with patch.object(revisados, "_c4_branch", side_effect=AssertionError("DSP")) as dsp:
+            failure = revisados.run_reviewed("c4", destination=blocked, **rejected)
+        self.assertEqual((failure["status"], failure["reason"]),
+                         ("BLOCKED", "reviewed_manifest_required"))
         dsp.assert_not_called()
         self.assertFalse(blocked.exists())
 
@@ -250,6 +251,117 @@ class Cierre(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "overlap_inputs_or_follow_links"):
             run_synthetic("c5", req, Path(req["case_root"]) / "written")
         self.assertFalse((f.case / "written").exists())
+
+    def test_f02_destination_parent_changed_after_verification(self):
+        req = self.c5()
+        parent = self.root / "publish"
+        parent.mkdir(mode=0o700)
+        moved = self.root / "moved"
+        original = sintesis._export
+
+        def relocate_after_staging(stage, *args):
+            parent.rename(moved)
+            parent.mkdir(mode=0o700)
+            (parent / "previous").write_bytes(b"previous")
+            return original(stage, *args)
+
+        with patch.object(sintesis, "_export", side_effect=relocate_after_staging):
+            report = run_synthetic("c5", req, parent / "result")
+        self.assertEqual(report["code"], "atomic_publish_failed", report)
+        self.assertIn("private_destination_parent_changed", report["reason"])
+        self.assertIn("diagnostic_write_error", report)
+        self.assertEqual(list(moved.iterdir()), [])
+        self.assertEqual({p.name for p in parent.iterdir()}, {"previous"})
+        self.assertEqual((parent / "previous").read_bytes(), b"previous")
+
+    def test_f02_unavailable_publication_fails_closed(self):
+        req = self.c5()
+        with patch("experimentos.integracion_c1_c6.publicacion.shutil.rmtree.avoids_symlink_attacks",
+                   False):
+            report = run_synthetic("c5", req, self.root / "unsupported")
+        self.assertEqual(report["code"], "atomic_publish_failed")
+        self.assertEqual(report["reason"], "descriptor_relative_cleanup_unavailable")
+        self.assertEqual(list(self.root.iterdir()), [self.root / "unsupported.failure.json"])
+
+    def test_f03_initial_failures_publish_only_a_diagnostic(self):
+        for field, stage, failure in (
+            ("manifest", "manifest", "missing"),
+            ("trusted_review", "review", "missing"),
+            ("configuration", "configuration", "invalid"),
+            ("configuration", "configuration", "read"),
+            ("trusted_review", "review", "read"),
+        ):
+            with self.subTest(field=field, failure=failure):
+                tag = f"{field}-{failure}"
+                _, kwargs, _ = self.reviewed("c4", tag)
+                path = kwargs[field]
+                dest = self.root / f"{tag}-out"
+                if failure == "missing":
+                    path.unlink()
+                elif failure == "invalid":
+                    path.write_bytes(b"{")
+                read = Path.read_bytes
+
+                def read_bytes(candidate):
+                    if failure == "read" and candidate == path:
+                        raise PermissionError("synthetic input read failure")
+                    return read(candidate)
+
+                with (patch.object(Path, "read_bytes", read_bytes),
+                      patch.object(revisados, "staging") as staging,
+                      patch.object(revisados, "_execute") as execute):
+                    result = revisados.run_reviewed("c4", destination=dest, **kwargs)
+                self.assertEqual((result["status"], result["stage"], result["processing"], result["C7"]),
+                                 ("BLOCKED", stage, "NOT_EXECUTED", "NOT_EXECUTED"))
+                self.assertEqual(json.loads(dest.with_suffix(".failure.json").read_text()), result)
+                execute.assert_not_called()
+                staging.assert_not_called()
+                self.assertFalse(dest.exists())
+
+    def test_f03_existing_diagnostic_is_preserved(self):
+        _, kwargs, _ = self.reviewed("c6", "bad")
+        kwargs["trusted_review"].unlink()
+        dest = self.root / "reject"
+        previous = dest.with_suffix(".failure.json")
+        previous.write_bytes(b"previous")
+        result = revisados.run_reviewed("c6", destination=dest, **kwargs)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("diagnostic_write_error", result)
+        self.assertEqual(previous.read_bytes(), b"previous")
+        self.assertFalse(dest.exists())
+        self.assertFalse(list(self.root.glob(".c456-*")))
+
+    def test_f04_admitted_renderer_rejects_invalid_inputs_before_stft(self):
+        mix = np.ones((32, 2), dtype=float)
+        args = dict(name="branch_sdv", config=deepcopy(CONFIG), ids=["a", "b", "c"],
+                    guides=[mix * 0.2, mix * 0.3, mix * 0.4], mix=mix, rate=8000,
+                    output=self.root, report={})
+        bad = ({"config": {}}, {"ids": ["a", "a", "c"]}, {"ids": ["a", "b"]},
+               {"mix": mix[:, :1]}, {"mix": np.full_like(mix, np.inf)},
+               {"guides": [mix, mix, mix[:-1]]}, {"guides": [mix, mix, np.full_like(mix, np.nan)]},
+               {"rate": True})
+        with patch.object(c4, "STFT") as stft, patch.object(c4, "write_verified") as export:
+            for override in bad:
+                with self.subTest(field=next(iter(override))), self.assertRaises(c4.Suspended):
+                    c4.render_admitted_branch(**(args | override))
+            stft.assert_not_called()
+            export.assert_not_called()
+
+    def test_f04_admitted_renderer_valid_fixture(self):
+        _, kwargs, _ = self.reviewed("c4", "valid-admitted")
+        case, config, *_ = revisados._initialize(
+            "c4", kwargs["manifest"], kwargs["configuration"], kwargs["trusted_review"], {})
+        entries, guides = case.admit("branch_sdv", 3)
+        ids = [entry["provenance"]["model"]["model_id"] for entry in entries]
+        report = {}
+        mix = case.mix
+        signal = c4.render_admitted_branch("branch_sdv", config["branch_sdv"], ids, guides,
+                                           mix, case.info["sample_rate"], self.root, report)
+        self.assertIn(report["status"], {"SUCCESS", "FALLBACK_PRIOR"})
+        data, rate = sf.read(self.root / "SDV.wav", always_2d=True, dtype="float64")
+        self.assertEqual(rate, case.info["sample_rate"])
+        self.assertEqual(signal.shape, mix.shape)
+        np.testing.assert_array_equal(data, signal)
 
     def c5(self):
         fixture = c5_fixture.Campaign()

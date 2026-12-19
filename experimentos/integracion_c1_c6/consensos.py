@@ -272,9 +272,12 @@ def _private_output_parent(destination, *inputs):
     if parent != parent.resolve(strict=True) or any(
             target.is_relative_to(p) or p.is_relative_to(target) for p in inputs):
         raise ValueError("destination_must_not_overlap_inputs_or_follow_links")
+    before = parent.stat(follow_symlinks=False)
     fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(fd)
+        if not os.path.samestat(before, info):
+            raise ValueError("destination_parent_changed")
         if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
             raise ValueError("private_destination_parent_required")
     except BaseException:
@@ -304,7 +307,7 @@ def run_synthetic(method, request, destination):
         try:
             return synthesize(request["case_root"], request["mix"], request["wav_estimates"],
                               request["trusted_review"], request["branches"], target,
-                              output_subtype=request["output_subtype"])
+                              output_subtype=request["output_subtype"], parent_fd=fd)
         finally:
             os.close(fd)
     root = Path(destination).resolve()

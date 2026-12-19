@@ -1,0 +1,21 @@
+=== Nueva cobertura ===
+test_f02_destination_parent_changed_after_verification (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_f02_destination_parent_changed_after_verification) ... ok
+test_f02_unavailable_publication_fails_closed (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_f02_unavailable_publication_fails_closed) ... ok
+test_f03_initial_failures_publish_only_a_diagnostic (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_f03_initial_failures_publish_only_a_diagnostic) ... ok
+test_f03_existing_diagnostic_is_preserved (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_f03_existing_diagnostic_is_preserved) ... ok
+test_f04_admitted_renderer_rejects_invalid_inputs_before_stft (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_f04_admitted_renderer_rejects_invalid_inputs_before_stft) ... ok
+test_f04_admitted_renderer_valid_fixture (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_f04_admitted_renderer_valid_fixture) ... FAIL
+
+======================================================================
+FAIL: test_f04_admitted_renderer_valid_fixture (experimentos.integracion_c1_c6.tests.test_cierre_c456.Cierre.test_f04_admitted_renderer_valid_fixture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vercel-sandbox/workspace/repos/c456-f02-f04/experimentos/integracion_c1_c6/tests/test_cierre_c456.py", line 355, in test_f04_admitted_renderer_valid_fixture
+    self.assertIn(report["status"], {"SUCCESS", "FALLBACK_PRIOR"})
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SUSPENDED' not found in {'SUCCESS', 'FALLBACK_PRIOR'}
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.375s
+
+FAILED (failures=1)

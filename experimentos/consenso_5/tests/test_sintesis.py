@@ -300,7 +300,7 @@ class Campaign(unittest.TestCase):
             self.run_case("write", "output_verification_failed")
 
     def test_publish_abort_and_no_replace(self):
-        def fail(stage, dest):
+        def fail(parent_fd, token, stage, dest):
             self.assertEqual(len(list(stage.glob("*.wav"))), 2)
             self.assertTrue((stage/"report.json").is_file())
             self.assertFalse(dest.exists())

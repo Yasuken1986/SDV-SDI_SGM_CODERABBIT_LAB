@@ -1,18 +1,17 @@
 """C5 log_ratio_geom: síntesis exclusivamente para expedientes sintéticos."""
-import ctypes
 import io
 import json
 import math
 import os
-import shutil
 from functools import cache
 from pathlib import Path
-from tempfile import TemporaryDirectory, mkdtemp
 
 import numpy as np
 import soundfile as sf
 
 from experimentos.consenso_1 import consenso as c1
+from experimentos.integracion_c1_c6.consensos import _private_output_parent
+from experimentos.integracion_c1_c6.publicacion import Rejected, failure_report, promote, staging, verify_parent
 from experimentos.integracion_c1_c6.preparacion import BRANCHES, _ReviewedCase
 from . import certificador as cert
 
@@ -308,14 +307,8 @@ def _process(case, specs, output_subtype, report):
     return outputs
 
 
-def _publish(source, target):
-    """Linux renameat2(RENAME_NOREPLACE), including an existing empty directory."""
-    rename = ctypes.CDLL(None, use_errno=True).renameat2
-    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
-    rename.restype = ctypes.c_int
-    if rename(-100, os.fsencode(source), -100, os.fsencode(target), 1):
-        errno = ctypes.get_errno()
-        raise OSError(errno, os.strerror(errno))
+def _publish(parent_fd, token, stage, target):
+    promote(parent_fd, token, stage, target)
 
 
 def _write_report(path, report):
@@ -347,13 +340,20 @@ ERRORS = dict(admission="invalid_synthesis_input", configuration="invalid_synthe
               certification="invalid_cell_structure", budget="log_synthesis_resource_limit")
 
 
-def synthesize(root, mix, branches, registry, specs, destination, *, output_subtype):
+def synthesize(root, mix, branches, registry, specs, destination, *, output_subtype, parent_fd=None):
     """Publish to a new directory. On failure return the diagnostic even if disk is unavailable."""
     dest = Path(destination)
     report = dict(C7="NOT_EXECUTED", scope="unverified", stage="admission", branches={},
                   counts=dict(visited=0, normal=0, fallback=0, rejected=0), coordinate=None,
                   branch=None, channel=None, prefix_complete=False)
+    owned_fd = None
     try:
+        report["stage"] = "publication"
+        if parent_fd is None:
+            dest, owned_fd = _private_output_parent(dest, Path(root).resolve(), Path(registry).resolve().parent)
+            parent_fd = owned_fd
+        verify_parent(dest.parent, parent_fd)
+        report["stage"] = "admission"
         case = SyntheticCase(root, mix, branches, registry)
         report["mix"] = case.info
         report["synthetic_provenance"] = case.scope
@@ -362,17 +362,14 @@ def synthesize(root, mix, branches, registry, specs, destination, *, output_subt
         require(report["counts"]["visited"] == report["budget"]["planned_cells"], "prefix")
         report["prefix_complete"] = True
         # Rename the staging directory itself: no cleanup step after commit.
-        stage = Path(mkdtemp(dir=dest.parent))
-        try:
+        report["stage"] = "publication"
+        with staging(parent_fd) as (token, stage):
             _export(stage, outputs, case, report)
             success = dict(report, status="PASS_LIMITED", stage="complete")
             _write_report(stage / "report.json", success)
             report["stage"] = "publication"
-            _publish(stage, dest)
+            _publish(parent_fd, token, stage, dest)
             return success
-        except BaseException:
-            shutil.rmtree(stage)
-            raise
     except Exception as exc:
         code = ERRORS[report["stage"]]
         if isinstance(exc, SyntheticScopeError):
@@ -389,12 +386,14 @@ def synthesize(root, mix, branches, registry, specs, destination, *, output_subt
         report.update(status="BLOCKED", code=code, reason=str(exc) or type(exc).__name__)
         if "budget" in report:
             report["prefix_complete"] = report["counts"]["visited"] == report["budget"]["planned_cells"]
-        # Hard link publishes a complete diagnostic without replacing any previous report.
         try:
-            with TemporaryDirectory(dir=dest.parent) as tmp:
-                path = Path(tmp) / "failure.json"
-                _write_report(path, report)
-                os.link(path, dest.with_name(dest.name + ".failure.json"))
-        except (OSError, ValueError, TypeError, MemoryError) as failure:
+            if parent_fd is None:
+                raise OSError("verified_destination_unavailable")
+            payload = json.dumps(report, allow_nan=False, sort_keys=True, indent=2) + "\n"
+            failure_report(dest, parent_fd, payload.encode("utf-8"))
+        except (OSError, ValueError, TypeError, MemoryError, Rejected) as failure:
             report["diagnostic_write_error"] = str(failure)
         return report
+    finally:
+        if owned_fd is not None:
+            os.close(owned_fd)

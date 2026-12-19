@@ -2,7 +2,6 @@
 from enum import Enum
 import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 import soundfile as sf
@@ -14,6 +13,7 @@ from experimentos.integracion_c1_c6.consensos import (
     BRANCHES, _bind_identity, _c6, _digest, _geometry, _grid, _inspect_export,
     _json, _private_output_parent, _render_mask, _transform,
 )
+from experimentos.integracion_c1_c6.publicacion import failure_report, promote, staging
 from experimentos.integracion_c1_c6.preparacion import WavPreparation, _ReviewedCase, _exact_fields
 
 _INPUT_ERRORS = (ValueError, KeyError, TypeError, OSError, sf.LibsndfileError)
@@ -60,19 +60,35 @@ def _c6_branch(case, name, spec, stage, state):
     state["status"] = "PASS_LIMITED"
 
 
-def _execute(method, manifest_path, config_path, review_path, stage):
+def _initialize(method, manifest_path, config_path, review_path, progress):
+    progress["stage"] = "manifest"
+    manifest_path = manifest_path.resolve(strict=True)
     manifest_bytes = manifest_path.read_bytes()
-    config_bytes = config_path.read_bytes()
     manifest = c1.parse(manifest_bytes, "reviewed manifest")
-    config = c1.parse(config_bytes, "reviewed configuration")
     _exact_fields(manifest, ("admission_mode", "mix", "branches"), "invalid_reviewed_manifest")
     c1.require(manifest["admission_mode"] == "reviewed_real", "reviewed_manifest_required")
     _exact_fields(manifest["branches"], BRANCHES, "invalid_branch_slots")
+    progress["stage"] = "configuration"
+    config_bytes = config_path.resolve(strict=True).read_bytes()
+    config = c1.parse(config_bytes, "reviewed configuration")
     _exact_fields(config, BRANCHES, "invalid_config_slots")
-    case_type = _ReviewedCase if method == "c4" else WavPreparation
-    case = (case_type(manifest_path.parent, manifest["mix"], manifest["branches"], review_path)
-            if method == "c4" else case_type(manifest_path.parent, manifest["mix"],
-                                            manifest["branches"], trusted_review_path=review_path))
+    progress["stage"] = "review"
+    review_path = review_path.resolve(strict=True)
+    # Parse the trusted registry once before creating staging or running DSP.
+    reviews = c1.read_reviews(review_path, manifest_path.parent)
+    progress["stage"] = "mix"
+    if method == "c4":
+        case = _ReviewedCase(manifest_path.parent, manifest["mix"], manifest["branches"], review_path)
+        reviewed = case
+    else:
+        case = WavPreparation(manifest_path.parent, manifest["mix"], manifest["branches"],
+                              trusted_review_path=review_path)
+        reviewed = case._case
+    reviewed.reviews = lambda: reviews
+    return case, config, manifest_bytes, config_bytes
+
+
+def _execute(method, case, config, manifest_bytes, config_bytes, stage):
     info = case.info if method == "c4" else case.mix_info
     report = dict(method=method, variant="h3" if method == "c6" else "c4_1b",
                   scope="reviewed", C7="NOT_EXECUTED", aislamiento_mismo_uid=False,
@@ -114,24 +130,48 @@ def run_reviewed(method, *, manifest, configuration, trusted_review, destination
                     processing="NOT_EXECUTED", C7="NOT_EXECUTED", branches={})
     if not ((method == "c4" and variant is None) or (method == "c6" and variant == "h3")):
         raise ValueError("reviewed_requires_c4_or_explicit_experimental_h3")
-    manifest, configuration, review = (Path(p).resolve(strict=True)
-                                       for p in (manifest, configuration, trusted_review))
-    path, fd = _private_output_parent(destination, manifest.parent, configuration, review.parent)
-    parent = path.parent
+    progress = dict(stage="destination")
+    authorization = dict(presented=True, mode=expected.value)
+    fd = None
+    path = None
     try:
-        if os.path.lexists(path):
+        manifest, configuration, review = (Path(p).resolve()
+                                           for p in (manifest, configuration, trusted_review))
+        path, fd = _private_output_parent(destination, manifest.parent, configuration, review.parent)
+        try:
+            os.stat(path.name, dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
             raise FileExistsError(path)
-        with TemporaryDirectory(prefix=".c456-", dir=parent) as temp:
-            stage = Path(temp)
-            report = _execute(method, manifest, configuration, review, stage)
-            report["authorization"] = dict(presented=True, mode=expected.value)
+        prepared = _initialize(method, manifest, configuration, review, progress)
+        progress["stage"] = "processing"
+        with staging(fd) as (token, stage):
+            report = _execute(method, *prepared, stage)
+            report["authorization"] = authorization
             report_path = stage / "report.json"
             payload = _json(report) + "\n"
             report_path.write_text(payload, encoding="utf-8")
             if report_path.read_text(encoding="utf-8") != payload:
                 raise OSError("report_readback_mismatch")
-            # One promotion without replacement of the verified inventory. No fallback.
-            publish(fd, stage.name, fd, path.name)
+            promote(fd, token, stage, path, publisher=publish)
             return report
+    except _INPUT_ERRORS as exc:
+        if progress["stage"] not in ("destination", "processing"):
+            report = dict(method=method, variant="h3" if method == "c6" else "c4_1b",
+                          scope="reviewed", status="BLOCKED", stage=progress["stage"],
+                          reason=str(exc) or type(exc).__name__, cause=type(exc).__name__,
+                          processing="NOT_EXECUTED", C7="NOT_EXECUTED", branches={},
+                          authorization=authorization)
+            try:
+                failure_report(path, fd, (_json(report) + "\n").encode("utf-8"))
+            except _INPUT_ERRORS as failure:
+                report["diagnostic_write_error"] = str(failure)
+            return report
+        if progress["stage"] == "destination":
+            # Preserve the public destination exception contract.
+            exc.add_note("No se pudo publicar un diagnóstico en el destino solicitado.")
+        raise
     finally:
-        os.close(fd)
+        if fd is not None:
+            os.close(fd)
