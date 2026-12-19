@@ -1,0 +1,25 @@
+Linux-6.18.67-x86_64-with-glibc2.43 3.14.4 2.5.5 0.14.0 1.2.2
+
+Prueba nueva: separación contractual D-12
+test_prior_weights_is_not_an_alias (test_d12_contract.D12ContractTests.test_prior_weights_is_not_an_alias) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+Regresiones focalizadas: ponderación explícita y coexistencia de esquemas
+test_projected_real (test_static_weights.StaticWeightsTests.test_projected_real) ... ok
+test_unified_different_branch_weights_shared_by_both_channels (test_static_weights.StaticWeightsTests.test_unified_different_branch_weights_shared_by_both_channels) ... ok
+test_invalid_vectors (test_static_weights.StaticWeightsTests.test_invalid_vectors) ... ok
+test_tolerance_does_not_normalize_and_zero_is_allowed (test_static_weights.StaticWeightsTests.test_tolerance_does_not_normalize_and_zero_is_allowed) ... ok
+test_arithmetic_rejects_explicit_weights (test_static_weights.StaticWeightsTests.test_arithmetic_rejects_explicit_weights) ... ok
+test_arithmetic_static_phase_clipping_and_epsilon (test_magnitude_ratio.MagnitudeRatioTests.test_arithmetic_static_phase_clipping_and_epsilon) ... ok
+test_independent_branch_configs_and_wav (test_magnitude_ratio.MagnitudeRatioTests.test_independent_branch_configs_and_wav) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.096s
+
+OK
+
+Código de salida: 0
